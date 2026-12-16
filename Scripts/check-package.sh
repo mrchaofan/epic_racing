@@ -1,0 +1,126 @@
+#!/bin/bash
+# Each mode validates only shots emitted by the current launch. A clean sprint
+# is a valid finish, the speeding case covers pursuit and arrest independently.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+app="Release/Mac/Capital Racing.app"
+mkdir -p Saved/QA Captures/Packaged
+/usr/bin/codesign --verify "$app"
+exe="$app/Contents/MacOS/JingDrive"
+variant=""
+flags=(-NoScreenMessages)
+case "${1:-inputs}" in
+    crash) mode=JDCrashTest ;;
+    crashperf) mode=JDCrashTest; variant=Impact; flags+=(-JDNoShots -JDHour=14.35 -JDLockTime) ;;
+    crashperfnight) mode=JDCrashTest; variant=ImpactNight; flags+=(-JDNoShots -JDHour=22 -JDLockTime) ;;
+    props) mode=JDCrashTest; variant=Props; flags+=(-JDPropTest -JDNoShots) ;;
+    inputs) mode=JDInputs ;;
+    race) mode=JDRaceTest ;;
+    patrol) mode=JDPatrolTest ;;
+    tour) mode=JDRouteTest ;;
+    survey) mode=JDSurvey ;;
+    drive) mode=JDTest ;;
+    cycle) mode=JDLightTest ;;
+    night) mode=JDSurvey; variant=Night; flags+=(-JDHour=22 -JDLockTime) ;;
+    smooth) mode=JDRaceTest; variant=Smooth; flags+=(-JDNoShots -JDHour=14.35 -JDLockTime) ;;
+    smoothnight) mode=JDRaceTest; variant=SmoothNight; flags+=(-JDNoShots -JDHour=22 -JDLockTime) ;;
+    brake) mode=JDBrakeTest ;;
+    drift) mode=JDDriftTest ;;
+    donut) mode=JDDonutTest ;;
+    burn) mode=JDBurnTest ;;
+    dirt) mode=JDDirtTest ;;
+    *) echo "Use crash, crashperf, crashperfnight, props, inputs, race, patrol, tour, survey, drive, brake, drift, donut, burn, dirt, cycle, night, smooth or smoothnight" >&2; exit 2 ;;
+esac
+if [[ $# -gt 0 ]]; then shift; fi
+log="Saved/QA/packaged-$mode$variant.log"
+dest="Captures/Packaged"
+if [[ -n "$variant" ]]; then dest="$dest/$variant"; mkdir -p "$dest"; fi
+stamp=$(mktemp)
+trap 'rm -f "$stamp"' EXIT
+# Bound the run even if the engine stops advancing its simulation clock.
+/usr/bin/perl -e 'alarm shift; exec @ARGV or die $!;' 600 "$exe" \
+    -windowed -ResX=1280 -ResY=720 "-$mode" "${flags[@]}" -JDRoadCheck -NoSplash \
+    -unattended -stdout -FullStdOutLogOutput "$@" > "$log" 2>&1
+grep -E 'JD (post-solve|camera clearance|slow frame|frame budget|street reflection|dent|collision|fixture|repair|service|crash)|JD solar|JD time |JD city lighting|JD headlamps|JD low beams|JD lanes|JD guardrail|JD input|JD NA reverse|JD report|JD free drive|JD speeding|JD 0-100|JD 100-0|JD handling|QA generated|JingDrive READY|JD capture|LogExit: Exiting.' "$log" | tee "Docs/Packaged-$mode$variant.log"
+grep -q 'JD solar clock .*sky 1 | parameters 1' "$log"
+grep -q 'JD low beams car 0, masked 1, projector 1' "$log"
+grep -q 'JD city lighting:' "$log"
+grep -q 'JD fixture controls passed' "$log"
+grep -q 'JD guardrail control passed' "$log"
+expected=$(grep -c '^road,' Data/Roads.csv)
+grep -q "JD lanes: $expected clear / 0 blocked" "$log"
+src="$HOME/Library/Containers/com.YourCompany.JingDrive/Data/Library/Application Support/Epic/JingDrive/Saved/Captures"
+if grep -Ei "JingDrive procedural fallback|Failed to compile Material|Failed to load.*(JD|Patrol|/Game/Art/)|Failed to find.*(JD|Patrol|/Game/Art/)|Fatal error:|Ensure condition failed" "$log"; then
+  exit 1
+fi
+# Six civilian vehicles, twelve parked cars and two dedicated patrol shells.
+test "$(grep -c 'material sections, batched body' "$log")" -eq 20
+test "$(grep -cE 'Art/Patrol\.jdmesh, [0-9]+ material sections, batched body' "$log")" -eq 2
+function collect_verified_captures(){
+    for shot in "$@"; do
+        test -s "$src/$shot" && test "$src/$shot" -nt "$stamp" || { echo "Missing new capture $shot"; exit 1; }
+        cp "$src/$shot" "$dest/"
+    done
+}
+case "$mode" in
+    JDCrashTest)
+        if [[ "$variant" == Props ]]; then
+            grep -q 'JD fixture lamp PASS' "$log"
+            grep -q 'JD fixture tree PASS' "$log"
+            test "$(grep -c 'JD collision .* | fixture |' "$log")" -eq 2
+            ! grep -Eq 'JD fixture .* FAIL|JD dent |JD capture ' "$log" || exit 1
+            exit 0
+        fi
+        grep -q 'JD camera clearance PASS' "$log"
+        grep -q 'JD crash PASS' "$log"
+        grep -q 'JD dent hull=0 .*moved=[1-9]' "$log"
+        grep -q 'JD dent hull=12 .*moved=[1-9]' "$log"
+        grep -q 'JD repair hull=0 restored=[1-9]' "$log"
+        grep -q 'JD collision .*wall' "$log"
+        if [[ -z "$variant" ]]; then
+            collect_verified_captures {Collision,DamageHUD,Dent,Repaired,Barrier}.png
+        else
+            ! grep -q 'JD capture ' "$log" || exit 1
+        fi
+        collect_verified_captures Crash.txt ;;
+    JDLightTest)
+        grep -q 'JD time PASS' "$log"
+        collect_verified_captures {SunDrive,Sunset,Twilight,NightDrive,NightFront,NightRear,NightBeam,NightMotion,Dawn,Noon}.png ;;
+    JDInputs)
+        test "$(grep -c 'JD input PASS' "$log")" -eq 58
+        ! grep -q 'JD input FAIL' "$log" || exit 1
+        grep -q 'JD input COMPLETE' "$log"
+        grep -q 'JD NA reverse gear -1' "$log"
+        for i in {0..11}; do
+            printf -v n "%02d" "$i"
+            collect_verified_captures {Fleet,Front,Side}"$n".png
+        done
+        collect_verified_captures Miata{Lens,Brake,Reverse}.png Look{Left,Diagonal}.png DriverAssists.png PauseMenu.png ;;
+    JDBrakeTest|JDDriftTest|JDDonutTest|JDBurnTest|JDDirtTest)
+        grep -q 'JD handling .* PASS' "$log"
+        case "$mode" in
+            JDBrakeTest) collect_verified_captures BrakeMarks.png ;;
+            JDDriftTest) collect_verified_captures PowerSlide.png DriftTracks.png ;;
+            JDDonutTest) collect_verified_captures Donut.png ;;
+            JDBurnTest) collect_verified_captures Burnout.png ;;
+            JDDirtTest) collect_verified_captures Dirt.png ;;
+        esac ;;
+    JDRaceTest)
+        grep -q 'passed 9/9 | result 1' "$log"
+        if [[ -z "$variant" ]]; then
+            collect_verified_captures {Countdown,Sprint,WangjingRoad,Finish}.png Sprint.{csv,txt}
+        else
+            ! grep -q 'JD capture ' "$log" || exit 1
+            collect_verified_captures Smooth.{csv,txt}
+        fi ;;
+    JDRouteTest)
+        grep -q 'JD free drive to 798 PASS .*heat 0' "$log"
+        collect_verified_captures ArtMap.png CafeArrival.png ArtTour.{csv,txt} ;;
+    JDPatrolTest)
+        grep -q 'JD speeding pursuit and stop PASS' "$log"
+        collect_verified_captures {Pursuit,Siren,Busted}.png PatrolTest.{csv,txt} ;;
+    JDSurvey)
+        collect_verified_captures {Street,Headlight,TailLight,Registration,Rim,Patrol,Wangjing,Campus,Soho,North,South,CityEdge,ArtPark,Cafe,Factory,Train,PatrolSide,Arts,Wall,Foothills,Ridge}.png ;;
+    JDTest)
+        collect_verified_captures {Arrival,E46,Nose,District,GarageBefore,GarageAfter,Map,Drive,Telemetry,Reverse}.png Drive.{csv,txt} ;;
+esac

@@ -1,0 +1,14 @@
+[2026.12.16-10.43.22:615][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.43.22:620][  0]LogTemp: Display: JD solar clock 22.00 | night 1.000 | sky 1 | parameters 1
+[2026.12.16-10.43.22:755][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.43.23:318][  0]LogTemp: Display: JD headlamps 1.00 | lens 1 | profile 5200 | fill 22.0
+[2026.12.16-10.43.23:318][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.43.24:116][ 34]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.43.24:116][ 34]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.43.24:117][ 34]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.44.43:943][238]LogTemp: Display: JD slow frame 1018.2 ms index 2896 | elapsed 54.815 s
+[2026.12.16-10.44.43:945][238]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 75.48 real s | 5943 frames | avg 78.74 FPS | p99 18.79 ms | worst 1018.22 ms | >50ms 2 | process physical 4325.6 MiB | peak 4334.7 MiB
+QA generated inputs | sim 79.59 s | x 340.41 y -1090.73 | impacts 0 | heat 5 | passed 9/9 | result 1 | reward 1200
+JD frame budget | >33.33ms 8 (0.135%) | P95 17.35 ms | P99.9 34.41 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.44.44:554][239]LogExit: Exiting.

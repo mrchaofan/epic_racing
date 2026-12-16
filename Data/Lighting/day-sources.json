@@ -1,0 +1,21 @@
+[
+  {
+    "file": "kloofendal_48d_partly_cloudy_puresky.jpg",
+    "author": {
+      "Greg Zaal": "Original",
+      "Jarod Guest": "Sky edits"
+    },
+    "license": "CC0 1.0",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_48d_partly_cloudy_puresky.jpg",
+    "md5": "3f2b19fa9c14943b34e5d4f480ba13ba"
+  },
+  {
+    "file": "modern_buildings_night.hdr",
+    "author": {
+      "Greg Zaal": "All"
+    },
+    "license": "CC0 1.0",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/modern_buildings_night_2k.hdr",
+    "md5": "c9def453a464ef8a59ccd9ae73c453cc"
+  }
+]

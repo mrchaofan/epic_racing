@@ -1,0 +1,9 @@
+Convex hulls: 12 garage + 1 patrol, 316 vertices, max radius 2.6175 m, minimum cross 0.0013623 m^2
+24 m sweep, disjoint endpoints: 169 hits, 338 near misses and 338 grazes (+/-2 mm), max fraction error 5.55e-17
+Symmetric head-on: 13 pairs, +/-22 m/s, rebound 1.236 m/s, max |yaw rate| 9.73e-15 rad/s
+E46 vs patrol shape, mirrored 0.86 m offsets: yaw rates +Y -2.011 / -0.632, -Y 2.011 / 0.632 rad/s
+8619 mirrored pairs (offsets 0 to 50 cm by 1 cm), max yaw bias 1.22e-13 rad/s
+1:2 mass, delta-v ratio 2:1, contact slip mu=0 / mu=0.15: 23.000 / 14.369 m/s
+0.36 m initial overlap at rest, then 0.2 m/s creep: 600 contacts in 5 s, final gap 0.400 mm, health 100.0
+Seed 798: 2028 rotating two-body impacts, reciprocal sweeps, momentum, angular momentum, energy and friction cone PASS
+PASS

@@ -1,0 +1,6 @@
+Saved/QA/build0.log:Result: Succeeded
+Saved/QA/boot.log:[2026.12.16-05.14.31:703][  0]LogWorld: Bringing World /Engine/Maps/Entry.Entry up for play (max tick rate 0) at 2026.12.16-13.14.31
+Saved/QA/boot.log:[2026.12.16-05.14.35:940][  0]LogInit: Display: Engine is initialized. Leaving FEngineLoop::Init()
+Saved/QA/boot.log:[2026.12.16-05.14.37:364][  1]LogExit: Exiting.
+Saved/QA/material2.log:[2026.12.16-05.14.38:869][  0]LogPython: JingDrive material ready
+Saved/QA/material2.log:[2026.12.16-05.14.39:409][  0]LogExit: Exiting.

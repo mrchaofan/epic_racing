@@ -1,0 +1,3 @@
+Profiles: 12 models, both profiles, four recessed grooves, dimensions PASS
+Rolling / loose surface / moderate slip / lock / unloaded / lateral scrub PASS
+E46 power launch, peak emission front 0.000 rear 1.000 while moving 1.000

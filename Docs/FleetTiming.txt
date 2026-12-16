@@ -1,0 +1,15 @@
+Previous build
+[2026.12.16-06.56.42:418][801]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 75.55 real s | 4506 frames | avg 59.64 FPS | p99 17.06 ms | worst 166.67 ms | >50ms 5 | process physical 2852.2 MiB | peak 2852.5 MiB
+QA generated inputs | sim 80.37 s | x 340.39 y -1091.14 | impacts 2 | heat 5 | passed 9/9 | result 1 | reward 1200
+
+Repaired 1
+[2026.12.16-06.52.12:138][911]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 77.38 real s | 4614 frames | avg 59.63 FPS | p99 17.14 ms | worst 168.17 ms | >50ms 5 | process physical 3290.7 MiB | peak 3322.5 MiB
+QA generated inputs | sim 82.19 s | x 340.39 y -1091.14 | impacts 9 | heat 5 | passed 9/9 | result 1 | reward 600
+
+Repaired 2
+[2026.12.16-06.58.12:217][216]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 78.25 real s | 4920 frames | avg 62.88 FPS | p99 17.11 ms | worst 1018.51 ms | >50ms 6 | process physical 3307.2 MiB | peak 3334.6 MiB
+QA generated inputs | sim 82.13 s | x 340.39 y -1091.14 | impacts 9 | heat 5 | passed 9/9 | result 1 | reward 600
+
+Repaired 3
+[2026.12.16-07.00.50:588][ 10]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 78.35 real s | 4719 frames | avg 60.23 FPS | p99 31.42 ms | worst 1029.58 ms | >50ms 20 | process physical 3251.1 MiB | peak 3335.2 MiB
+QA generated inputs | sim 82.14 s | x 340.39 y -1091.14 | impacts 9 | heat 5 | passed 9/9 | result 1 | reward 600

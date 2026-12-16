@@ -1,0 +1,166 @@
+[
+  {
+    "file": "tree_small_02_leaves_diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg",
+    "md5": "315cbc2cebfb399e649ccd39112c109a",
+    "author": {
+      "Rico Cilliers": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "tree_small_02_leaves_alpha.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_leaves_alpha_1k.jpg",
+    "md5": "d36f9fbfa91af8dc1bca0cbafee70070",
+    "author": {
+      "Rico Cilliers": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "chinese_hackberry_bark_nor_dx.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chinese_hackberry_bark/chinese_hackberry_bark_nor_dx_1k.jpg",
+    "md5": "2b7688f5fe4dd108112d5257a1f90f16",
+    "author": {
+      "Charlotte Baglioni": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "chinese_hackberry_bark_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chinese_hackberry_bark/chinese_hackberry_bark_rough_1k.jpg",
+    "md5": "c08b1b404cbb35cd9fbd28082b924cc8",
+    "author": {
+      "Charlotte Baglioni": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "chinese_hackberry_bark_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/chinese_hackberry_bark/chinese_hackberry_bark_diff_1k.jpg",
+    "md5": "3751924f9dae48280cfa3dc93daac5d5",
+    "author": {
+      "Charlotte Baglioni": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "pavement_05_nor_dx.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_05/pavement_05_nor_dx_1k.jpg",
+    "md5": "19a6ace428b1db93f92fee7cbac96441",
+    "author": {
+      "Jan Burghardt": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "pavement_05_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_05/pavement_05_rough_1k.jpg",
+    "md5": "48aafb750f0db2608ee8d9a524d09eee",
+    "author": {
+      "Jan Burghardt": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "concrete_tile_facade_nor_dx.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tile_facade/concrete_tile_facade_nor_dx_1k.jpg",
+    "md5": "5975a9973dbf602ad3095e76b5bf45f0",
+    "author": {
+      "Charlotte Baglioni": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "concrete_tile_facade_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tile_facade/concrete_tile_facade_rough_1k.jpg",
+    "md5": "736c2fbe839fe1506e016974dc4cbbc0",
+    "author": {
+      "Charlotte Baglioni": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "rectangular_facade_tiles_nor_dx.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rectangular_facade_tiles/rectangular_facade_tiles_nor_dx_1k.jpg",
+    "md5": "86a5e37a73627457d4d07ff2b602699e",
+    "author": {
+      "Charlotte Baglioni": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "rectangular_facade_tiles_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rectangular_facade_tiles/rectangular_facade_tiles_rough_1k.jpg",
+    "md5": "c7498f7900353fbdb65468e0ea270499",
+    "author": {
+      "Charlotte Baglioni": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "dark_brick_wall_nor_dx.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_brick_wall/dark_brick_wall_nor_dx_1k.jpg",
+    "md5": "79767d3c886dc7fc1e2e8086472980bc",
+    "author": {
+      "Dario Barresi": "Processing",
+      "Dimitrios Savva": "Photography"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "dark_brick_wall_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_brick_wall/dark_brick_wall_rough_1k.jpg",
+    "md5": "8c08e7ffd512440ee076c1f7fd506561",
+    "author": {
+      "Dario Barresi": "Processing",
+      "Dimitrios Savva": "Photography"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "aerial_grass_rock_nor_dx.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_nor_dx_1k.jpg",
+    "md5": "4c2090a059403875c417e5413e52d381",
+    "author": {
+      "Rob Tuytel": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "aerial_grass_rock_Rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_rough_1k.jpg",
+    "md5": "f78c5cdc565f990299ae7c5a81f68cf7",
+    "author": {
+      "Rob Tuytel": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "aerial_grass_rock_Diffuse.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/aerial_grass_rock/aerial_grass_rock_diff_1k.jpg",
+    "md5": "e920ce36afd0abff000b8366d3d768d3",
+    "author": {
+      "Rob Tuytel": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "shudu_lake_tonemapped.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/shudu_lake.jpg",
+    "md5": "cb579edf160dcdf86d52e748209cd190",
+    "author": {
+      "Alex Radosnov": "All"
+    },
+    "license": "CC0 1.0"
+  },
+  {
+    "file": "shanghai_riverside_tonemapped.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/shanghai_riverside.jpg",
+    "md5": "b0bd28065e08d6230c6f71be24c25aa1",
+    "author": {
+      "Alex Radosnov": "All"
+    },
+    "license": "CC0 1.0"
+  }
+]

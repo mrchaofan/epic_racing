@@ -1,0 +1,6 @@
+*.sh text eol=lf
+*.command text eol=lf
+*.uasset binary
+*.umap binary
+*.jdmesh binary
+*.jdao binary

@@ -1,0 +1,36 @@
+# 120 Hz portable C++ / simulated inputs / dry flat road
+car                            0-100_s   100-0_m  peak_ax   min_ax  max_pitch_deg  min_pitch_deg  ABSpeak  TCpeak
+BMW M3 GTR E46                  5.392    39.31     6.33   -11.34        0.75          -1.39      1.00    0.75
+Nissan Skyline GT-R R34         5.267    43.41     8.10   -10.28        1.31          -1.91      1.00    0.02
+Porsche 911 Turbo 930           5.425    41.16     6.78   -10.55        1.16          -2.19      1.00    0.03
+Mazda RX-7 FD                   5.792    42.23     5.88   -10.26        1.03          -1.88      1.00    0.59
+Toyota Supra A80                6.008    44.18     5.47    -9.90        1.09          -2.20      1.00    0.67
+Honda NSX NA1                   5.658    41.20     6.44   -10.61        1.02          -1.81      1.00    0.10
+Mazda MX-5 NA                   8.725    40.11     4.95   -10.59        0.95          -2.30      1.00    0.00
+Ford Mustang GT 1967            6.450    46.86     4.94    -9.52        1.12          -2.46      1.00    0.69
+Audi R8 V10 quattro             3.725    37.52     8.96   -11.69        0.99          -1.51      1.00    0.00
+Honda Civic Type R FK8          6.117    38.13     5.76   -11.23        0.79          -1.72      1.00    0.89
+Dodge Challenger SRT Demon      5.867    44.51     5.86   -10.93        1.13          -2.33      1.00    1.00
+Lotus Elise S2                  6.850    35.60     5.81   -11.70        0.67          -1.50      1.00    0.00
+
+input    kph  max_deg   @.1s_deg   @.5s_deg  center_1s_deg   beta_deg   yaw_deg_s   ax_m/s2  ay_m/s2  counter_deg
+keys      30    17.98       8.59      17.73          0.000       6.11      51.57     -0.22     7.75        -4.03
+keys      80     4.68       3.67       4.73          0.000      -1.77      28.98     -0.13     9.73        -4.71
+keys     140     1.76       1.76       1.78          0.000      -2.38      16.99     -0.34     8.80        -1.78
+pad       30    17.97      11.84      17.72          0.000       6.12      51.78     -0.21     7.74        -4.03
+pad       80     4.68       4.43       4.74          0.000      -1.85      28.98     -0.14     9.80        -4.71
+pad      140     1.76       1.76       1.79          0.000      -2.43      16.98     -0.34     8.88        -1.78
+
+steady circle / lift / exit      kph   radius_m  beta_deg yaw_deg_s   ax_m/s2   ay_m/s2  front_load_N
+circle 10s                     55.31     54.60     0.273     16.12     -0.03      4.32     6798.40
+lift turn .75s                 53.31     42.62     0.381     19.91     -0.79      5.19     6970.77
+exit 2s                        88.01    365.12    -0.276      3.84      4.94      1.58     5694.95
+
+slalom 4x2s min/max yaw rate -18.30 / 18.57 deg/s, peak |beta| 0.793 deg
+fixed input tick replay  24 FPS simulator  x= 331.685  y=  43.783  delta=0.000000000 m
+fixed input tick replay  30 FPS simulator  x= 331.685  y=  43.783  delta=0.000000000 m
+fixed input tick replay  60 FPS simulator  x= 331.685  y=  43.783  delta=0.000000000 m
+fixed input tick replay  90 FPS simulator  x= 331.685  y=  43.783  delta=0.000000000 m
+fixed input tick replay 120 FPS simulator  x= 331.685  y=  43.783  delta=0.000000000 m
+fixed input tick replay 144 FPS simulator  x= 331.685  y=  43.783  delta=0.000000000 m
+PASS

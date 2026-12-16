@@ -1,0 +1,4 @@
+UE 5.9 -game | 1280 x 720 | 74.56 real s | 8488 frames | avg 113.84 FPS | p99 12.22 ms | worst 71.27 ms | >50ms 2 | process physical 4235.9 MiB | peak 4314.6 MiB
+QA generated inputs | sim 79.57 s | x 340.39 y -1090.71 | impacts 0 | heat 5 | passed 9/9 | result 1 | reward 1200
+JD frame budget | >33.33ms 5 (0.059%) | P95 10.39 ms | P99.9 26.86 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks

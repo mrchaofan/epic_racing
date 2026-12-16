@@ -1,0 +1,4 @@
+[2026.12.16-05.45.47:511][  2]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-05.45.47:511][  2]LogTemp: Display: JD lanes: 343 clear / 0 blocked, static centreline sweeps
+[2026.12.16-05.47.11:557][618]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 77.29 real s | 9158 frames | avg 118.49 FPS | p99 10.03 ms | worst 169.38 ms | >50ms 5 | process physical 4795.0 MiB | peak 4806.5 MiB
+QA generated inputs | sim 82.13 s | x 340.39 y -1091.11 | impacts 9 | heat 5 | passed 9/9 | result 1 | reward 600

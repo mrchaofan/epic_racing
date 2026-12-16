@@ -1,0 +1,21 @@
+[2026.12.16-13.19.47:542][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-13.19.47:547][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-13.19.47:673][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-13.19.48:314][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-13.19.48:315][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-13.19.49:300][ 21]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-13.19.49:300][ 21]LogTemp: Display: JD fixture controls passed
+[2026.12.16-13.19.49:301][ 21]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-13.19.57:399][505]LogTemp: Display: JD capture Pursuit at 0.00 -122.91 kmh 115.7
+[2026.12.16-13.19.59:116][599]LogTemp: Display: JD capture Siren at 0.00 -176.70 kmh 105.7
+[2026.12.16-13.20.02:388][784]LogTemp: Display: JD dent hull=0 xy=(-1.00,0.10) dv=2.75 sections=16 moved=36962 peak=1.81cm light=1.00/1.00/1.00/1.00 | game thread 54.06 ms
+[2026.12.16-13.20.02:412][784]LogTemp: Display: JD dent hull=12 xy=(1.00,0.01) dv=2.41 sections=6 moved=7341 peak=0.95cm light=1.00/1.00/1.00/1.00 | game thread 22.26 ms
+[2026.12.16-13.20.02:412][784]LogTemp: Display: JD collision at 13.367 | patrol | -1.00 0.10 | close 4.50 slide -0.00 | dv 2.747 2.408 | loss 0.33 0.12 | health 99.67 | yaw -0.000
+[2026.12.16-13.20.05:483][970]LogTemp: Display: JD capture Busted at -0.02 -223.02 kmh 0.0
+[2026.12.16-13.20.05:483][970]LogTemp: Display: JD speeding pursuit and stop PASS at 16.52
+[2026.12.16-13.20.06:550][ 26]LogTemp: Display: JD slow frame 171.8 ms index 304 | elapsed 17.339 s
+[2026.12.16-13.20.06:550][ 26]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 6.17 real s | 358 frames | avg 58.05 FPS | p99 34.09 ms | worst 171.77 ms | >50ms 3 | process physical 4375.9 MiB | peak 4421.7 MiB
+QA generated inputs | sim 17.53 s | x -0.02 y -223.02 | impacts 1 | heat 5 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 5 (1.397%) | P95 17.50 ms | P99.9 80.27 ms | vehicle 99.7 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-13.20.07:098][ 27]LogExit: Exiting.

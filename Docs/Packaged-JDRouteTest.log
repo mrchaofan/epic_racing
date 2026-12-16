@@ -1,0 +1,34 @@
+[2026.12.16-13.34.23:124][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-13.34.23:129][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-13.34.23:232][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-13.34.23:701][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-13.34.23:701][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-13.34.24:493][ 37]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-13.34.24:493][ 37]LogTemp: Display: JD fixture controls passed
+[2026.12.16-13.34.24:493][ 37]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-13.34.26:322][147]LogTemp: Display: JD capture ArtMap at 0.00 0.00 kmh 0.0
+[2026.12.16-13.34.34:189][614]LogTemp: Display: JD free drive point 1/13 at 0.0 -102.6
+[2026.12.16-13.34.39:322][922]LogTemp: Display: JD free drive point 2/13 at 0.0 -208.7
+[2026.12.16-13.34.42:452][109]LogTemp: Display: JD dent hull=0 xy=(0.88,0.82) dv=4.15 sections=20 moved=49654 peak=3.88cm light=1.00/1.00/1.00/1.00 | game thread 13.16 ms
+[2026.12.16-13.34.42:455][109]LogTemp: Display: JD dent hull=12 xy=(-0.93,-0.66) dv=3.64 sections=7 moved=5246 peak=3.16cm light=1.00/1.00/1.00/1.00 | game thread 2.32 ms
+[2026.12.16-13.34.42:455][109]LogTemp: Display: JD collision at 18.617 | patrol | 0.88 0.82 | close 7.83 slide 7.23 | dv 4.153 3.640 | loss 1.75 1.24 | health 98.25 | yaw -0.485
+[2026.12.16-13.34.42:822][132]LogTemp: Display: JD collision at 19.000 | patrol | 0.67 0.97 | close 1.66 slide 6.06 | dv 0.791 0.694 | loss 0.00 0.00 | health 98.25 | yaw -0.300
+[2026.12.16-13.34.46:988][382]LogTemp: Display: JD free drive point 3/13 at -0.1 -348.6
+[2026.12.16-13.34.56:605][959]LogTemp: Display: JD free drive point 4/13 at 146.8 -359.7
+[2026.12.16-13.35.05:405][487]LogTemp: Display: JD free drive point 5/13 at 328.5 -360.0
+[2026.12.16-13.35.13:672][983]LogTemp: Display: JD free drive point 6/13 at 483.5 -360.0
+[2026.12.16-13.35.24:139][611]LogTemp: Display: JD free drive point 7/13 at 494.7 -508.5
+[2026.12.16-13.35.36:289][340]LogTemp: Display: JD free drive point 8/13 at 678.6 -519.7
+[2026.12.16-13.35.49:656][142]LogTemp: Display: JD free drive point 9/13 at 689.8 -728.5
+[2026.12.16-13.35.55:356][484]LogTemp: Display: JD free drive point 10/13 at 742.7 -738.7
+[2026.12.16-13.36.01:422][848]LogTemp: Display: JD free drive point 11/13 at 753.5 -814.6
+[2026.12.16-13.36.06:023][124]LogTemp: Display: JD free drive point 12/13 at 754.1 -893.6
+[2026.12.16-13.36.13:289][560]LogTemp: Display: JD free drive point 13/13 at 831.0 -904.6
+[2026.12.16-13.36.13:773][589]LogTemp: Display: JD capture CafeArrival at 832.17 -904.73 kmh 0.3
+[2026.12.16-13.36.13:773][589]LogTemp: Display: JD free drive to 798 PASS at 832.17 -904.73 after 109.94s, heat 0, impacts 2
+[2026.12.16-13.36.14:823][646]LogTemp: Display: JD slow frame 161.7 ms index 5914 | elapsed 110.231 s
+[2026.12.16-13.36.14:824][646]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 99.58 real s | 5969 frames | avg 59.94 FPS | p99 17.40 ms | worst 161.66 ms | >50ms 1 | process physical 4406.1 MiB | peak 4428.9 MiB
+QA generated inputs | sim 110.95 s | x 832.17 y -904.73 | impacts 2 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 2 (0.034%) | P95 17.09 ms | P99.9 18.06 ms | vehicle 98.3 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-13.36.15:412][647]LogExit: Exiting.

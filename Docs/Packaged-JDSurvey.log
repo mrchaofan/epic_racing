@@ -1,0 +1,30 @@
+[2026.12.16-12.22.12:346][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-12.22.12:351][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-12.22.12:466][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-12.22.12:957][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-12.22.12:958][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-12.22.13:747][ 37]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-12.22.13:747][ 37]LogTemp: Display: JD fixture controls passed
+[2026.12.16-12.22.13:748][ 37]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-12.22.16:073][177]LogTemp: Display: JD capture Street at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.16:955][224]LogTemp: Display: JD capture Headlight at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.17:856][271]LogTemp: Display: JD capture TailLight at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.18:739][318]LogTemp: Display: JD capture Registration at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.19:622][365]LogTemp: Display: JD capture Rim at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.20:506][412]LogTemp: Display: JD capture Patrol at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.21:389][460]LogTemp: Display: JD capture Wangjing at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.22:255][507]LogTemp: Display: JD capture Campus at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.23:139][555]LogTemp: Display: JD capture Soho at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.24:005][602]LogTemp: Display: JD capture North at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.24:872][649]LogTemp: Display: JD capture South at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.25:756][697]LogTemp: Display: JD capture CityEdge at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.26:639][744]LogTemp: Display: JD capture ArtPark at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.27:523][791]LogTemp: Display: JD capture Cafe at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.28:405][838]LogTemp: Display: JD capture Factory at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.29:289][886]LogTemp: Display: JD capture Train at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.30:172][934]LogTemp: Display: JD capture PatrolSide at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.31:056][981]LogTemp: Display: JD capture Arts at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.31:955][ 29]LogTemp: Display: JD capture Wall at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.32:823][ 76]LogTemp: Display: JD capture Foothills at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.33:689][123]LogTemp: Display: JD capture Ridge at 0.00 0.00 kmh 0.0
+[2026.12.16-12.22.34:393][137]LogExit: Exiting.

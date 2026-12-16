@@ -1,0 +1,28 @@
+// North is -Y. The same unit vector drives the solar disc and directional shadows.
+float3 d = normalize(-ViewToEye);
+float3 s = normalize(SunDir);
+float mu = dot(d,s);
+float z = max(0.,d.z);
+float rim = exp(-z*5.9);
+float dusk = exp(-abs(s.z-.017)*6.8);
+float daytime = smoothstep(-.18,.09,s.z);
+float day = smoothstep(-.10,.38,s.z);
+float gold = pow(saturate(mu*.5+.5),5.);
+float3 blue = lerp(float3(.045,.228,.665),float3(.72,1.05,1.61),rim);
+float3 sunset = lerp(float3(.031,.084,.255),float3(.67,.346,.295)+gold*float3(1.44,.433,.086),rim);
+float3 nightSky = lerp(float3(.003,.008,.029),float3(.073,.112,.188),rim);
+float3 colour = lerp(nightSky,lerp(sunset,blue,day),daytime);
+float cloud = smoothstep(.024,.945,Weather.r)*smoothstep(.002,.083,z);
+float3 cloudLight = lerp(float3(.026,.042,.084),lerp(float3(1.13,.468,.214),float3(1.67,1.88,2.18),day),daytime);
+cloudLight *= .17+1.15*pow(saturate(Weather.b),3.1)+gold*.17;
+colour=lerp(colour,cloudLight,cloud*.78);
+float3 tint=lerp(float3(1.,.364,.084),float3(1.,.896,.734),day);
+float off=length(d-s);
+float glow = exp(-off*4.2)*.62 + exp(-off*22.)*1.55 + exp(-off*74.)*3.1;
+float edge = 1.-smoothstep(.007,.0088,off);
+colour += tint*(glow+edge*16.)*(1.-.73*cloud)*smoothstep(-.067,.075,s.z);
+colour += gold*dusk*exp(-z*3.5)*float3(.49,.158,.065);
+float lunar = length(d+s);
+float moon = (1.-smoothstep(.008,.010,lunar))*1.41 + exp(-lunar*11.)*.154;
+colour += Darkness*(moon*float3(.74,.859,1.)+Weather.g*.85*smoothstep(.06,.4,z))*(1.-cloud);
+return max(0.,colour);

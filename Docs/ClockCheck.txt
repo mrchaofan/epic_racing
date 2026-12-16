@@ -1,0 +1,7 @@
+ 24.00 Hz | 24 min loop + skip into night + skip through midnight + pause/resume | max lamp input delta 0.09221 PASS
+ 30.00 Hz | 24 min loop + skip into night + skip through midnight + pause/resume | max lamp input delta 0.07408 PASS
+ 59.94 Hz | 24 min loop + skip into night + skip through midnight + pause/resume | max lamp input delta 0.03710 PASS
+ 60.00 Hz | 24 min loop + skip into night + skip through midnight + pause/resume | max lamp input delta 0.03704 PASS
+ 90.00 Hz | 24 min loop + skip into night + skip through midnight + pause/resume | max lamp input delta 0.02471 PASS
+120.00 Hz | 24 min loop + skip into night + skip through midnight + pause/resume | max lamp input delta 0.01853 PASS
+144.00 Hz | 24 min loop + skip into night + skip through midnight + pause/resume | max lamp input delta 0.01544 PASS

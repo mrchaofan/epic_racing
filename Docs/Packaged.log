@@ -1,0 +1,465 @@
+[2026.12.16-10.43.00:411][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.43.00:415][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.43.00:531][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.43.01:098][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.43.01:099][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.43.01:924][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.43.01:924][ 35]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.43.01:925][ 35]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.43.02:965][ 98]LogTemp: Display: JD camera clearance PASS | gate sweep 1 | retract 304.5 cm | parked car needs 50.0 cm | rise 50.0 cm
+[2026.12.16-10.43.07:918][394]LogTemp: Display: JD capture Approach at 161.21 418.00 kmh 96.4
+[2026.12.16-10.43.08:584][421]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=15.62 sections=21 moved=126818 peak=21.06cm light=0.00/0.00/1.00/1.00 | game thread 35.44 ms
+[2026.12.16-10.43.08:590][421]LogTemp: Display: JD dent hull=12 xy=(-0.22,1.00) dv=13.69 sections=3 moved=2849 peak=8.54cm light=1.00/1.00/1.00/1.00 | game thread 4.45 ms
+[2026.12.16-10.43.08:590][421]LogTemp: Display: JD collision at 7.117 | patrol | 1.00 0.00 | close 28.14 slide -0.00 | dv 15.618 13.691 | loss 28.82 23.08 | health 71.18 | yaw 0.483
+[2026.12.16-10.43.08:654][427]LogTemp: Display: JD capture Collision at 176.26 417.85 kmh 41.5
+[2026.12.16-10.43.09:416][460]LogTemp: Display: JD capture DamageHUD at 180.46 417.63 kmh 8.9
+[2026.12.16-10.43.11:482][575]LogTemp: Display: JD capture Dent at 180.77 417.66 kmh 0.0
+[2026.12.16-10.43.11:482][575]LogTemp: Display: JD crash audit | player 71.18 | patrol 76.92 | power 0.782 | cooling 0.405 | spin 0.56 | chips 12 | sparks 34 | steam 12
+[2026.12.16-10.43.12:098][601]LogTemp: Display: JD repair hull=0 restored=21 | game thread 16.64 ms
+[2026.12.16-10.43.12:099][601]LogTemp: Display: JD service complete | health 100.0
+[2026.12.16-10.43.12:984][655]LogTemp: Display: JD capture Repaired at 180.77 417.66 kmh 0.0
+[2026.12.16-10.43.17:933][943]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=26.60 sections=21 moved=129214 peak=25.04cm light=0.00/0.00/1.00/1.00 | game thread 18.02 ms
+[2026.12.16-10.43.17:933][943]LogTemp: Display: JD collision at 16.117 | wall | 1.00 0.00 | close 24.99 slide 0.00 | dv 26.603 0.000 | loss 84.72 0.00 | health 15.28 | yaw 0.000
+[2026.12.16-10.43.18:598][984]LogTemp: Display: JD capture Barrier at 158.00 503.44 kmh 0.0
+[2026.12.16-10.43.19:400][ 25]LogTemp: Display: JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.43.19:400][ 25]LogTemp: Display: JD crash PASS | stage 10 | wall Y 503.439 | health 15.28 | impacts 2
+[2026.12.16-10.43.19:400][ 25]LogTemp: Display: JD slow frame 186.6 ms index 887 | elapsed 17.685 s
+[2026.12.16-10.43.19:400][ 25]LogTemp: Display: JD slow frame 192.4 ms index 558 | elapsed 12.077 s
+[2026.12.16-10.43.19:401][ 25]LogTemp: Display: JD slow frame 223.3 ms index 478 | elapsed 10.606 s
+[2026.12.16-10.43.19:401][ 25]LogTemp: Display: JD slow frame 217.7 ms index 363 | elapsed 8.534 s
+[2026.12.16-10.43.19:401][ 25]LogTemp: Display: JD slow frame 235.9 ms index 330 | elapsed 7.791 s
+[2026.12.16-10.43.19:401][ 25]LogTemp: Display: JD slow frame 256.3 ms index 297 | elapsed 7.075 s
+[2026.12.16-10.43.19:401][ 25]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 16.44 real s | 927 frames | avg 56.40 FPS | p99 32.94 ms | worst 256.34 ms | >50ms 6 | process physical 4310.8 MiB | peak 4310.9 MiB
+QA generated inputs | sim 17.53 s | x 158.00 y 503.44 | impacts 2 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 10 (1.079%) | P95 18.12 ms | P99.9 235.90 ms | vehicle 15.3 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.43.19:770][ 26]LogExit: Exiting.
+[2026.12.16-10.42.16:953][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.42.16:962][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.42.17:081][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.42.17:705][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.42.17:706][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.42.18:514][ 32]LogTemp: Display: JD street reflection | sim 0.600 s | elapsed 0.809 s | x 98.00 y 418.00
+[2026.12.16-10.42.18:533][ 33]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.42.18:533][ 33]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.42.18:534][ 33]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.42.19:597][ 97]LogTemp: Display: JD camera clearance PASS | gate sweep 1 | retract 304.5 cm | parked car needs 50.0 cm | rise 50.0 cm
+[2026.12.16-10.42.25:065][424]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=15.62 sections=21 moved=126818 peak=21.06cm light=0.00/0.00/1.00/1.00 | game thread 17.60 ms
+[2026.12.16-10.42.25:069][424]LogTemp: Display: JD dent hull=12 xy=(-0.22,1.00) dv=13.69 sections=3 moved=2849 peak=8.54cm light=1.00/1.00/1.00/1.00 | game thread 2.52 ms
+[2026.12.16-10.42.25:069][424]LogTemp: Display: JD collision at 7.117 | patrol | 1.00 0.00 | close 28.14 slide -0.00 | dv 15.618 13.691 | loss 28.82 23.08 | health 71.18 | yaw 0.483
+[2026.12.16-10.42.26:564][515]LogTemp: Display: JD street reflection | sim 8.650 s | elapsed 8.858 s | x 180.77 y 417.66
+[2026.12.16-10.42.27:781][588]LogTemp: Display: JD crash audit | player 71.18 | patrol 76.92 | power 0.782 | cooling 0.405 | spin 0.56 | chips 12 | sparks 34 | steam 12
+[2026.12.16-10.42.28:294][618]LogTemp: Display: JD repair hull=0 restored=21 | game thread 13.06 ms
+[2026.12.16-10.42.28:295][618]LogTemp: Display: JD service complete | health 100.0
+[2026.12.16-10.42.34:064][963]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=26.60 sections=21 moved=129214 peak=25.04cm light=0.00/0.00/1.00/1.00 | game thread 16.86 ms
+[2026.12.16-10.42.34:065][963]LogTemp: Display: JD collision at 16.117 | wall | 1.00 0.00 | close 24.99 slide 0.00 | dv 26.603 0.000 | loss 84.72 0.00 | health 15.28 | yaw 0.000
+[2026.12.16-10.42.34:731][  4]LogTemp: Display: JD street reflection | sim 16.817 s | elapsed 17.025 s | x 158.00 y 503.44
+[2026.12.16-10.42.35:481][ 49]LogTemp: Display: JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.42.35:481][ 49]LogTemp: Display: JD crash PASS | stage 10 | wall Y 503.439 | health 15.28 | impacts 2
+[2026.12.16-10.42.35:486][ 49]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 15.88 real s | 952 frames | avg 59.94 FPS | p99 18.19 ms | worst 39.63 ms | >50ms 0 | process physical 4268.8 MiB | peak 4286.0 MiB
+QA generated inputs | sim 17.55 s | x 158.00 y 503.44 | impacts 2 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 2 (0.210%) | P95 17.39 ms | P99.9 35.99 ms | vehicle 15.3 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.42.35:871][ 50]LogExit: Exiting.
+[2026.12.16-10.42.38:732][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.42.38:738][  0]LogTemp: Display: JD solar clock 22.00 | night 1.000 | sky 1 | parameters 1
+[2026.12.16-10.42.38:870][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.42.39:408][  0]LogTemp: Display: JD headlamps 1.00 | lens 1 | profile 5200 | fill 22.0
+[2026.12.16-10.42.39:408][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.42.40:214][ 36]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.42.40:214][ 36]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.42.40:215][ 36]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.42.41:247][ 98]LogTemp: Display: JD camera clearance PASS | gate sweep 1 | retract 304.5 cm | parked car needs 50.0 cm | rise 50.0 cm
+[2026.12.16-10.42.46:717][425]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=15.62 sections=21 moved=126818 peak=21.06cm light=0.00/0.00/1.00/1.00 | game thread 19.38 ms
+[2026.12.16-10.42.46:720][425]LogTemp: Display: JD dent hull=12 xy=(-0.22,1.00) dv=13.69 sections=3 moved=2849 peak=8.54cm light=1.00/1.00/1.00/1.00 | game thread 2.42 ms
+[2026.12.16-10.42.46:721][425]LogTemp: Display: JD collision at 7.117 | patrol | 1.00 0.00 | close 28.14 slide -0.00 | dv 15.618 13.691 | loss 28.82 23.08 | health 71.18 | yaw 0.483
+[2026.12.16-10.42.49:430][589]LogTemp: Display: JD crash audit | player 71.18 | patrol 76.92 | power 0.782 | cooling 0.405 | spin 0.56 | chips 12 | sparks 34 | steam 12
+[2026.12.16-10.42.49:941][619]LogTemp: Display: JD repair hull=0 restored=21 | game thread 10.60 ms
+[2026.12.16-10.42.49:942][619]LogTemp: Display: JD service complete | health 100.0
+[2026.12.16-10.42.55:714][965]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=26.60 sections=21 moved=129214 peak=25.04cm light=0.00/0.00/1.00/1.00 | game thread 16.35 ms
+[2026.12.16-10.42.55:714][965]LogTemp: Display: JD collision at 16.117 | wall | 1.00 0.00 | close 24.99 slide 0.00 | dv 26.603 0.000 | loss 84.72 0.00 | health 15.28 | yaw 0.000
+[2026.12.16-10.42.57:131][ 51]LogTemp: Display: JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.42.57:131][ 51]LogTemp: Display: JD crash PASS | stage 10 | wall Y 503.439 | health 15.28 | impacts 2
+[2026.12.16-10.42.57:132][ 51]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 15.88 real s | 953 frames | avg 60.00 FPS | p99 17.85 ms | worst 30.05 ms | >50ms 0 | process physical 4109.7 MiB | peak 4238.2 MiB
+QA generated inputs | sim 17.55 s | x 158.00 y 503.44 | impacts 2 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 0 (0.000%) | P95 16.99 ms | P99.9 25.29 ms | vehicle 15.3 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.42.57:450][ 52]LogExit: Exiting.
+[2026.12.16-10.32.53:008][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.32.53:013][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.32.53:159][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.32.53:704][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.32.53:704][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.32.54:505][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.32.54:506][ 35]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.32.54:506][ 35]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.32.55:929][121]LogTemp: Display: JD capture SunDrive at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.00:279][376]LogTemp: Display: JD capture Sunset at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.01:029][415]LogTemp: Display: JD capture Twilight at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.01:196][416]LogTemp: Display: JD headlamps 1.00 | lens 1 | profile 5200 | fill 22.0
+[2026.12.16-10.33.05:532][672]LogTemp: Display: JD capture NightDrive at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.06:729][735]LogTemp: Display: JD capture NightFront at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.07:998][803]LogTemp: Display: JD capture NightRear at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.09:729][898]LogTemp: Display: JD capture NightBeam at 0.00 -5.39 kmh 29.0
+[2026.12.16-10.33.11:431][993]LogTemp: Display: JD capture NightMotion at 0.00 -26.50 kmh 61.3
+[2026.12.16-10.33.18:963][433]LogTemp: Display: JD capture Dawn at 0.00 -43.40 kmh 0.0
+[2026.12.16-10.33.19:463][456]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.33.25:730][828]LogTemp: Display: JD capture Noon at 0.00 -43.40 kmh 0.0
+[2026.12.16-10.33.26:316][855]LogTemp: Display: JD time PASS | sunset, night, pause, drive, dawn, noon | 12.76 | 0.000 | 0.000 | 43.4 m
+[2026.12.16-10.33.26:823][856]LogExit: Exiting.
+[2026.12.16-10.33.30:315][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.33.30:324][  0]LogTemp: Display: JD solar clock 22.00 | night 1.000 | sky 1 | parameters 1
+[2026.12.16-10.33.30:458][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.33.31:090][  0]LogTemp: Display: JD headlamps 1.00 | lens 1 | profile 5200 | fill 22.0
+[2026.12.16-10.33.31:091][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.33.31:915][ 20]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.33.31:915][ 20]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.33.31:916][ 20]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.33.34:503][174]LogTemp: Display: JD capture Street at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.35:429][221]LogTemp: Display: JD capture Headlight at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.36:331][269]LogTemp: Display: JD capture TailLight at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.37:230][316]LogTemp: Display: JD capture Registration at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.38:146][364]LogTemp: Display: JD capture Rim at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.39:063][412]LogTemp: Display: JD capture Patrol at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.39:979][460]LogTemp: Display: JD capture Wangjing at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.40:880][508]LogTemp: Display: JD capture Campus at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.41:816][554]LogTemp: Display: JD capture Soho at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.42:696][601]LogTemp: Display: JD capture North at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.43:579][649]LogTemp: Display: JD capture South at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.44:446][696]LogTemp: Display: JD capture CityEdge at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.45:329][742]LogTemp: Display: JD capture ArtPark at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.46:212][789]LogTemp: Display: JD capture Cafe at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.47:129][837]LogTemp: Display: JD capture Factory at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.48:029][885]LogTemp: Display: JD capture Train at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.48:896][929]LogTemp: Display: JD capture PatrolSide at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.49:796][977]LogTemp: Display: JD capture Arts at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.50:679][ 25]LogTemp: Display: JD capture Wall at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.51:564][ 73]LogTemp: Display: JD capture Foothills at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.52:429][121]LogTemp: Display: JD capture Ridge at 0.00 0.00 kmh 0.0
+[2026.12.16-10.33.53:244][136]LogExit: Exiting.
+[2026.12.16-10.33.57:969][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.33.57:973][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.33.58:096][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.33.58:720][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.33.58:720][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.33.59:534][ 33]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.33.59:534][ 33]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.33.59:535][ 33]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.34.00:034][ 63]LogTemp: Display: JD input PASS | map keyboard
+[2026.12.16-10.34.00:164][ 70]LogTemp: Display: JD input PASS | pad close
+[2026.12.16-10.34.00:280][ 77]LogTemp: Display: JD input PASS | race sign-up
+[2026.12.16-10.34.01:347][141]LogTemp: Display: JD input PASS | abort
+[2026.12.16-10.34.01:698][162]LogTemp: Display: JD input PASS | garage preview
+[2026.12.16-10.34.01:814][169]LogTemp: Display: JD input PASS | undo
+[2026.12.16-10.34.02:750][225]LogTemp: Display: JD input PASS | paint/rim/wing save & reload
+[2026.12.16-10.34.02:914][235]LogTemp: Display: JD input PASS | gas & right keyboard
+[2026.12.16-10.34.03:197][252]LogTemp: Display: JD input PASS | analog RT & LX
+[2026.12.16-10.34.03:497][270]LogTemp: Display: JD input PASS | analog LT
+[2026.12.16-10.34.04:263][316]LogTemp: Display: JD input PASS | moving forward before brake press
+[2026.12.16-10.34.05:347][381]LogTemp: Display: JD input PASS | hold S brakes to rest without automatic reverse
+[2026.12.16-10.34.05:696][402]LogTemp: Display: JD input PASS | release and press S to reverse
+[2026.12.16-10.34.05:996][420]LogTemp: Display: JD input PASS | W exits reverse
+[2026.12.16-10.34.06:146][429]LogTemp: Display: JD input PASS | no keyboard R reverse
+[2026.12.16-10.34.06:663][460]LogTemp: Display: JD input PASS | left body camera without steering
+[2026.12.16-10.34.06:663][460]LogTemp: Display: JD capture LookLeft at -0.09 -1.82 kmh 1.3
+[2026.12.16-10.34.07:416][496]LogTemp: Display: JD input PASS | diagonal body camera
+[2026.12.16-10.34.07:416][496]LogTemp: Display: JD capture LookDiagonal at -0.09 -2.04 kmh 1.1
+[2026.12.16-10.34.08:097][528]LogTemp: Display: JD input PASS | up inspects without toggling telemetry
+[2026.12.16-10.34.08:297][540]LogTemp: Display: JD input PASS | M opens map
+[2026.12.16-10.34.08:414][547]LogTemp: Display: JD input PASS | map arrows navigate without orbit
+[2026.12.16-10.34.08:634][560]LogTemp: Display: JD input PASS | H horn in sport
+[2026.12.16-10.34.08:781][569]LogTemp: Display: JD input PASS | C cycles chase camera
+[2026.12.16-10.34.08:913][577]LogTemp: Display: JD input PASS | space handbrake
+[2026.12.16-10.34.11:348][721]LogTemp: Display: JD input PASS | W+S engages rear burnout at rest
+[2026.12.16-10.34.11:532][732]LogTemp: Display: JD input PASS | releasing W keeps S braking
+[2026.12.16-10.34.11:747][745]LogTemp: Display: JD input PASS | LT stays brake during keyboard orbit
+[2026.12.16-10.34.11:980][759]LogTemp: Display: JD input PASS | K changes stability mode
+[2026.12.16-10.34.12:193][765]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.34.12:246][765]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.12:347][774]LogTemp: Display: JD capture Fleet00 at 0.00 -0.06 kmh 2.7
+[2026.12.16-10.34.12:665][785]LogTemp: Display: JD capture Front00 at 0.00 -0.39 kmh 7.4
+[2026.12.16-10.34.13:030][797]LogTemp: Display: JD capture Side00 at 0.00 -1.12 kmh 12.7
+[2026.12.16-10.34.13:240][799]LogTemp: Display: JD input PASS | launch 00 BMW M3 GTR E46 | speed 15.81 km/h
+[2026.12.16-10.34.13:259][801]LogTemp: Display: JD low beams car 1, masked 1, projector 0, 5200 cd
+[2026.12.16-10.34.13:273][801]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.13:380][810]LogTemp: Display: JD capture Fleet01 at 0.00 -0.01 kmh 0.4
+[2026.12.16-10.34.13:712][821]LogTemp: Display: JD capture Front01 at 0.00 -0.14 kmh 4.2
+[2026.12.16-10.34.14:029][833]LogTemp: Display: JD capture Side01 at 0.00 -0.64 kmh 10.1
+[2026.12.16-10.34.14:201][835]LogTemp: Display: JD input PASS | launch 01 Nissan Skyline GT-R R34 | speed 13.64 km/h
+[2026.12.16-10.34.14:215][837]LogTemp: Display: JD low beams car 2, masked 1, projector 0, 4100 cd
+[2026.12.16-10.34.14:226][837]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.14:346][846]LogTemp: Display: JD capture Fleet02 at 0.00 -0.00 kmh 0.3
+[2026.12.16-10.34.14:679][857]LogTemp: Display: JD capture Front02 at 0.00 -0.11 kmh 3.4
+[2026.12.16-10.34.14:979][869]LogTemp: Display: JD capture Side02 at 0.00 -0.51 kmh 8.1
+[2026.12.16-10.34.15:210][871]LogTemp: Display: JD input PASS | launch 02 Porsche 911 Turbo 930 | speed 10.92 km/h
+[2026.12.16-10.34.15:228][873]LogTemp: Display: JD low beams car 3, masked 1, projector 0, 4100 cd
+[2026.12.16-10.34.15:244][873]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.15:363][882]LogTemp: Display: JD capture Fleet03 at 0.00 -0.01 kmh 0.5
+[2026.12.16-10.34.15:646][893]LogTemp: Display: JD capture Front03 at 0.00 -0.14 kmh 4.2
+[2026.12.16-10.34.15:999][905]LogTemp: Display: JD capture Side03 at 0.00 -0.63 kmh 9.1
+[2026.12.16-10.34.16:204][907]LogTemp: Display: JD input PASS | launch 03 Mazda RX-7 FD | speed 11.79 km/h
+[2026.12.16-10.34.16:222][909]LogTemp: Display: JD low beams car 4, masked 1, projector 0, 4100 cd
+[2026.12.16-10.34.16:232][909]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.16:346][918]LogTemp: Display: JD capture Fleet04 at 0.00 -0.00 kmh 0.4
+[2026.12.16-10.34.16:679][929]LogTemp: Display: JD capture Front04 at 0.00 -0.13 kmh 3.8
+[2026.12.16-10.34.16:979][941]LogTemp: Display: JD capture Side04 at 0.00 -0.53 kmh 8.0
+[2026.12.16-10.34.17:201][943]LogTemp: Display: JD input PASS | launch 04 Toyota Supra A80 | speed 10.43 km/h
+[2026.12.16-10.34.17:221][945]LogTemp: Display: JD low beams car 5, masked 1, projector 0, 4100 cd
+[2026.12.16-10.34.17:236][945]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.17:346][954]LogTemp: Display: JD capture Fleet05 at 0.00 -0.01 kmh 0.6
+[2026.12.16-10.34.17:629][965]LogTemp: Display: JD capture Front05 at 0.00 -0.17 kmh 4.8
+[2026.12.16-10.34.17:980][977]LogTemp: Display: JD capture Side05 at 0.00 -0.70 kmh 10.3
+[2026.12.16-10.34.18:154][979]LogTemp: Display: JD input PASS | launch 05 Honda NSX NA1 | speed 13.48 km/h
+[2026.12.16-10.34.18:176][981]LogTemp: Display: JD low beams car 6, masked 1, projector 0, 4100 cd
+[2026.12.16-10.34.18:186][981]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.18:296][990]LogTemp: Display: JD capture Fleet06 at 0.00 -0.01 kmh 0.4
+[2026.12.16-10.34.18:629][  1]LogTemp: Display: JD capture Front06 at 0.00 -0.11 kmh 3.3
+[2026.12.16-10.34.18:929][ 13]LogTemp: Display: JD capture Side06 at 0.00 -0.48 kmh 7.3
+[2026.12.16-10.34.19:145][ 15]LogTemp: Display: JD input PASS | launch 06 Mazda MX-5 NA | speed 9.57 km/h
+[2026.12.16-10.34.19:329][ 29]LogTemp: Display: JD capture MiataLens at 0.00 -1.32 kmh 10.6
+[2026.12.16-10.34.19:965][ 57]LogTemp: Display: JD capture MiataBrake at 0.00 -2.26 kmh 0.0
+[2026.12.16-10.34.20:980][108]LogTemp: Display: JD capture MiataReverse at 0.00 -2.05 kmh -2.7
+[2026.12.16-10.34.21:206][113]LogTemp: Display: JD NA reverse gear -1
+[2026.12.16-10.34.21:271][117]LogTemp: Display: JD low beams car 7, masked 1, projector 0, 4100 cd
+[2026.12.16-10.34.21:283][117]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.21:414][126]LogTemp: Display: JD capture Fleet07 at 0.00 -0.01 kmh 0.9
+[2026.12.16-10.34.21:763][137]LogTemp: Display: JD capture Front07 at 0.00 -0.18 kmh 4.2
+[2026.12.16-10.34.22:079][149]LogTemp: Display: JD capture Side07 at 0.00 -0.60 kmh 7.6
+[2026.12.16-10.34.22:282][151]LogTemp: Display: JD input PASS | launch 07 Ford Mustang GT 1967 | speed 9.82 km/h
+[2026.12.16-10.34.22:307][153]LogTemp: Display: JD low beams car 8, masked 1, projector 0, 5200 cd
+[2026.12.16-10.34.22:318][153]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.22:429][162]LogTemp: Display: JD capture Fleet08 at 0.00 -0.01 kmh 0.7
+[2026.12.16-10.34.22:762][173]LogTemp: Display: JD capture Front08 at 0.00 -0.22 kmh 6.0
+[2026.12.16-10.34.23:096][185]LogTemp: Display: JD capture Side08 at 0.00 -0.90 kmh 12.9
+[2026.12.16-10.34.23:307][187]LogTemp: Display: JD input PASS | launch 08 Audi R8 V10 quattro | speed 16.71 km/h
+[2026.12.16-10.34.23:403][189]LogTemp: Display: JD low beams car 9, masked 1, projector 0, 5200 cd
+[2026.12.16-10.34.23:414][189]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.23:513][198]LogTemp: Display: JD capture Fleet09 at 0.00 -0.03 kmh 1.7
+[2026.12.16-10.34.23:846][209]LogTemp: Display: JD capture Front09 at 0.00 -0.27 kmh 5.6
+[2026.12.16-10.34.24:163][221]LogTemp: Display: JD capture Side09 at 0.00 -0.80 kmh 9.9
+[2026.12.16-10.34.24:378][223]LogTemp: Display: JD input PASS | launch 09 Honda Civic Type R FK8 | speed 12.48 km/h
+[2026.12.16-10.34.24:395][225]LogTemp: Display: JD low beams car 10, masked 1, projector 0, 5200 cd
+[2026.12.16-10.34.24:409][225]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.24:514][234]LogTemp: Display: JD capture Fleet10 at 0.00 -0.01 kmh 1.2
+[2026.12.16-10.34.24:813][245]LogTemp: Display: JD capture Front10 at 0.00 -0.23 kmh 5.3
+[2026.12.16-10.34.25:163][257]LogTemp: Display: JD capture Side10 at 0.00 -0.76 kmh 9.8
+[2026.12.16-10.34.25:347][259]LogTemp: Display: JD input PASS | launch 10 Dodge Challenger SRT Demon | speed 12.21 km/h
+[2026.12.16-10.34.25:414][261]LogTemp: Display: JD low beams car 11, masked 1, projector 0, 4100 cd
+[2026.12.16-10.34.25:426][261]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.25:514][270]LogTemp: Display: JD capture Fleet11 at 0.00 -0.01 kmh 0.6
+[2026.12.16-10.34.25:883][281]LogTemp: Display: JD capture Front11 at 0.00 -0.19 kmh 4.8
+[2026.12.16-10.34.26:179][293]LogTemp: Display: JD capture Side11 at 0.00 -0.72 kmh 9.8
+[2026.12.16-10.34.26:348][295]LogTemp: Display: JD input PASS | launch 11 Lotus Elise S2 | speed 12.59 km/h
+[2026.12.16-10.34.26:355][297]LogTemp: Display: JD input COMPLETE
+[2026.12.16-10.34.26:763][298]LogExit: Exiting.
+[2026.12.16-10.34.31:383][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.34.31:387][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.34.31:494][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.34.32:329][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.32:330][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.34.33:247][ 30]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.34.33:247][ 30]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.34.33:247][ 30]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.34.35:681][155]LogTemp: Display: JD capture Street at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.36:614][203]LogTemp: Display: JD capture Headlight at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.37:563][248]LogTemp: Display: JD capture TailLight at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.38:513][295]LogTemp: Display: JD capture Registration at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.39:413][341]LogTemp: Display: JD capture Rim at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.40:312][389]LogTemp: Display: JD capture Patrol at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.41:196][437]LogTemp: Display: JD capture Wangjing at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.42:063][482]LogTemp: Display: JD capture Campus at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.42:931][529]LogTemp: Display: JD capture Soho at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.43:879][577]LogTemp: Display: JD capture North at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.44:746][624]LogTemp: Display: JD capture South at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.45:629][672]LogTemp: Display: JD capture CityEdge at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.46:512][720]LogTemp: Display: JD capture ArtPark at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.47:396][768]LogTemp: Display: JD capture Cafe at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.48:280][816]LogTemp: Display: JD capture Factory at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.49:196][864]LogTemp: Display: JD capture Train at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.50:080][912]LogTemp: Display: JD capture PatrolSide at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.50:962][959]LogTemp: Display: JD capture Arts at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.51:848][  6]LogTemp: Display: JD capture Wall at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.52:729][ 54]LogTemp: Display: JD capture Foothills at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.53:629][102]LogTemp: Display: JD capture Ridge at 0.00 0.00 kmh 0.0
+[2026.12.16-10.34.54:395][117]LogExit: Exiting.
+[2026.12.16-10.38.42:091][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.38.42:096][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.38.42:224][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.38.42:746][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.38.42:747][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.38.43:544][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.38.43:544][ 35]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.38.43:545][ 35]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.38.45:897][176]LogTemp: Display: JD capture Arrival at 0.00 0.00 kmh 0.0
+[2026.12.16-10.38.47:181][246]LogTemp: Display: JD capture E46 at 0.00 0.00 kmh 0.0
+[2026.12.16-10.38.48:380][311]LogTemp: Display: JD capture Nose at 0.00 0.00 kmh 0.0
+[2026.12.16-10.38.49:830][392]LogTemp: Display: JD capture District at 0.00 0.00 kmh 0.0
+[2026.12.16-10.38.51:180][467]LogTemp: Display: JD capture GarageBefore at 0.00 0.00 kmh 0.0
+[2026.12.16-10.38.52:530][542]LogTemp: Display: JD capture GarageAfter at 0.00 0.00 kmh 0.0
+[2026.12.16-10.38.53:847][614]LogTemp: Display: JD capture Map at 0.00 0.00 kmh 0.0
+[2026.12.16-10.38.58:630][894]LogTemp: Display: JD capture Drive at 0.00 -46.96 kmh 83.2
+[2026.12.16-10.38.59:616][947]LogTemp: Display: JD capture Telemetry at 0.00 -71.33 kmh 98.3
+[2026.12.16-10.39.06:130][330]LogTemp: Display: JD capture Reverse at 0.00 -117.04 kmh -28.5
+[2026.12.16-10.39.09:381][518]LogTemp: Display: JD slow frame 184.2 ms index 677 | elapsed 23.567 s
+[2026.12.16-10.39.09:381][518]LogTemp: Display: JD slow frame 192.7 ms index 294 | elapsed 17.062 s
+[2026.12.16-10.39.09:381][518]LogTemp: Display: JD slow frame 160.8 ms index 241 | elapsed 16.044 s
+[2026.12.16-10.39.09:382][518]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 14.76 real s | 864 frames | avg 58.53 FPS | p99 18.61 ms | worst 192.68 ms | >50ms 3 | process physical 4187.0 MiB | peak 4312.6 MiB
+QA generated inputs | sim 26.02 s | x 0.00 y -103.57 | impacts 0 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 4 (0.463%) | P95 17.55 ms | P99.9 184.21 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.39.09:743][519]LogExit: Exiting.
+[2026.12.16-10.39.13:958][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.39.13:964][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.39.14:104][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.39.14:636][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.39.14:636][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.39.15:431][ 38]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.39.15:431][ 38]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.39.15:431][ 38]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.39.21:430][398]LogTemp: Display: JD 0-100 5.175s | brake entry 100.013 km/h
+[2026.12.16-10.39.24:015][553]LogTemp: Display: JD 100-0 W+S 35.63 m 2.583s
+[2026.12.16-10.39.24:481][581]LogTemp: Display: JD capture BrakeMarks at 0.00 -110.18 kmh 0.0
+[2026.12.16-10.39.25:130][612]LogTemp: Display: JD handling BrakeMarks PASS | tyre m 34.2/34.2/33.2/33.2 | smoke 0 dust 0 | slide 0.000s beta 0.0 deg | impacts 0
+[2026.12.16-10.39.25:491][613]LogExit: Exiting.
+[2026.12.16-10.39.29:361][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.39.29:367][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.39.29:507][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.39.30:038][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.39.30:038][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.39.30:847][ 38]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.39.30:847][ 38]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.39.30:847][ 38]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.39.35:981][346]LogTemp: Display: JD capture PowerSlide at 171.68 379.44 kmh 65.4
+[2026.12.16-10.39.37:197][414]LogTemp: Display: JD capture DriftTracks at 187.32 397.58 kmh 73.5
+[2026.12.16-10.39.37:563][430]LogTemp: Display: JD handling PowerSlide PASS | tyre m 0.0/0.0/56.9/56.4 | smoke 288 dust 0 | slide 2.683s beta 19.5 deg | impacts 0
+[2026.12.16-10.39.37:873][431]LogExit: Exiting.
+[2026.12.16-10.39.41:935][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.39.41:940][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.39.42:085][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.39.42:614][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.39.42:614][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.39.43:414][ 39]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.39.43:414][ 39]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.39.43:414][ 39]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.39.47:365][276]LogTemp: Display: JD capture Burnout at 125.00 370.00 kmh 0.0
+[2026.12.16-10.39.48:897][360]LogTemp: Display: JD handling Burnout PASS | tyre m 0.0/0.0/0.0/0.0 | smoke 190 dust 0 | slide 3.433s beta 0.0 deg | impacts 0
+[2026.12.16-10.39.49:207][361]LogExit: Exiting.
+[2026.12.16-10.39.53:238][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.39.53:245][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.39.53:387][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.39.53:931][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.39.53:931][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.39.54:759][ 37]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.39.54:759][ 37]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.39.54:760][ 37]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.39.58:598][268]LogTemp: Display: JD capture Dirt at 646.00 -2695.64 kmh 38.4
+[2026.12.16-10.39.59:451][313]LogTemp: Display: JD handling Dirt PASS | tyre m 0.0/0.0/0.0/0.0 | smoke 0 dust 236 | slide 0.000s beta 0.0 deg | impacts 0
+[2026.12.16-10.39.59:791][314]LogExit: Exiting.
+[2026.12.16-10.34.58:575][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.34.58:581][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.34.58:685][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.34.59:174][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.34.59:175][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.34.59:995][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.34.59:995][ 35]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.34.59:996][ 35]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.35.07:080][458]LogTemp: Display: JD capture Pursuit at 0.00 -113.98 kmh 115.7
+[2026.12.16-10.35.08:830][555]LogTemp: Display: JD capture Siren at 0.00 -168.31 kmh 115.7
+[2026.12.16-10.35.11:973][732]LogTemp: Display: JD dent hull=0 xy=(-1.00,0.12) dv=3.24 sections=17 moved=42966 peak=2.82cm light=1.00/1.00/1.00/1.00 | game thread 23.27 ms
+[2026.12.16-10.35.11:980][732]LogTemp: Display: JD dent hull=12 xy=(1.00,0.01) dv=2.84 sections=6 moved=8117 peak=2.00cm light=1.00/1.00/1.00/1.00 | game thread 5.53 ms
+[2026.12.16-10.35.11:981][732]LogTemp: Display: JD collision at 12.492 | patrol | -1.00 0.12 | close 5.34 slide -0.00 | dv 3.237 2.838 | loss 0.68 0.40 | health 99.32 | yaw -0.000
+[2026.12.16-10.35.15:147][922]LogTemp: Display: JD capture Busted at -0.00 -214.67 kmh 0.0
+[2026.12.16-10.35.15:147][922]LogTemp: Display: JD speeding pursuit and stop PASS at 15.69
+[2026.12.16-10.35.16:216][980]LogTemp: Display: JD slow frame 175.7 ms index 257 | elapsed 16.148 s
+[2026.12.16-10.35.16:217][980]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 5.35 real s | 313 frames | avg 58.50 FPS | p99 22.41 ms | worst 175.67 ms | >50ms 1 | process physical 4338.2 MiB | peak 4428.4 MiB
+QA generated inputs | sim 16.71 s | x -0.00 y -214.67 | impacts 1 | heat 5 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 4 (1.278%) | P95 17.85 ms | P99.9 43.18 ms | vehicle 99.3 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.35.16:603][981]LogExit: Exiting.
+[2026.12.16-10.35.20:609][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.35.20:615][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.35.20:755][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.35.21:271][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.35.21:271][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.35.22:073][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.35.22:073][ 35]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.35.22:074][ 35]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.35.24:413][175]LogTemp: Display: JD capture Countdown at 0.00 0.00 kmh 0.0
+[2026.12.16-10.35.31:480][592]LogTemp: Display: JD capture Sprint at 0.00 -71.45 kmh 98.4
+[2026.12.16-10.35.35:532][828]LogTemp: Display: JD capture RacePursuit at 0.38 -177.65 kmh 69.9
+[2026.12.16-10.35.54:634][946]LogTemp: Display: JD capture WangjingRoad at 158.01 -341.64 kmh 105.8
+[2026.12.16-10.36.36:913][466]LogTemp: Display: JD capture Finish at 340.38 -1090.69 kmh 3.2
+[2026.12.16-10.36.39:913][638]LogTemp: Display: JD capture RaceBusted at 340.38 -1090.73 kmh 0.0
+[2026.12.16-10.36.41:364][717]LogTemp: Display: JD slow frame 183.8 ms index 4350 | elapsed 78.825 s
+[2026.12.16-10.36.41:364][717]LogTemp: Display: JD slow frame 181.9 ms index 4178 | elapsed 75.823 s
+[2026.12.16-10.36.41:364][717]LogTemp: Display: JD slow frame 196.1 ms index 1658 | elapsed 33.558 s
+[2026.12.16-10.36.41:364][717]LogTemp: Display: JD slow frame 219.0 ms index 540 | elapsed 14.479 s
+[2026.12.16-10.36.41:364][717]LogTemp: Display: JD slow frame 183.7 ms index 304 | elapsed 10.392 s
+[2026.12.16-10.36.41:365][717]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 74.93 real s | 4428 frames | avg 59.09 FPS | p99 21.20 ms | worst 219.05 ms | >50ms 8 | process physical 4361.5 MiB | peak 4411.9 MiB
+QA generated inputs | sim 79.59 s | x 340.38 y -1090.73 | impacts 0 | heat 5 | passed 9/9 | result 1 | reward 1200
+JD frame budget | >33.33ms 13 (0.294%) | P95 18.01 ms | P99.9 67.76 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.36.42:009][718]LogExit: Exiting.
+[2026.12.16-10.36.46:241][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.36.46:246][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.36.46:388][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.36.46:922][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.36.46:922][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.36.47:721][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.36.47:721][ 35]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.36.47:721][ 35]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.36.49:563][146]LogTemp: Display: JD capture ArtMap at 0.00 0.00 kmh 0.0
+[2026.12.16-10.36.57:113][594]LogTemp: Display: JD free drive point 1/13 at 0.0 -102.6
+[2026.12.16-10.37.02:246][901]LogTemp: Display: JD free drive point 2/13 at 0.0 -208.7
+[2026.12.16-10.37.05:112][ 67]LogTemp: Display: JD dent hull=0 xy=(0.89,0.81) dv=4.12 sections=20 moved=50208 peak=3.88cm light=1.00/1.00/1.00/1.00 | game thread 15.36 ms
+[2026.12.16-10.37.05:115][ 67]LogTemp: Display: JD dent hull=12 xy=(-0.93,-0.65) dv=3.62 sections=7 moved=6416 peak=3.13cm light=1.00/1.00/1.00/1.00 | game thread 3.14 ms
+[2026.12.16-10.37.05:115][ 67]LogTemp: Display: JD collision at 18.042 | patrol | 0.89 0.81 | close 7.83 slide 7.23 | dv 4.124 3.615 | loss 1.71 1.21 | health 98.29 | yaw -0.486
+[2026.12.16-10.37.05:480][ 90]LogTemp: Display: JD collision at 18.433 | patrol | 0.68 0.97 | close 1.77 slide 6.23 | dv 0.868 0.761 | loss 0.00 0.00 | health 98.29 | yaw -0.375
+[2026.12.16-10.37.10:063][365]LogTemp: Display: JD free drive point 3/13 at -0.6 -348.5
+[2026.12.16-10.37.19:463][929]LogTemp: Display: JD free drive point 4/13 at 146.5 -360.2
+[2026.12.16-10.37.28:280][458]LogTemp: Display: JD free drive point 5/13 at 328.6 -359.5
+[2026.12.16-10.37.36:696][963]LogTemp: Display: JD free drive point 6/13 at 483.5 -360.3
+[2026.12.16-10.37.47:080][586]LogTemp: Display: JD free drive point 7/13 at 495.4 -508.5
+[2026.12.16-10.37.59:147][310]LogTemp: Display: JD free drive point 8/13 at 678.6 -520.3
+[2026.12.16-10.38.12:430][106]LogTemp: Display: JD free drive point 9/13 at 690.5 -728.5
+[2026.12.16-10.38.17:997][440]LogTemp: Display: JD free drive point 10/13 at 742.5 -740.1
+[2026.12.16-10.38.23:830][790]LogTemp: Display: JD free drive point 11/13 at 754.1 -814.5
+[2026.12.16-10.38.28:580][ 75]LogTemp: Display: JD free drive point 12/13 at 754.5 -893.6
+[2026.12.16-10.38.35:830][510]LogTemp: Display: JD free drive point 13/13 at 831.0 -905.3
+[2026.12.16-10.38.36:197][532]LogTemp: Display: JD capture CafeArrival at 831.64 -905.27 kmh 0.0
+[2026.12.16-10.38.36:197][532]LogTemp: Display: JD free drive to 798 PASS at 831.64 -905.27 after 109.14s, heat 0, impacts 2
+[2026.12.16-10.38.37:252][586]LogTemp: Display: JD slow frame 175.0 ms index 5859 | elapsed 109.449 s
+[2026.12.16-10.38.37:254][586]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 98.78 real s | 5911 frames | avg 59.84 FPS | p99 17.81 ms | worst 175.05 ms | >50ms 2 | process physical 4357.1 MiB | peak 4368.6 MiB
+QA generated inputs | sim 110.14 s | x 831.64 y -905.27 | impacts 2 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 5 (0.085%) | P95 17.18 ms | P99.9 32.45 ms | vehicle 98.3 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.38.37:848][587]LogExit: Exiting.
+[2026.12.16-10.44.47:018][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.44.47:023][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-10.44.47:149][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.44.47:657][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-10.44.47:658][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.44.48:347][ 55]LogTemp: Display: JD street reflection | sim 0.600 s | elapsed 0.689 s | x 0.00 y 0.00
+[2026.12.16-10.44.48:445][ 63]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.44.48:445][ 63]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.44.48:446][ 63]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.46.03:564][626]LogTemp: Display: JD street reflection | sim 75.817 s | elapsed 75.905 s | x 340.39 y -1090.71
+[2026.12.16-10.46.07:324][ 39]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 74.56 real s | 8488 frames | avg 113.84 FPS | p99 12.22 ms | worst 71.27 ms | >50ms 2 | process physical 4235.9 MiB | peak 4314.6 MiB
+QA generated inputs | sim 79.57 s | x 340.39 y -1090.71 | impacts 0 | heat 5 | passed 9/9 | result 1 | reward 1200
+JD frame budget | >33.33ms 5 (0.059%) | P95 10.39 ms | P99.9 26.86 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.46.08:059][ 40]LogExit: Exiting.
+[2026.12.16-10.43.22:615][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.43.22:620][  0]LogTemp: Display: JD solar clock 22.00 | night 1.000 | sky 1 | parameters 1
+[2026.12.16-10.43.22:755][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.43.23:318][  0]LogTemp: Display: JD headlamps 1.00 | lens 1 | profile 5200 | fill 22.0
+[2026.12.16-10.43.23:318][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.43.24:116][ 34]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.43.24:116][ 34]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.43.24:117][ 34]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.44.43:943][238]LogTemp: Display: JD slow frame 1018.2 ms index 2896 | elapsed 54.815 s
+[2026.12.16-10.44.43:945][238]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 75.48 real s | 5943 frames | avg 78.74 FPS | p99 18.79 ms | worst 1018.22 ms | >50ms 2 | process physical 4325.6 MiB | peak 4334.7 MiB
+QA generated inputs | sim 79.59 s | x 340.41 y -1090.73 | impacts 0 | heat 5 | passed 9/9 | result 1 | reward 1200
+JD frame budget | >33.33ms 8 (0.135%) | P95 17.35 ms | P99.9 34.41 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.44.44:554][239]LogExit: Exiting.

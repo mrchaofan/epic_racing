@@ -1,0 +1,9 @@
+original  2048x2048  SHA256  ea847e2124c3dd98c036c128ed5b77dde40f6444e96bab96ec6ea7aca4a96114
+R columns mean 126.20794  profile std 3.89442  fundamental 4.59110  peak bin 1  pixel std 24.04425  adjacent diff std 18.02727
+G rows    mean 125.74022  profile std 2.80890  fundamental 3.05611  peak bin 1  pixel std 25.24592  adjacent diff std 15.82834
+max XY length 0.9761004101859041
+corrected  2048x2048  SHA256  b7f51060e61c6044b0c4d3baabde2ba2099c9b25753dcebf6fea75f28bdbfdd6
+R columns mean 126.20961  profile std 0.38967  fundamental 0.45918  peak bin 1  pixel std 23.72884  adjacent diff std 18.02714
+G rows    mean 125.73954  profile std 0.28108  fundamental 0.30566  peak bin 1  pixel std 25.08922  adjacent diff std 15.82777
+max XY length 0.9705387192756535
+RoadTextures PNG files checked 11 changed ['Data/RoadTextures/T_JDTarmacN.png']

@@ -1,0 +1,2 @@
+UE 5.9 -game | 1280 x 720 | 15.46 real s | 572 frames | avg 37.01 FPS | p99 169.46 ms | worst 339.28 ms | >50ms 70 | process physical 4141.3 MiB | peak 4150.4 MiB
+QA generated inputs | sim 26.01 s | x 0.00 y -98.13 | impacts 0 | heat 0 | passed -1/-1 | result 0 | reward 0

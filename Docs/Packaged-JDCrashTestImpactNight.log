@@ -1,0 +1,24 @@
+[2026.12.16-10.42.38:732][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-10.42.38:738][  0]LogTemp: Display: JD solar clock 22.00 | night 1.000 | sky 1 | parameters 1
+[2026.12.16-10.42.38:870][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-10.42.39:408][  0]LogTemp: Display: JD headlamps 1.00 | lens 1 | profile 5200 | fill 22.0
+[2026.12.16-10.42.39:408][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-10.42.40:214][ 36]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-10.42.40:214][ 36]LogTemp: Display: JD fixture controls passed
+[2026.12.16-10.42.40:215][ 36]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-10.42.41:247][ 98]LogTemp: Display: JD camera clearance PASS | gate sweep 1 | retract 304.5 cm | parked car needs 50.0 cm | rise 50.0 cm
+[2026.12.16-10.42.46:717][425]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=15.62 sections=21 moved=126818 peak=21.06cm light=0.00/0.00/1.00/1.00 | game thread 19.38 ms
+[2026.12.16-10.42.46:720][425]LogTemp: Display: JD dent hull=12 xy=(-0.22,1.00) dv=13.69 sections=3 moved=2849 peak=8.54cm light=1.00/1.00/1.00/1.00 | game thread 2.42 ms
+[2026.12.16-10.42.46:721][425]LogTemp: Display: JD collision at 7.117 | patrol | 1.00 0.00 | close 28.14 slide -0.00 | dv 15.618 13.691 | loss 28.82 23.08 | health 71.18 | yaw 0.483
+[2026.12.16-10.42.49:430][589]LogTemp: Display: JD crash audit | player 71.18 | patrol 76.92 | power 0.782 | cooling 0.405 | spin 0.56 | chips 12 | sparks 34 | steam 12
+[2026.12.16-10.42.49:941][619]LogTemp: Display: JD repair hull=0 restored=21 | game thread 10.60 ms
+[2026.12.16-10.42.49:942][619]LogTemp: Display: JD service complete | health 100.0
+[2026.12.16-10.42.55:714][965]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=26.60 sections=21 moved=129214 peak=25.04cm light=0.00/0.00/1.00/1.00 | game thread 16.35 ms
+[2026.12.16-10.42.55:714][965]LogTemp: Display: JD collision at 16.117 | wall | 1.00 0.00 | close 24.99 slide 0.00 | dv 26.603 0.000 | loss 84.72 0.00 | health 15.28 | yaw 0.000
+[2026.12.16-10.42.57:131][ 51]LogTemp: Display: JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.42.57:131][ 51]LogTemp: Display: JD crash PASS | stage 10 | wall Y 503.439 | health 15.28 | impacts 2
+[2026.12.16-10.42.57:132][ 51]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 15.88 real s | 953 frames | avg 60.00 FPS | p99 17.85 ms | worst 30.05 ms | >50ms 0 | process physical 4109.7 MiB | peak 4238.2 MiB
+QA generated inputs | sim 17.55 s | x 158.00 y 503.44 | impacts 2 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 0 (0.000%) | P95 16.99 ms | P99.9 25.29 ms | vehicle 15.3 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-10.42.57:450][ 52]LogExit: Exiting.

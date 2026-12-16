@@ -1,0 +1,15 @@
+# E46 pre-change. Simulation at 120 Hz, dry flat road, keyboard.
+# Full throttle from rest to first crossing of 100 km/h, then full brake.
+# keep gas 0 releases throttle, 1 requests full throttle. HB indicates handbrake.
+# End at rest or after 900 ticks (7.5 s), whichever comes first.
+# dist in metres, speed in m/s. Nonzero speed means car failed to stop.
+# ABS indicator, mean acceleration (m/s^2), mean FL brake slip sampled at 12-24 m/s.
+stop keep gas 0, HB 0 assistance 0 dist 43.209 speed 0.00 min-max abs 0.00 0.00 avg_ax -9.32 avgslip 0.996
+stop keep gas 0, HB 0 assistance 1 dist 38.505 speed 0.00 min-max abs 0.33 0.50 avg_ax -10.65 avgslip 0.139
+stop keep gas 0, HB 0 assistance 2 dist 39.307 speed 0.00 min-max abs 0.26 1.00 avg_ax -10.44 avgslip 0.105
+stop keep gas 1, HB 0 assistance 0 dist 83.614 speed 2.87 min-max abs 0.00 0.00 avg_ax -5.02 avgslip 0.996
+stop keep gas 1, HB 0 assistance 1 dist 105.798 speed 13.07 min-max abs 0.11 0.50 avg_ax -3.19 avgslip 0.490
+stop keep gas 1, HB 0 assistance 2 dist 101.921 speed 10.67 min-max abs 0.00 1.00 avg_ax -5.39 avgslip 0.122
+stop keep gas 0, HB 1 assistance 0 dist 41.588 speed 0.00 min-max abs 0.00 0.00 avg_ax -9.32 avgslip 0.996
+stop keep gas 0, HB 1 assistance 1 dist 38.357 speed 0.00 min-max abs 0.50 0.50 avg_ax -10.22 avgslip 0.140
+stop keep gas 0, HB 1 assistance 2 dist 40.056 speed 0.00 min-max abs 1.00 1.00 avg_ax -9.74 avgslip 0.106

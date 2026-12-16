@@ -1,0 +1,11 @@
+C++20 topology test | metre coordinates | 2D centreline lengths
+278 nodes, 379 two-way edges, 39188.4 m
+798 district: 34 links via 3 independent gates, A to cafe 1741.0 m
+Drift pad via south gate, A to pad 581.0 m
+15 pedestrian green strips excluded from graph
+102 parcels, 53 three-way and 75 four-way junctions
+77284 reachable ordered pairs (includes self), 0 unconnected crossings
+0 parcel overlaps with 4 m centre corridor, max grade 8.0%
+Shortest A to B 1440.0 m, B to C 3198.6 m
+Independent routes from A to B: 1440.0 m east / 1680.0 m west
+PASS | Graph geometry only, no UE collision, driving or rendering assertions

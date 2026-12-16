@@ -1,0 +1,87 @@
+# 120 Hz portable C++ / simulated inputs / dry flat road
+car                            0-100_s   100-0_m  peak_ax   min_ax  max_pitch_deg  min_pitch_deg  ABSpeak  TCpeak
+BMW M3 GTR E46                  5.192    35.62     6.42   -11.41        0.76          -1.44      0.45    0.64
+Nissan Skyline GT-R R34         5.258    39.27     8.25   -10.34        1.33          -1.98      0.62    0.00
+Porsche 911 Turbo 930           5.408    38.27     6.94   -10.59        1.19          -2.23      0.47    0.00
+Mazda RX-7 FD                   5.742    39.01     5.86   -10.32        0.98          -1.96      0.47    0.38
+Toyota Supra A80                5.800    39.47     5.61   -10.28        1.10          -2.33      0.58    0.46
+Honda NSX NA1                   5.650    37.95     6.54   -10.61        1.02          -1.87      0.43    0.12
+Mazda MX-5 NA                   8.725    38.10     4.95   -10.60        0.95          -2.33      0.49    0.00
+Ford Mustang GT 1967            6.225    41.55     5.08    -9.85        1.13          -2.63      0.69    0.63
+Audi R8 V10 quattro             3.725    34.39     8.96   -11.80        0.99          -1.54      0.43    0.00
+Honda Civic Type R FK8          5.917    36.06     5.74   -11.33        0.75          -1.74      0.69    0.77
+Dodge Challenger SRT Demon      5.350    36.84     5.90   -11.38        1.13          -2.60      0.73    1.00
+Lotus Elise S2                  6.850    34.49     5.81   -11.73        0.67          -1.51      0.33    0.00
+
+input    kph  max_deg   @.1s_deg   @.5s_deg  center_1s_deg   beta_deg   yaw_deg_s   ax_m/s2  ay_m/s2  counter_deg
+keys      30    17.98       8.59      17.75          0.000       6.13      51.71     -0.21     7.73        -1.94
+keys      80     4.68       3.67       4.73          0.000      -1.77      28.99     -0.13     9.73        -6.34
+keys     140     1.76       1.76       1.78          0.000      -2.38      16.99     -0.34     8.80        -7.56
+pad       30    17.97      11.84      17.75          0.000       6.15      51.87     -0.20     7.72        -1.94
+pad       80     4.68       4.54       4.74          0.000      -1.85      28.99     -0.14     9.81        -6.34
+pad      140     1.76       1.76       1.79          0.000      -2.43      16.98     -0.34     8.88        -7.56
+
+steady circle / lift / exit      kph   radius_m  beta_deg yaw_deg_s   ax_m/s2   ay_m/s2  front_load_N
+circle 10s                     55.31     54.60     0.273     16.12     -0.03      4.32     6798.40
+lift turn .75s                 53.31     42.62     0.381     19.91     -0.79      5.19     6970.77
+exit 2s                        88.01    365.12    -0.276      3.84      4.94      1.58     5694.95
+
+slalom 4x2s min/max yaw rate -18.30 / 18.57 deg/s, peak |beta| 0.793 deg
+fixed input tick replay  24 FPS simulator  x= 330.323  y=  43.309  delta=0.000000000 m
+fixed input tick replay  30 FPS simulator  x= 330.323  y=  43.309  delta=0.000000000 m
+fixed input tick replay  60 FPS simulator  x= 330.323  y=  43.309  delta=0.000000000 m
+fixed input tick replay  90 FPS simulator  x= 330.323  y=  43.309  delta=0.000000000 m
+fixed input tick replay 120 FPS simulator  x= 330.323  y=  43.309  delta=0.000000000 m
+fixed input tick replay 144 FPS simulator  x= 330.323  y=  43.309  delta=0.000000000 m
+
+E46: first step at 100 km/h to rest, 12-24 m/s ABS sampling window
+level  input  overlap  distance_m   time_s   avg_ax  mean_FL_brake_slip   ABS_p2p
+   0    keys   brake       42.15    3.017    -9.32         0.996         0.000
+   0    keys    both       42.18    3.017    -9.32         0.996         0.000
+   0     pad   brake       42.03    3.008    -9.32         0.996         0.000
+   0     pad    both       42.06    3.008    -9.32         0.996         0.000
+   1    keys   brake       35.62    2.592   -11.23         0.111         0.046
+   1    keys    both       35.68    2.592   -11.23         0.111         0.074
+   1     pad   brake       35.49    2.583   -11.23         0.111         0.050
+   1     pad    both       35.54    2.583   -11.23         0.111         0.075
+   2    keys   brake       35.67    2.583   -11.20         0.106         0.046
+   2    keys    both       35.72    2.583   -11.20         0.106         0.073
+   2     pad   brake       35.54    2.583   -11.20         0.106         0.050
+   2     pad    both       35.59    2.583   -11.20         0.106         0.073
+E46 fixed start, rolling wheels: 100-0 flat 35.28 m, grip x0.62 54.83 m, +8% 32.96 m, -8% 37.94 m, 140-0 flat 67.75 m
+
+100 km/h overlap stop, then independent stationary 4 s hold (sport)
+car                            100-0_m   lock_s  peak_rear_m/s  creep_m  front_limit
+BMW M3 GTR E46                  35.68    3.508       18.67       0.000   -
+Nissan Skyline GT-R R34         39.27    0.000        0.00       0.000   -
+Porsche 911 Turbo 930           38.27    0.842       23.89       0.795   released
+Mazda RX-7 FD                   39.02    3.508       18.87       0.000   -
+Toyota Supra A80                39.48    3.508       20.19       0.000   -
+Honda NSX NA1                   37.95    2.217       21.35       1.322   released
+Mazda MX-5 NA                   38.10    3.508       16.72       0.000   -
+Ford Mustang GT 1967            41.55    3.508       25.92       0.000   -
+Audi R8 V10 quattro             34.40    0.000        0.00       0.000   -
+Honda Civic Type R FK8          36.06    0.000        0.00       0.000   -
+Dodge Challenger SRT Demon      36.85    3.508       19.51       0.000   -
+Lotus Elise S2                  34.49    0.700       13.40       0.705   released
+all 12 x 3 modes: braking, independent brake/drive torques, hold, release and launch PASS
+
+E46 sport, no handbrake. Continuous power oversteer with opposite front lock, both directions
+feedback left   continuous 3.058 s  max beta 16.37 deg  max counter 12.31 deg  max rear slip 0.567  exit 81.9 km/h
+feedback right  continuous 3.058 s  max beta 16.37 deg  max counter 12.31 deg  max rear slip 0.567  exit 81.9 km/h
+binary left   continuous 2.583 s  max beta 20.51 deg  max counter 20.59 deg  max rear slip 0.575  exit 72.1 km/h
+binary right  continuous 2.583 s  max beta 20.51 deg  max counter 20.59 deg  max rear slip 0.575  exit 72.1 km/h
+PASS
+
+# Added later by replaying the old source with the new rescue inputs.
+
+E46 late correction, 54 km/h, full lock 0.750 s, opposite lock 0.167 s (TC/ABS/ESC sport)
+input  side   steering   peak_beta  max_heading_change  stable_after_s  final_forward_kph  (-1 = not recovered)
+keys   left   off           81.68         179.81             -1.000            -11.3
+keys   left   sport         45.21          82.81              1.667             37.1
+keys   right  off           81.68         179.81             -1.000            -11.3
+keys   right  sport         45.21          82.81              1.667             37.1
+pad    left   off           81.89         193.54             -1.000              3.0
+pad    left   sport         45.80          87.18              1.700             43.9
+pad    right  off           81.89         193.54             -1.000              3.0
+pad    right  sport         45.80          87.18              1.700             43.9

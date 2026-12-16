@@ -1,0 +1,2 @@
+left [drive, brake, reverse] bright red pixels [685, 930, 631]  white pixels [522, 305, 1270]
+right [drive, brake, reverse] bright red pixels [78, 1175, 373]  white pixels [1114, 526, 2247]

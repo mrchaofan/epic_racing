@@ -1,0 +1,104 @@
+[
+  {
+    "asset": "modern_buildings",
+    "authors": {
+      "Greg Zaal": "All"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/modern_buildings.jpg",
+    "md5": "d13188a9a1292696e11fe228349168d5",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "modern_evening_street",
+    "authors": {
+      "Grzegorz Wronkowski": "All"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/modern_evening_street.jpg",
+    "md5": "c833f39378f156d7ad16fe2cb6cb6c67",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "decor_shop",
+    "authors": {
+      "Sergej Majboroda": "All"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/decor_shop.jpg",
+    "md5": "4cdd31d27cbb47e802afe0e119d63a94",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "comfy_cafe",
+    "authors": {
+      "Sergej Majboroda": "All"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/comfy_cafe.jpg",
+    "md5": "9981ecb566d95af141af43f07910b008",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "newman_lobby",
+    "authors": {
+      "Savva Zakharov": "All"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/newman_lobby.jpg",
+    "md5": "994a79dc0b0e582f571a65412621c54e",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "warm_restaurant",
+    "authors": {
+      "Greg Zaal": "Photography",
+      "Jarod Guest": "Processing"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/warm_restaurant.jpg",
+    "md5": "8b09508cfac91b9c1291c5130e02c603",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "concrete_tile_facade",
+    "authors": {
+      "Charlotte Baglioni": "All"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_tile_facade/concrete_tile_facade_diff_1k.jpg",
+    "md5": "73a90c8d921e477164100855aad21bc6",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "rectangular_facade_tiles",
+    "authors": {
+      "Charlotte Baglioni": "All"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rectangular_facade_tiles/rectangular_facade_tiles_diff_1k.jpg",
+    "md5": "9a4d89351d69057e43ccbed08db9ec01",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "dark_brick_wall",
+    "authors": {
+      "Dario Barresi": "Processing",
+      "Dimitrios Savva": "Photography"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_brick_wall/dark_brick_wall_diff_1k.jpg",
+    "md5": "b1e82a72dddf31ae97c3b0b8fab0e690",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  },
+  {
+    "asset": "pavement_05",
+    "authors": {
+      "Jan Burghardt": "All"
+    },
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/pavement_05/pavement_05_diff_1k.jpg",
+    "md5": "99a9b08798a718475655eb97e5e055fe",
+    "license": "CC0 1.0",
+    "date": "2026-12-16"
+  }
+]

@@ -1,0 +1,14 @@
+overtaken patrol stays in lane without mounting the kerb PASS
+course 1: 9 gates, cancelled / retry / missed gate / finish / duplicate settlement PASS
+course 2: 77 gates, cancelled / retry / missed gate / finish / duplicate settlement PASS
+course 3: 67 gates, cancelled / retry / missed gate / finish / duplicate settlement PASS
+798 waypoint route, arrival and clear, no extra race PASS
+Drift pad navigation via gate, arrival and return, no extra race PASS
+free and race: close contact, 100 km/h, 105 m, hidden and interrupted sightings exempt; >100 km/h for 0.4 s PASS
+per-patrol evidence and cached sight order after second patrol initiates pursuit PASS
+light contact, passive impact, deliberate hit, interrupted arrest and backup PASS
+wrong way >45 km/h for 2.5 s, both directions and modes; junction, avoidance, shoulder, crossing and interruption exemptions PASS
+alert / reinforcements / finish under pursuit / search / reacquire / escape / arrest fine PASS
+AI 1: 10/10 nodes, furthest step 0.258 m
+AI 2: 78/78 nodes, furthest step 0.258 m
+AI 3: 68/68 nodes, furthest step 0.258 m

@@ -1,0 +1,270 @@
+#include "Driver.h"
+#include "Engine/World.h"
+#include "Engine/GameViewportClient.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "InputKeyEventArgs.h"
+
+// Inject at the controller boundary. This exercises the runtime mapping context,
+// command edges, garage transactions and SaveGame serializer without a physical pad.
+void AJDDriver::CheckInputs(){
+    if(!Pilot || Clock<1 || FinishedTest)return;
+    auto* Viewport=GetWorld()->GetGameViewport()->Viewport;
+    const FInputDeviceId Device=FInputDeviceId::CreateFromInternalId(0);
+    auto Key=[&](int Start,FKey KeyCode,int Duration=3){
+        if(KeyFrame==Start||KeyFrame==Start+Duration)Pilot->InputKey(FInputKeyEventArgs(
+            Viewport,Device,KeyCode,KeyFrame==Start?IE_Pressed:IE_Released,
+            KeyFrame==Start?1.f:0.f,false,FPlatformTime::Cycles64()));
+    };
+    auto Axis=[&](int Start,FKey KeyCode,float Amount,int Duration){
+        if(KeyFrame>=Start&&KeyFrame<=Start+Duration) Pilot->InputKey(FInputKeyEventArgs(
+            Viewport,Device,KeyCode,KeyFrame<Start+Duration?Amount:0.f,1.f/60,1,FPlatformTime::Cycles64()));
+    };
+    auto Claim=[](bool Passed,const TCHAR* Test){
+        UE_LOG(LogTemp,Display,TEXT("JD input %s | %s"),Passed?TEXT("PASS"):TEXT("FAIL"),Test);
+    };
+    Key(0,EKeys::Tab);
+    if(KeyFrame==5){
+        Claim(Map,TEXT("map keyboard"));
+        Claim(Car.tc.enabled && !Car.escEnabled && Car.absEnabled,TEXT("default TC and ABS on, ESC off"));
+    }
+    Key(7,EKeys::Gamepad_FaceButton_Right);
+    if(KeyFrame==12)Claim(!Map,TEXT("pad close"));
+    Key(14,EKeys::F);
+    if(KeyFrame==19)Claim(Street.racing,TEXT("race sign-up"));
+
+    if(KeyFrame==24 && Street.racing && Clock<6)return;
+    Key(21,EKeys::X);
+    if(KeyFrame==26)Claim(!Street.racing&&Street.result==jd::Result::Aborted,TEXT("abort"));
+    Key(28,EKeys::G);
+    Key(35,EKeys::Down);
+    Key(42,EKeys::Right);
+    if(KeyFrame==47)Claim(Garage && Look.paint==1,TEXT("garage preview"));
+    Key(49,EKeys::X);
+    if(KeyFrame==54)Claim(!Garage&&Look.paint==0,TEXT("undo"));
+    Key(56,EKeys::G);
+    Key(63,EKeys::Down);Key(70,EKeys::Right);
+    Key(77,EKeys::Down);Key(84,EKeys::Right);
+    Key(91,EKeys::Down);Key(98,EKeys::Right);
+    static const FString SaveSlot=TEXT("JingDrive_QA_Input");
+    constexpr const TCHAR* SaveCheck=TEXT("paint/rim/wing save & reload");
+    // A previous run can have the same outfit. Clear the input-only slot
+    // immediately before confirmation so the reload requires a fresh write.
+    if(KeyFrame==105 && UGameplayStatics::DoesSaveGameExist(SaveSlot,0) &&
+       !UGameplayStatics::DeleteGameInSlot(SaveSlot,0)){
+        Claim(false,SaveCheck);
+        UE_LOG(LogTemp,Error,TEXT("JD input could not clear the QA save slot"));
+        FinishedTest=true;
+        UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
+        return;
+    }
+    Key(105,EKeys::F);
+    if(KeyFrame==110){
+        auto* Loaded=Cast<UJDProfile>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+        Claim(!Garage&&Loaded&&Loaded->Paint==1&&Loaded->Rim==1&&!Loaded->Wing,SaveCheck);
+    }
+    Key(112,EKeys::W,14);
+    Key(113,EKeys::D,9);
+    if(KeyFrame==120)Claim(Raw.throttle>.9&&Raw.steer>.9&&Car.u>0,TEXT("gas & right keyboard"));
+    Axis(130,EKeys::Gamepad_RightTriggerAxis,.72,13);
+    Axis(130,EKeys::Gamepad_LeftX,-.6,13);
+    if(KeyFrame==137)Claim(Pad&&Raw.throttle>.45&&Raw.throttle<.9&&Raw.steer<-.25,TEXT("analog RT & LX"));
+    Axis(146,EKeys::Gamepad_LeftTriggerAxis,.88,23);
+    // LT may already have stopped the car. Approach the keyboard-only stop
+    // under power so the first S press unambiguously starts in forward motion.
+    Key(170,EKeys::W,30);
+    if(KeyFrame==201)Claim(Car.u>.2 && Car.gear>0,TEXT("moving forward before brake press"));
+    Key(202,EKeys::S,68);
+    if(KeyFrame==266)Claim(!Raw.reverse && Raw.brake>.9 && Car.gear>0 && FMath::Abs(Car.u)<.12,TEXT("hold S brakes to rest without automatic reverse"));
+    Axis(274,EKeys::Gamepad_LeftX,.16,10);
+    Key(275,EKeys::S,16);
+    if(KeyFrame==287)Claim(Raw.reverse && Raw.throttle>.99 && Raw.brake<.01 && Car.gear<0 && Car.u<0,
+        TEXT("release and press S for full reverse throttle"));
+    Key(293,EKeys::W,16);
+    if(KeyFrame==305)Claim(!Raw.reverse && Raw.throttle>.9,TEXT("W exits reverse"));
+    Key(319,EKeys::Left,30);
+    if(KeyFrame==345){
+        Claim(Inspect.Y<0 && OrbitWeight>.98 && FMath::Abs(Raw.steer)<.01,TEXT("left body camera without steering"));
+        Shot(TEXT("LookLeft"));
+    }
+    Key(352,EKeys::Right,32);Key(352,EKeys::Down,32);
+    if(KeyFrame==381){
+        Claim(Inspect.Y>0 && Inspect.X>0 && OrbitWeight>.98,TEXT("diagonal body camera"));
+        Shot(TEXT("LookDiagonal"));
+    }
+    Key(387,EKeys::Up,30);
+    if(KeyFrame==413)Claim(Inspect.X<0 && !Telemetry,TEXT("up inspects without toggling telemetry"));
+    Key(420,EKeys::M);
+    if(KeyFrame==425)Claim(Map,TEXT("M opens map"));
+    Key(427,EKeys::Right);
+    if(KeyFrame==432)Claim(Map && Inspect.IsNearlyZero() && MapTarget==2,TEXT("map arrows navigate without orbit"));
+    Key(434,EKeys::M);
+    Key(441,EKeys::H,6);
+    if(KeyFrame==445)Claim(!Map && Horn,TEXT("H horn"));
+    Key(450,EKeys::C);
+    if(KeyFrame==454)Claim(CameraMode==1,TEXT("C cycles chase camera"));
+    Key(456,EKeys::SpaceBar,9);
+    if(KeyFrame==462)Claim(Raw.handbrake>.9,TEXT("space handbrake"));
+    Key(470,EKeys::W,140);Key(470,EKeys::S,150);
+    if(KeyFrame==606)Claim(!Raw.reverse && Car.throttle>.9 && Car.brake>.9 &&
+        Car.brakeNm[0]>0. && Car.brakeNm[2]>0.,TEXT("W+S applies throttle and both brake circuits"));
+    if(KeyFrame==617)Claim(!Raw.reverse && Car.throttle<.05 && Car.brake>.9,
+        TEXT("releasing W keeps S braking"));
+    Key(623,EKeys::Down,13);
+    Axis(625,EKeys::Gamepad_LeftTriggerAxis,.92,8);
+    if(KeyFrame==630)Claim(!Raw.reverse && Raw.brake>.7 && Inspect.X>0,TEXT("LT stays brake during keyboard orbit"));
+    Key(633,EKeys::Gamepad_LeftShoulder,15);
+    if(KeyFrame==637)Claim(Raw.reverse && Raw.throttle<.01 && Car.throttle<.01 && Car.gear<0,
+        TEXT("LB selects reverse without throttle"));
+    Axis(638,EKeys::Gamepad_RightTriggerAxis,.42,8);
+    if(KeyFrame==643)Claim(Raw.reverse && Raw.throttle>.34 && Raw.throttle<.50 &&
+        Car.throttle>.34 && Car.throttle<.50 && Car.gear<0,TEXT("LB+RT applies analog reverse throttle"));
+    Key(640,EKeys::T);
+    if(KeyFrame==644)Claim(Telemetry,TEXT("T toggles telemetry"));
+    Key(645,EKeys::T);
+    Key(650,EKeys::J);
+    if(KeyFrame==655)Claim(!Car.tc.enabled && !Car.escEnabled,TEXT("J toggles TC independently"));
+    Key(660,EKeys::K);
+    if(KeyFrame==665){
+        const auto* loaded=Cast<UJDProfile>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+        Claim(!Car.tc.enabled && Car.escEnabled && loaded && !loaded->TractionControl && loaded->StabilityControl,
+            TEXT("K toggles ESC independently and saves both settings"));
+    }
+    Key(670,EKeys::J);Key(672,EKeys::T);
+    if(KeyFrame==677){
+        Claim(Car.tc.enabled && Car.escEnabled && Telemetry,TEXT("TC and ESC enabled together"));
+        Shot(TEXT("DriverAssists"));
+    }
+    Key(680,EKeys::Gamepad_LeftThumbstick);Key(681,EKeys::T);
+    if(KeyFrame==685)Claim(!Car.tc.enabled && !Car.escEnabled,TEXT("LS cycles from both to off"));
+    Key(690,EKeys::Gamepad_LeftThumbstick);
+    if(KeyFrame==695)Claim(Car.tc.enabled && !Car.escEnabled,TEXT("LS cycles from off to TC only"));
+    Key(700,EKeys::J);
+    if(KeyFrame==705)Claim(!Car.tc.enabled && !Car.escEnabled,TEXT("return to manual for fleet launches"));
+    Key(707,EKeys::L);
+    if(KeyFrame==712)Claim(!Car.absEnabled,TEXT("L toggles ABS independently"));
+    Key(713,EKeys::J);
+    Key(715,EKeys::Escape);
+    if(KeyFrame==720){
+        BenchTime=Clock;
+        Claim(GameMenu && GameMenuRow==0,TEXT("Escape opens pause menu"));
+    }
+    if(KeyFrame==725)Claim(GameMenu && Clock==BenchTime,TEXT("pause menu freezes driving clock"));
+    Key(727,EKeys::Escape);
+    if(KeyFrame==732)Claim(!GameMenu,TEXT("Escape closes menu and resumes"));
+    Key(735,EKeys::F2);
+    if(KeyFrame==740)Claim(GameMenu && GameMenuRow==3,TEXT("F2 opens menu at ABS"));
+    Key(742,EKeys::Enter);
+    if(KeyFrame==747){
+        const auto* loaded=Cast<UJDProfile>(UGameplayStatics::LoadGameFromSlot(SaveSlot,0));
+        Claim(GameMenu && Car.absEnabled && loaded && loaded->AntiLockBrakes,TEXT("menu toggles and saves ABS"));
+        Shot(TEXT("PauseMenu"));
+    }
+    Key(750,EKeys::Gamepad_FaceButton_Right);
+    if(KeyFrame==755)Claim(!GameMenu,TEXT("pad B returns to driving"));
+    Key(760,EKeys::Gamepad_Special_Right);
+    if(KeyFrame==765)Claim(GameMenu && GameMenuRow==0,TEXT("pad Menu opens pause menu"));
+    Key(767,EKeys::Gamepad_FaceButton_Left);
+    if(KeyFrame==772)Claim(!GameMenu,TEXT("menu continue resumes driving"));
+    Key(774,EKeys::J);
+    constexpr int FleetStart=780;
+    if(KeyFrame>=FleetStart){
+        // Dedicated turntable pass. Reset only between independent vehicle test cases.
+        // Reserve extra frames for brake and reverse checks on the open NA.
+        int Frame=KeyFrame-FleetStart;
+        const bool LampFrames=Frame>=7*36 && Frame<7*36+100;
+        if(Frame>=7*36+100)Frame-=100;
+        int Index=LampFrames?6:Frame/36,Local=LampFrames?36+(Frame-7*36):Frame%36;
+        if(Index<Car.count()){
+            if(Local==0){
+                Look={Index,0,0,true};Body(true);Car.reset(0,0,-UE_DOUBLE_HALF_PI,Index);
+                ViewOverride=3;Clean=true;
+            }
+            if(Local==9)Shot(FString::Printf(TEXT("Fleet%02d"),Index));
+            if(Local==10)ViewOverride=5;
+            if(Local==20)Shot(FString::Printf(TEXT("Front%02d"),Index));
+            if(Local==21)ViewOverride=6;
+            if(Local==32)Shot(FString::Printf(TEXT("Side%02d"),Index));
+            Raw={};
+            if(Local<36)Raw.throttle=1.;
+            else{
+                ViewOverride=7;
+                Raw.brake=Local>=50 && Local<90?1.:0.;
+                Raw.reverse=Local>=90;
+                if(Local>=90)Raw.throttle=.33;
+                if(Local==48)Shot(TEXT("MiataLens"));
+                if(Local==76)Shot(TEXT("MiataBrake"));
+                if(Local==127)Shot(TEXT("MiataReverse"));
+                if(Local==132) UE_LOG(LogTemp,Display,TEXT("JD NA reverse gear %d"),Car.gear);
+            }
+            if(Local==34){
+                FString Label=FString::Printf(TEXT("launch %02d %s | speed %.2f km/h"),Index,UTF8_TO_TCHAR(Car.name(Index)),Car.u*3.6);
+                Claim(Car.u>0 && Car.y<0,*Label);
+            }
+        }else{
+            const int end=FleetStart+36*Car.count()+100;
+            Key(end,EKeys::Escape);
+            if(KeyFrame==end+5)Claim(GameMenu && GameMenuRow==0,TEXT("Escape keeps the application open"));
+            Key(end+8,EKeys::Up);
+            if(KeyFrame==end+13)Claim(GameMenu && GameMenuRow==4,TEXT("menu exit is selectable"));
+            Key(end+15,EKeys::F);
+            if(KeyFrame==end+45){
+                Claim(false,TEXT("menu exit did not quit application"));
+                FinishedTest=true;
+                UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
+            }
+        }
+    }
+    ++KeyFrame;
+}
+
+// Advance the actual game clock using the bound keys. The simulation keeps
+// running normally while the sky, city and vehicle share one light state.
+void AJDDriver::LightCheck(){
+    if(!Environment || !Pilot || FinishedTest)return;
+    auto key=[&](FKey code,bool down){
+        Pilot->InputKey(FInputKeyEventArgs(GetWorld()->GetGameViewport()->Viewport,
+            FInputDeviceId::CreateFromInternalId(0),code,down?IE_Pressed:IE_Released,
+            down?1.f:0.f,false,FPlatformTime::Cycles64()));
+    };
+    auto& day=Environment->Day;
+    if(Clock>39.){
+        UE_LOG(LogTemp,Error,TEXT("JD time FAIL timeout at stage %d"),Stage);
+        FinishedTest=true;UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
+        return;
+    }
+    switch(Stage){
+        case 0: if(Clock>2.1){Shot(TEXT("SunDrive"));key(EKeys::N,true);++Stage;}break;
+        case 1: key(EKeys::N,false);++Stage;break;
+        case 2: if(LocalHour>17.9){Shot(TEXT("Sunset"));++Stage;}break;
+        case 3: if(LocalHour>18.76){Shot(TEXT("Twilight"));++Stage;}break;
+        case 4: if(Night>.999f && day.duration==0.){key(EKeys::P,true);++Stage;}break;
+        case 5: key(EKeys::P,false);BenchTime=Clock;BenchMark=LocalHour;++Stage;break;
+        case 6: if(Clock>BenchTime+1.){
+            if(!day.frozen || FMath::Abs(LocalHour-BenchMark)>.001 || Lamps<.999f)break;
+            Shot(TEXT("NightDrive"));++Stage;
+        }break;
+        case 7:
+            if(Clock>BenchTime+1.25){ViewOverride=5;Clean=true;}
+            if(Clock>BenchTime+2.1){Shot(TEXT("NightFront"));++Stage;}break;
+        case 8:
+            if(Clock>BenchTime+2.4)ViewOverride=3;
+            if(Clock>BenchTime+3.3){Shot(TEXT("NightRear"));++Stage;}
+            break;
+        case 9:
+            if(Clock>BenchTime+3.5 && ViewOverride==3){ViewOverride=2;key(EKeys::W,true);}
+            if(Car.u>8. && ViewOverride==2 && !KeyFrame){Shot(TEXT("NightBeam"));KeyFrame=1;}
+            else if(KeyFrame==1){ViewOverride=-1;Clean=false;KeyFrame=2;}
+            if(Car.u>17.){Shot(TEXT("NightMotion"));key(EKeys::W,false);key(EKeys::P,true);++Stage;}break;
+        case 10: key(EKeys::S,true);key(EKeys::P,false);key(EKeys::N,true);++Stage;break;
+        case 11: key(EKeys::N,false);++Stage;break;
+        case 12: if(LocalHour>5.51 && LocalHour<6.2){Shot(TEXT("Dawn"));++Stage;}break;
+        case 13: if(day.duration==0. && !day.frozen && Night<.001f && Lamps<.001f && LocalHour>12.){
+            Shot(TEXT("Noon"));BenchTime=Clock;++Stage;
+        }break;
+        case 14: if(Clock>BenchTime+.5){
+            UE_LOG(LogTemp,Display,TEXT("JD time PASS | sunset, night, pause, drive, dawn, noon | %.2f | %.3f | %.3f | %.1f m"),LocalHour,Night,Lamps,-Car.y);
+            FinishedTest=true;UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
+        }break;
+    }
+}

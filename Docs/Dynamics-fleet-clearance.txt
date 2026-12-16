@@ -1,0 +1,85 @@
+Nissan Skyline GT-R R34, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Grilles slot 2 minimum 0.25 cm at (168.30, -76.04, 46.03)
+Shell slot 0 minimum 0.27 cm at (-158.41, -88.26, 60.96)
+Trim slot 2 minimum 3.61 cm at (171.75, -85.01, 22.53)
+Arch_Liners slot 2 minimum 0.21 cm at (156.46, 74.42, 66.79)
+17 parts, 22 sections, 40744 triangles; paint=1 wing=1
+Envelope samples 244800, penetrations 0, minimum margin 0.21 cm
+Porsche 911 Turbo 930, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Trim slot 2 minimum 0.22 cm at (78.69, -71.68, 39.81)
+Shell slot 0 minimum 0.28 cm at (-143.37, -86.10, 50.84)
+Arch_Liners slot 2 minimum 0.21 cm at (138.28, -72.57, 63.56)
+17 parts, 20 sections, 35484 triangles; paint=1 wing=1
+Envelope samples 260182, penetrations 0, minimum margin 0.21 cm
+Mazda RX-7 FD, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Shell slot 0 minimum 0.27 cm at (121.69, 85.21, 70.27)
+Front_Bumper slot 0 minimum 2.18 cm at (151.65, 86.61, 54.92)
+Trim slot 2 minimum 2.42 cm at (158.35, -75.00, 19.79)
+Trim slot 3 minimum 0.25 cm at (86.74, 74.21, 39.19)
+Panel_Gaps slot 2 minimum 0.27 cm at (119.69, -66.58, 70.27)
+Arch_Liners slot 2 minimum 0.21 cm at (87.26, 73.36, 44.42)
+15 parts, 20 sections, 27775 triangles; paint=1 wing=1
+Envelope samples 264854, penetrations 0, minimum margin 0.21 cm
+Toyota Supra A80, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Trim slot 2 minimum 0.27 cm at (163.15, 74.69, 39.29)
+Shell slot 0 minimum 0.27 cm at (122.65, -88.87, 72.67)
+Arch_Liners slot 2 minimum 0.21 cm at (95.11, -76.24, 54.56)
+9 parts, 11 sections, 62803 triangles; paint=1 wing=1
+Envelope samples 174629, penetrations 0, minimum margin 0.21 cm
+Honda NSX NA1, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Pop_Up_Lids slot 0 minimum 3.79 cm at (152.38, -73.67, 68.44)
+Headlights slot 2 minimum 3.66 cm at (153.01, -74.30, 67.70)
+Panel_Gaps slot 2 minimum 0.26 cm at (161.17, -75.93, 26.21)
+Shell slot 0 minimum 0.27 cm at (126.23, -75.53, 70.67)
+Front_Bumper slot 0 minimum 0.73 cm at (161.17, -81.36, 20.12)
+Skirts slot 0 minimum 0.94 cm at (91.83, -83.99, 22.84)
+Trim slot 2 minimum 1.11 cm at (91.83, -75.35, 15.52)
+Arch_Liners slot 2 minimum 0.21 cm at (103.98, -76.47, 65.17)
+17 parts, 22 sections, 43940 triangles; paint=1 wing=0
+Envelope samples 237464, penetrations 0, minimum margin 0.21 cm
+Mazda MX-5 NA, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Rocker_Trim slot 2 minimum 3.25 cm at (78.64, 78.58, 24.35)
+Quarters slot 0 minimum 0.27 cm at (-135.89, -82.02, 55.52)
+Rear_Bumper slot 0 minimum 0.27 cm at (-137.72, -81.57, 53.11)
+Fenders slot 0 minimum 0.93 cm at (117.32, 81.92, 66.73)
+Front_Bumper slot 0 minimum 1.09 cm at (144.94, -78.61, 38.37)
+Inner_Structure slot 2 minimum 0.26 cm at (82.39, 72.54, 42.81)
+Lower_Valance slot 2 minimum 3.77 cm at (-146.00, -57.00, 17.50)
+Arch_Liners slot 2 minimum 0.23 cm at (95.24, 71.33, 62.32)
+41 parts, 52 sections, 125538 triangles; paint=1 wing=0
+Envelope samples 206321, penetrations 0, minimum margin 0.23 cm
+Ford Mustang GT 1967, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Shell slot 0 minimum 0.27 cm at (-164.72, -84.12, 59.92)
+Front_Bumper slot 0 minimum 2.36 cm at (173.95, -87.54, 38.81)
+Trim slot 2 minimum 0.21 cm at (173.32, 74.21, 44.09)
+Arch_Liners slot 2 minimum 0.21 cm at (162.80, -73.52, 66.33)
+19 parts, 21 sections, 31428 triangles; paint=1 wing=0
+Envelope samples 182810, penetrations 0, minimum margin 0.21 cm
+Audi R8 V10 quattro, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Shell slot 0 minimum 0.27 cm at (133.98, -89.37, 76.27)
+Trim slot 2 minimum 0.41 cm at (145.12, -73.00, 76.00)
+Floor slot 2 minimum 0.23 cm at (169.76, -82.03, 35.82)
+Arch_Liners slot 2 minimum 0.21 cm at (100.46, -80.98, 60.62)
+21 parts, 28 sections, 89777 triangles; paint=1 wing=1
+Envelope samples 195255, penetrations 0, minimum margin 0.21 cm
+Honda Civic Type R FK8, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Trim slot 2 minimum 0.27 cm at (98.85, 78.49, 25.39)
+Red_Trim slot 7 minimum 2.14 cm at (163.05, 93.27, 63.20)
+Shell slot 0 minimum 0.27 cm at (-115.82, 91.69, 67.83)
+Arch_Liners slot 2 minimum 0.21 cm at (112.04, 79.64, 68.32)
+13 parts, 16 sections, 510466 triangles; paint=1 wing=1
+Envelope samples 198469, penetrations 0, minimum margin 0.21 cm
+Dodge Challenger SRT Demon, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Trim slot 2 minimum 3.81 cm at (-187.36, 82.13, 32.28)
+Skirts slot 2 minimum 1.43 cm at (185.25, 94.57, 52.25)
+Shell slot 0 minimum 0.22 cm at (184.83, -82.90, 53.80)
+Wheel_Wells slot 2 minimum 0.21 cm at (108.98, 83.45, 46.98)
+Arch_Liners slot 2 minimum 0.21 cm at (181.18, -83.65, 62.46)
+14 parts, 14 sections, 30775 triangles; paint=1 wing=1
+Envelope samples 342525, penetrations 0, minimum margin 0.21 cm
+Lotus Elise S2, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
+Trim slot 2 minimum 0.24 cm at (81.50, -72.95, 37.60)
+Shell slot 0 minimum 0.27 cm at (-127.91, 87.52, 65.21)
+Arch_Liners slot 2 minimum 0.20 cm at (147.40, -73.89, 45.95)
+12 parts, 13 sections, 503368 triangles; paint=1 wing=0
+Envelope samples 741321, penetrations 0, minimum margin 0.20 cm

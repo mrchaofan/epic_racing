@@ -1,0 +1,20 @@
+[2026.12.16-13.32.54:347][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-13.32.54:353][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-13.32.54:459][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-13.32.55:019][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-13.32.55:019][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-13.32.55:838][ 26]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-13.32.55:839][ 26]LogTemp: Display: JD fixture controls passed
+[2026.12.16-13.32.55:839][ 26]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-13.32.58:355][177]LogTemp: Display: JD capture Countdown at 0.00 0.00 kmh 0.0
+[2026.12.16-13.33.05:405][594]LogTemp: Display: JD capture Sprint at 0.00 -61.14 kmh 87.8
+[2026.12.16-13.33.28:455][972]LogTemp: Display: JD capture WangjingRoad at 157.20 -298.47 kmh 90.6
+[2026.12.16-13.34.15:655][798]LogTemp: Display: JD capture Finish at 339.93 -1091.22 kmh 6.9
+[2026.12.16-13.34.20:043][ 55]LogTemp: Display: JD slow frame 164.5 ms index 4507 | elapsed 80.799 s
+[2026.12.16-13.34.20:043][ 55]LogTemp: Display: JD slow frame 159.8 ms index 1681 | elapsed 33.595 s
+[2026.12.16-13.34.20:043][ 55]LogTemp: Display: JD slow frame 160.0 ms index 303 | elapsed 10.545 s
+[2026.12.16-13.34.20:044][ 55]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 79.67 real s | 4763 frames | avg 59.79 FPS | p99 17.01 ms | worst 164.46 ms | >50ms 3 | process physical 4301.4 MiB | peak 4449.7 MiB
+QA generated inputs | sim 84.56 s | x 339.93 y -1091.40 | impacts 0 | heat 0 | passed 9/9 | result 1 | reward 600
+JD frame budget | >33.33ms 4 (0.084%) | P95 16.85 ms | P99.9 19.60 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.16-13.34.20:654][ 56]LogExit: Exiting.

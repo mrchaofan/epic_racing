@@ -1,0 +1,17 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.xcworkspace/
+*.xcodeproj/
+.DS_Store
+/Release/*
+!/Release/Run.md
+/Milestones/
+/Build/Mac/FileOpenOrder/
+*.PackageVersionCounter
+# Reference images are tracked selectively. Local captures stay here.
+/Captures/
+__pycache__/
+*.pyc

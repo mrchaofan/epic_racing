@@ -1,0 +1,14 @@
+[2026.12.16-13.23.00:900][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
+[2026.12.16-13.23.00:906][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.16-13.23.01:018][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.16-13.23.01:726][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.16-13.23.01:727][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.16-13.23.02:623][ 19]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.16-13.23.02:623][ 19]LogTemp: Display: JD fixture controls passed
+[2026.12.16-13.23.02:631][ 19]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
+[2026.12.16-13.23.02:702][ 20]LogTemp: Display: JD street reflection | sim 0.600 s | elapsed 0.975 s | x 98.00 y 418.00
+[2026.12.16-13.23.04:785][100]LogTemp: Display: JD collision at 2.600 | fixture | 1.00 0.00 | close 8.09 slide -0.00 | dv 9.036 0.000 | loss 0.00 0.00 | health 100.00 | yaw 0.000
+[2026.12.16-13.23.04:804][101]LogTemp: Display: JD fixture lamp PASS | gap 2.420 m | speed loss 8.95 m/s | health 100.00 | max overlap 0.000 mm
+[2026.12.16-13.23.06:483][188]LogTemp: Display: JD collision at 4.275 | fixture | 1.00 -0.00 | close 8.17 slide -0.00 | dv 9.123 0.000 | loss 0.00 0.00 | health 100.00 | yaw -0.000
+[2026.12.16-13.23.06:493][189]LogTemp: Display: JD fixture tree PASS | gap 2.288 m | speed loss 8.76 m/s | health 100.00 | max overlap 0.000 mm
+[2026.12.16-13.23.07:081][190]LogExit: Exiting.
