@@ -1,6 +1,7 @@
 #include "DriveSim.h"
 #include "SteeringInput.h"
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -131,6 +132,32 @@ void antiLockBrakes(){
     }
 }
 
+void brakeCurveConsistency(){
+    auto trace=[](int framesPerSecond,bool pad,bool otherAssists){
+        Sim car=cruise(100.);
+        car.absEnabled=true;
+        car.tc.enabled=car.escEnabled=otherAssists;
+        std::array<std::array<double,4>,480> curve{};
+        double timeBank=0.;
+        std::size_t tick=0;
+        while(tick<curve.size()){
+            timeBank+=1./framesPerSecond;
+            while(timeBank>=dt-1.e-12 && tick<curve.size()){
+                timeBank-=dt;
+                const double speed=car.u;
+                car.step({0.,1.,0.,0.,false,pad},dt);
+                assert(car.u<=speed);
+                curve[tick++]={car.x,car.u,car.ax,car.brakeNm[0]};
+            }
+        }
+        return curve;
+    };
+    const auto reference=trace(120,false,false);
+    for(int fps:{24,60,144})for(bool pad:{false,true})for(bool otherAssists:{false,true})
+        assert(trace(fps,pad,otherAssists)==reference);
+    std::puts("ABS speed, distance, deceleration and pressure traces match at fixed 120 Hz across inputs, render rates and other assists");
+}
+
 void directPedals(){
     Sim gas=cruise(80.);
     Sim both=gas;
@@ -186,16 +213,37 @@ void tractionControl(){
             assert(controlled.throttle==1. && controlled.brake==0. && controlled.steer==0.);
             for(int wheel=0;wheel<4;++wheel)
                 assert(controlled.brakeNm[wheel]==0. && controlled.escBrakeNm[wheel]==0.);
+            if(index==0 && grip==1. && !reverse && i==29){
+                std::printf("Sport TC E46 dry at 0.25 s: slip %.3f, reduction %.1f%%\n",
+                    slip(controlled),controlled.tc.reduction*100.);
+                assert(slip(controlled)>.35 && controlled.tc.reduction<.45);
+            }
         }
         std::printf("TC car %d grip %.2f %s: slip integral %.3f -> %.3f, peak trim %.1f%%\n",
             index,grip,reverse?"R":"D",before,after,trim*100.);
-        assert(trim<=.92 && direction*controlled.u>3.);
+        assert(trim<=.84 && direction*controlled.u>3.);
         if(before>1.)assert(after<before*.8 && trim>.10);
         else assert(after<=before+.1);
         controlled.tc.enabled=false;
         controlled.step({1.,0.,0.,0.,reverse},dt);
         assert(controlled.tc.reduction==0.);
     }
+}
+
+void tractionDirection(){
+    jd::TractionControl forward,reverse;
+    forward.enabled=reverse.enabled=true;
+    const double forwardSlip[]={0.,0.,.64,.39},reverseSlip[]={0.,0.,-.64,-.39};
+    const double forwardSpin[]={12.,13.,17.,18.},reverseSpin[]={-12.,-13.,-17.,-18.};
+    const double load[]={2700.,3400.,2800.,3200.};
+    for(int i=0;i<80;++i){
+        const double f=forward.driveScale(1,1.,12.,0.,.06,forwardSlip,forwardSpin,load,dt);
+        const double r=reverse.driveScale(-1,1.,12.,0.,.06,reverseSlip,reverseSpin,load,dt);
+        assert(f==r);
+    }
+    assert(forward.reduction>0. && reverse.reduction>0.);
+    assert(reverse.driveScale(-1,1.,12.,0.,.06,forwardSlip,forwardSpin,load,dt)==1.);
+    std::puts("TC matched wheel states are symmetric in D/R; opposite rolling wheels do not cut torque");
 }
 
 void stabilityControl(){
@@ -238,8 +286,9 @@ void stabilityControl(){
 }
 
 void donut(){
-    for(bool pad:{false,true})for(double side:{-1.,1.}){
+    for(bool tc:{false,true})for(bool pad:{false,true})for(double side:{-1.,1.}){
         Sim car;
+        car.tc.enabled=tc;
         double swept=0.,longest=0.;
         for(int i=0;i<1800;++i){
             const double previousYaw=car.yaw;
@@ -252,8 +301,8 @@ void donut(){
                 longest=std::max(longest,swept);
             }else swept=0.;
         }
-        std::printf("E46 donut %-4s %-5s: %.1f consecutive degrees of powered oversteer\n",
-            pad?"pad":"keys",side<0.?"left":"right",longest);
+        std::printf("E46 donut %-4s %-5s TC %-5s: %.1f consecutive degrees of powered oversteer\n",
+            pad?"pad":"keys",side<0.?"left":"right",tc?"sport":"off",longest);
         assert(longest>720.);
     }
 }
@@ -617,8 +666,10 @@ int main(){
     ticks(dead,{0,0,.078,0,false,true},23);assert(dead.steer==0);
     brakeCheck();
     antiLockBrakes();
+    brakeCurveConsistency();
     directPedals();
     tractionControl();
+    tractionDirection();
     stabilityControl();
     donut();
     powerSlide();

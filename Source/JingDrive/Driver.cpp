@@ -117,6 +117,7 @@ void AJDDriver::BeginPlay(){
     // Replays choose their own assists independently of the player's car.
     if(!DriveTest && !RaceTest)ApplyAssists();
     else if(BrakeQA)Car.absEnabled=true;
+    else if(DonutQA)Car.tc.enabled=FParse::Param(FCommandLine::Get(),TEXT("JDSportTCTest"));
     Tracks.Prepare(this);Effects.Prepare(this);Impacts.Prepare(this);
     Street.classify({Car.x,Car.y});Body(true);
     for(int i=0;i<int(Street.cars.size());i++)

@@ -56,11 +56,23 @@ E46 松油全刹从 100 km/h 到静止约 41.66 米。原生测试还从约 29 k
 
 ### 牵引力控制、车身稳定控制与 ABS
 
-牵引力控制默认开启。控制器按驱动比例与轮载加权计算驱动轮的纵向滑移，超出随速变化的目标后降低传动轴请求扭矩。欠转速、换向与零油门的物理行为仍由传动模型决定。[TC 计算](../Source/JingDrive/TractionControl.h)
+牵引力控制默认开启，采用运动标定。控制器按驱动比例与轮载加权计算驱动轮纵滑，超出目标时逐步减少传动轴请求扭矩。起步与弯中允许更大的滑移，轮胎侧偏明显时将限扭请求上限降至 20%。前进与倒挡用相同的轮端滑移规则。带速换挡时，如果驱动轮仍沿相反方向滚动，控制器释放限扭，直到出现所选挡位方向的空转。[TC 计算](../Source/JingDrive/TractionControl.h)
+
+干地 E46 全油门起步 0.25 秒时，限扭从 46.8% 降至 32.1%，后轮平均纵滑从约 0.16 增至约 0.83。原生回放中，开启 TC 的 E46 可连续做约 1,012° 的动力侧滑，左右和两种输入设备的结果一致。练习场 Mac 包的 13 秒给油回放中，运动 TC 下连续侧滑 807.7°。松散路面系数 0.64 下，直线起步四秒的累计驱动轮纵滑由关闭 TC 时的 12.30 降至 1.42 滑移率·秒。[原生回归](../Tests/DriveTests.cpp) · [练习场回放](Packaged-JDDonutTestSport.log) · [实机图](../Captures/Packaged/Sport/Donut.png)
+
+真实车辆的运动标定参考 BMW 对 M Traction Control 的公开说明。量产 M4 允许驾驶者逐级减小介入，M4 CSL 说明干地低档位可帮助维持可控漂移。Forza Motorsport 的官方漂移指南在竞漂时建议关闭 TCS 与稳定管理，公开资料未给出控制器阈值。[BMW M4](https://newsroom.bmwgroup.com/global/the-new-bmw-m4-coupe-the-new-bmw-m4-convertible/) · [BMW M4 CSL](https://newsroom.bmwgroup.com/global/the-all-new-bmw-m4-csl---the-re-edition-of-a-legend/) · [Forza 漂移指南](https://forza.net/news/forza-motorsport-update-13)
 
 ESC 默认关闭。控制器使用实际前轮角、车速与路面附着估算参考横摆，再根据前后轴侧滑和实测横摆计算纠偏力矩。每个物理步最多为一只车轮增加制动，轮位根据纠偏方向和轮胎接地点的力臂确定。附加扭矩由该轮剩余制动容量和滚动抓地约束。三项辅助的开关独立保存，玩家转向与踏板请求独立传给原有车辆模型。[ESC 计算](../Source/JingDrive/StabilityControl.h) · [轮端求解](../Source/JingDrive/DriveSim.cpp)
 
 ABS 默认开启。求解器根据各轮纵向接地速度、轮速、侧偏和抓地余量计算可施加的行车制动扭矩。车轮接近锁死时在该轮卸压，重新获得滚动抓地后回升。ABS 卸压时 ESC 不为同一只车轮增加制动。手刹与发动机制动仍单独计算。E46 固定 100 km/h 滚动初值的干地制动从 41.08 米降到 34.53 米，松散低附着对照从 103.43 米降到 86.36 米。[轮端求解](../Source/JingDrive/DriveSim.cpp) · [ABS 开关对照](../Tests/DriveTests.cpp)
+
+### 制动距离与响应曲线
+
+E46 干燥平路从精确 100 km/h 松油全刹，ABS 开启为 34.53 m、2.55 s，关闭为 41.08 m。松散路面系数 0.64、ABS 开启时为 52.63 m。从静止全油门加速到 100.09 km/h 再松油刹停的 Mac 包回放记录 35.05 m，包含了加速时形成的载荷和传动状态。[制动回放](Packaged-JDBrakeTest.log)
+
+统一用 70 mph 比较，游戏 E46 为 43.61 m，Car and Driver 的量产 E46 M3 为 49.07 m，使用光头胎的 ALMS M3 GTR 赛车为 42.37 m。当前干地模型的数据更接近赛车。游戏车型、车重、轮胎和实测工况并不完全对应，尚缺相同条件的公路版 GTR 数据。[量产 E46 M3 实测](https://www.caranddriver.com/reviews/a15135950/2001-bmw-m3-long-term-road-test/) · [ALMS M3 GTR 实测](https://www.caranddriver.com/reviews/a15135975/bmw-m3-gtr-specialty-file/)
+
+键盘、模拟手柄和 24／60／144 FPS 渲染分组使用同一 120 Hz 物理步时，位置、速度、减速度和前轮制动扭矩逐样本一致。运动 TC 调整前后的全刹曲线也逐样本一致。干地 ABS 曲线在约 24 km/h 有小折点，轮胎力求解在抓地峰附近切换解支，随后才进入接近停车时的 ABS 退出区间。[制动曲线](Braking-curves.png)
 
 ### 中高速反打诊断
 

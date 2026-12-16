@@ -27,9 +27,10 @@ case "${1:-inputs}" in
     brake) mode=JDBrakeTest ;;
     drift) mode=JDDriftTest ;;
     donut) mode=JDDonutTest ;;
+    donutsport) mode=JDDonutTest; variant=Sport; flags+=(-JDSportTCTest) ;;
     burn) mode=JDBurnTest ;;
     dirt) mode=JDDirtTest ;;
-    *) echo "Use crash, crashperf, crashperfnight, props, inputs, race, patrol, tour, survey, drive, brake, drift, donut, burn, dirt, cycle, night, smooth or smoothnight" >&2; exit 2 ;;
+    *) echo "Use crash, crashperf, crashperfnight, props, inputs, race, patrol, tour, survey, drive, brake, drift, donut, donutsport, burn, dirt, cycle, night, smooth or smoothnight" >&2; exit 2 ;;
 esac
 if [[ $# -gt 0 ]]; then shift; fi
 log="Saved/QA/packaged-$mode$variant.log"

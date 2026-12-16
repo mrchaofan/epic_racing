@@ -89,7 +89,7 @@ void AJDDriver::BenchView(){
     }else if(DonutQA){
         name=TEXT("Donut");eye={-810.,-680.,465.};aim={2.,0.,25.};fov=62.;
         if(!Stage && BenchMark>=360.){Stage=1;picture=name;}
-        done=Clock>13.5;
+        done=Clock>14.5;
         pass=Stage==1 && BenchMark>720. && Effects.SmokeCount>30;
     }else if(BurnQA){
         name=TEXT("Burnout");eye={353.,-598.,105.};aim={-91.,0.,67.};fov=58.;

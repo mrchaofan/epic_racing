@@ -127,7 +127,8 @@ void Sim::step(Input in,double dt){
     if(shift>0 || engineRev>c.redline)engine=0;
     // Finite response of the clutch and driveline. Torque falls and
     // rebuilds over multiple wheel solves when shifting or on fuel cut.
-    const double driveScale=tc.driveScale(gear,throttle,u,groundSpeed,c.frontDrive,slip,omega,load,dt);
+    const double lateralSlip=std::max(std::abs(frontSlip),std::abs(rearSlip));
+    const double driveScale=tc.driveScale(gear,throttle,groundSpeed,c.frontDrive,lateralSlip,slip,omega,load,dt);
     const double requestNm=engine*gearing*driveScale;
     shaftNm=approach(shaftNm,requestNm,slewNm*dt);
     const double drive=shaftNm;
