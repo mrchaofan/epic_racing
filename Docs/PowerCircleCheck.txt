@@ -1,0 +1,32 @@
+Gamepad: E46 from rest, clockwise on the 54 m white circle. 120 Hz, ABS on, ESC off. TC off except TC-on case.
+Steering and throttle only at 12 Hz. After 12 s score two full laps by position around the pad.
+Maximum radial error in metres includes launch. Ranges over scored laps: km/h, absolute sideslip degrees, rear slip % and throttle %.
+Every drift sample must have opposite lock, positive yaw, negative sideslip (10-22 degrees), rear overspeed >7%, and drive torque.
+mode  scenario           laps   time error   min   max   min   max   min   max   min   max
+drift baseline           2.000 42.708  1.01 78.73 80.60 13.72 14.60 11.73 15.65 39.12 49.03 PASS
+drift start +1 m         2.000 42.708  1.01 78.74 80.60 13.72 14.60 11.75 15.65 39.17 49.00 PASS
+drift start -1 m         2.000 42.708  1.02 78.73 80.61 13.71 14.60 11.71 15.66 39.08 49.05 PASS
+drift friction -3%       2.000 43.417  1.83 77.66 80.00 13.82 14.76 11.47 16.05 36.94 48.90 PASS
+drift friction +3%       2.000 42.025  0.92 80.04 81.05 13.68 14.38 12.29 15.03 41.74 48.39 PASS
+drift stick +10 pp       2.000 42.708  1.01 78.73 80.60 13.72 15.17 11.73 15.65 39.12 49.03 PASS
+drift stick -10 pp       2.000 42.700  1.01 78.73 80.60 11.79 14.60 11.73 15.65 39.12 49.03 PASS
+drift throttle +10 pp    2.000 42.708  1.01 78.73 80.60 13.72 14.60 11.73 18.00 39.12 55.11 PASS
+drift throttle -10 pp    2.000 42.700  1.01 78.73 80.60 13.72 14.60 10.73 15.65 35.11 49.03 PASS
+drift 5% steps, 4 Hz     2.000 42.667  0.90 78.67 80.56 12.91 15.60 12.13 16.80 40.00 50.00 PASS
+drift 10% steps, 6 Hz    2.000 42.683  0.86 78.61 80.93 11.55 15.64 10.59 17.24 40.00 50.00 PASS
+grip  baseline           2.000 45.775  0.37 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.45 PASS
+grip  start +1 m         2.000 45.775  1.01 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.45 PASS
+grip  start -1 m         2.000 45.775  1.00 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.46 PASS
+grip  friction -3%       2.000 45.808  0.35 71.78 71.80  0.90  0.90  0.92  0.93 19.62 19.75 PASS
+grip  friction +3%       2.000 45.750  0.39 71.85 71.87  0.72  0.72  0.81  0.82 19.04 19.19 PASS
+grip  stick +10 pp       2.000 45.775  0.46 71.78 71.87  0.70  1.02  0.82  0.97 19.04 19.75 PASS
+grip  stick -10 pp       2.000 45.783  0.37 71.79 71.88  0.61  0.92  0.77  0.92 18.95 19.67 PASS
+grip  throttle +10 pp    2.000 45.775  0.37 71.82 72.07  0.79  0.84  0.74  1.46 17.45 29.32 PASS
+grip  throttle -10 pp    2.000 45.783  0.38 71.60 71.84  0.77  0.83  0.26  0.99  9.32 21.18 PASS
+grip  5% steps, 4 Hz     2.000 45.725  0.41 71.80 72.09  0.73  0.96  0.59  0.96 15.00 20.00 PASS
+grip  10% steps, 6 Hz    2.000 45.700  0.37 71.54 72.40  0.69  1.17  0.29  1.05 10.00 20.00 PASS
+grip  TC on              2.000 45.775  0.37 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.45 PASS
+Keyboard: E46 from rest, ABS on, TC and ESC off. Score two laps after 4 s, including neutral intervals.
+Keys CCW 24 m circle, W held, 100 ms opposite taps: 24 pulses, 2.001 laps, max radial error 0.70 m, 49.01-52.27 km/h, sideslip 16.83-22.55 deg PASS
+Keys CW 24 m circle, W held, 100 ms opposite taps: 24 pulses, 2.001 laps, max radial error 0.70 m, 49.01-52.27 km/h, sideslip 16.83-22.55 deg PASS
+0 failures

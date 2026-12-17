@@ -1,0 +1,15 @@
+[2026.12.17-11.57.18:286][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-11.57.18:914][  0]LogTemp: Display: JD city lighting: 4172 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-11.57.18:923][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-11.57.19:100][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-11.57.20:085][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-11.57.20:085][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-11.57.21:679][ 19]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-11.57.21:681][ 19]LogTemp: Display: JD fixture controls passed
+[2026.12.17-11.57.21:685][ 19]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-11.57.21:845][ 30]LogTemp: Display: JD street reflection | sim 0.600 s | elapsed 1.758 s | x 98.00 y 418.00
+[2026.12.17-11.57.27:232][413]LogTemp: Display: JD curb crawl PASS | parked 0.089 m above road | health 100.00
+[2026.12.17-11.57.30:981][662]LogTemp: Display: JD curb descent PASS | settled 0.001 m above road
+[2026.12.17-11.57.33:367][810]LogTemp: Display: JD curb speed 8.96 m/s | exit 10.61 m/s | upright 0.0127 | health 99.631
+[2026.12.17-11.57.33:367][810]LogTemp: Display: JD curb PASS | stage 3 | x 8.726 m | rigid impacts 0
+[2026.12.17-11.57.34:415][811]LogExit: Exiting.

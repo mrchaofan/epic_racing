@@ -71,6 +71,51 @@ void conditionMeter(Pt p,double remaining,Ink tone,float opacity=1.f){
             line(start,start+(end-start)*fill,alpha(tone,.90f*opacity),3.2f);
     }
 }
+void healthBar(Pt center,float width,float thickness,float hp,Ink tone,float opacity){
+    const float left=center.X-width*.5f,top=center.Y-thickness*.5f;
+    box(left-2.f,top-2.f,width+4.f,thickness+4.f,alpha(InkBlack,.82f*opacity),true);
+    ++layer;
+    box(left,top,width,thickness,alpha(Quiet,.32f*opacity));
+    box(left,top,width*FMath::Clamp(hp,0.f,1.f),thickness,alpha(tone,.97f*opacity));
+    if(width>=76.f){
+        ++layer;
+        for(int i=1;i<4;++i)
+            box(left+width*i*.25f-.65f,top,1.3f,thickness,alpha(InkBlack,.67f*opacity));
+    }
+}
+void nearbyHealth(){
+    AJDDriver::HealthMarkers markers;
+    driver.VisibleHealth(markers);
+    // Give police and rivals first choice of screen space. Hide distant
+    // duplicates when cars line up behind one another.
+    markers.Sort([](const auto& a,const auto& b){
+        if(a.Police!=b.Police)return a.Police;
+        if(a.Rival!=b.Rival)return a.Rival;
+        return a.Distance<b.Distance;
+    });
+    TArray<Pt,TInlineAllocator<32>> placed;
+    for(const auto& m:markers){
+        const Pt p(m.Position.X*w,m.Position.Y*h-9.f);
+        const bool focus=m.Police || m.Rival;
+        const float fade=FMath::Clamp((m.Range-m.Distance)/(.32f*m.Range),0.f,1.f);
+        const float opacity=m.Opacity*fade*(focus || m.Health<1.f?1.f:.64f);
+        const float width=(focus?96.f:66.f)*FMath::Clamp(1.16f-m.Distance*.014f,.58f,1.f);
+        if(p.X<width*.5f+4.f || p.X>w-width*.5f-4.f || p.Y<18.f || p.Y>h-10.f)continue;
+        if(placed.ContainsByPredicate([&](Pt q){
+            return FMath::Abs(p.X-q.X)<100.f && FMath::Abs(p.Y-q.Y)<18.f;
+        }))continue;
+        placed.Add(p);
+        const Ink tone=m.Disabled?Quiet:conditionTint(m.Health);
+        healthBar(p,width,focus?5.f:3.5f,m.Health,tone,opacity);
+        if(m.Police){
+            box(p.X-11.f,p.Y-10.f,22.f,6.f,alpha(InkBlack,.8f*opacity),true);
+            ++layer;
+            box(p.X-9.f,p.Y-9.f,8.f,3.f,alpha(Hot,opacity));
+            box(p.X+1.f,p.Y-9.f,8.f,3.f,alpha(Cool,opacity));
+        }
+        if(m.Disabled)crossIcon(p,alpha(Hot,opacity));
+    }
+}
 void condition(){
     const auto& damage=car.damage;
     double braking=1.,wheel=1.;
@@ -79,8 +124,14 @@ void condition(){
         wheel=FMath::Min(wheel,1.-damage.wheel[i]);
     }
     const double cooling=1.-FMath::Max(damage.cooling,damage.temperature);
-    const double values[]={1.-damage.engine,braking,wheel,damage.power,cooling,damage.health*.01};
-    constexpr float stride=55.f;
+    const float health=float(damage.health*.01);
+    const Pt body(w-321.f,h-281.f);
+    disc(body,16.f,alpha(InkBlack,.58f));
+    ++layer;
+    bodyIcon(body,conditionTint(health));
+    healthBar(Pt(w-188.f,body.Y),216.f,6.f,health,conditionTint(health),1.f);
+    const double values[]={1.-damage.engine,braking,wheel,damage.power,cooling};
+    constexpr float stride=68.75f;
     const Pt start(w-321.f,h-241.f);
     for(int i=0;i<UE_ARRAY_COUNT(values);i++){
         const Pt p=start+Pt(i*stride,0.f);
@@ -93,7 +144,6 @@ void condition(){
         case 2: tyreIcon(p,tone); break;
         case 3: powerIcon(p,tone); break;
         case 4: coolingIcon(p,tone); break;
-        case 5: bodyIcon(p,tone); break;
         }
         conditionMeter(p+Pt(0.f,17.f),values[i],tone);
     }
@@ -117,33 +167,28 @@ void condition(){
         warningIcon(notice,alpha(damage.health<=30. || cooling<.33?Hot:Amber,recent));
     }
 }
-// Associate impaired police indicators with their stable units through queue changes.
+// A recently hit pursuer can be behind the player. Use the same notice
+// as its roof marker so pursuit alone never keeps a health bar on screen.
 void unitCondition(){
-    const bool pursuit=street.wanted();
-    const float recent=FMath::Clamp(float(driver.DamageNotice)*1.84f,0.f,1.f);
+    if(!street.wanted())return;
     const float y=patrolTop()+16.f;
     int shown=0;
-    for(int unit=1;unit<=2;unit++){
-        const int i=street.cars[1].patrolUnit==unit?1:2;
+    for(int i=1;i<=street.policeCount;i++){
         const auto& bot=street.cars[i];
-        if(bot.patrolUnit!=unit)continue;
-        const bool contact=driver.HitPatrol==unit && recent>0.f;
-        const bool out=bot.outOfService || (contact && driver.BrokePursuit);
+        const float opacity=bot.healthOpacity();
+        if(!bot.visible || opacity<=0.f)continue;
+        const bool out=bot.outOfService;
         const double hp=FMath::Clamp(bot.damage.health*.01,0.,1.);
-        const bool impaired=bot.stun>0. || hp<.995 || out;
-        const bool tracked=pursuit && impaired && (out || (i<=street.policeCount && bot.visible));
-        if(!contact && !tracked)continue;
-        const float opacity=tracked?1.f:recent;
-        const Ink tone=out?Quiet:bot.stun>0.?Amber:conditionTint(hp);
-        const Pt p(rightEdge()-24.f-shown*59.f,y);
+        const Ink tone=out?Quiet:conditionTint(hp);
+        const Pt p(rightEdge()-51.f-shown*112.f,y);
         ++shown;
-        box(p.X-23.f,p.Y-15.f,46.f,36.f,alpha(InkBlack,.42f*opacity),true);
+        box(p.X-50.f,p.Y-15.f,100.f,39.f,alpha(InkBlack,.42f*opacity),true);
         ++layer;
-        bodyIcon(p,alpha(tone,opacity));
+        bodyIcon(p,alpha(bot.stun>0. && !out?Amber:tone,opacity));
         line(p+Pt(-4,-11),p+Pt(-.6f,-11),alpha(Hot,opacity),1.95f);
         line(p+Pt(.6f,-11),p+Pt(4,-11),alpha(Cool,opacity),1.95f);
         if(out)
             line(p+Pt(-13,10),p+Pt(13,-13),alpha(Hot,opacity),1.65f);
-        conditionMeter(p+Pt(0,14.f),hp,tone,opacity);
+        healthBar(p+Pt(0,16.f),85.f,4.f,float(hp),tone,opacity);
     }
 }

@@ -116,6 +116,44 @@ void headOn(){
     std::printf("Symmetric head-on: 13 pairs, +/-22 m/s, rebound %.3f m/s, max |yaw rate| %.2e rad/s\n",rebound,worstSpin);
 }
 
+void playerDamage(){
+    using Damage=jd::Damage;
+    constexpr auto player=Damage::Owner::Player;
+    const auto scaled=[](double reduced,double normal){
+        assert(std::abs(reduced-.33*normal)<1.e-10);
+    };
+    for(auto layout:{Damage::Layout::Front,Damage::Layout::Mid,Damage::Layout::Rear}){
+        Damage normal,owned;
+        normal.layout=owned.layout=layout;
+        for(double dv:{2.2,10.,10.,15.}){
+            const double loss=normal.impact(.62,-.91,dv,1540.,12.);
+            const double reduced=owned.impact(.62,-.91,dv,1540.,12.,player);
+            scaled(reduced,loss);
+            scaled(100.-owned.health,100.-normal.health);
+            scaled(owned.engine,normal.engine);
+            scaled(owned.cooling,normal.cooling);
+            for(int i=0;i<4;++i)scaled(owned.wheel[i],normal.wheel[i]);
+        }
+        assert(normal.health<80. && owned.health>normal.health && owned.health<100.);
+        for(int i=0;i<4;++i){
+            scaled(owned.wheelImpact(i,2800.,1540.,player),normal.wheelImpact(i,2800.,1540.));
+            scaled(owned.wheel[i],normal.wheel[i]);
+        }
+        normal.repair();owned.repair();
+        assert(normal.health==100. && owned.health==100.);
+        const double full=normal.impact(1.,0.,15.);
+        assert(std::abs(full-100.*.5*1350.*(15.*15.-2.2*2.2)/560000.)<1.e-10);
+        scaled(owned.impact(1.,0.,15.,1350.,0.,player),full);
+    }
+    // Scale before the HP cap. A very hard hit can still total the player.
+    Damage normal,owned;
+    assert(normal.impact(1.,0.,40.)==100.);
+    const double first=owned.impact(1.,0.,40.,1350.,0.,player);
+    assert(first>60. && first<65.);
+    assert(owned.impact(-1.,0.,40.,1350.,0.,player)==100.-first && owned.health==0.);
+    std::puts("Collision HP and parts: player x0.33, NPC x1, repeated contacts, kerbs, saturation and repair PASS");
+}
+
 void offsetAndSlide(){
     auto offset=[](double side,int i,int j){
         Body a{{-7.,side},{22.,0.},0.,0.,1350.,1.24,i};
@@ -224,6 +262,7 @@ int main(){
     footprints();
     highSpeed();
     headOn();
+    playerDamage();
     offsetAndSlide();
     pressing();
     mixedPairs();

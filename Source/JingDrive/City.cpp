@@ -13,6 +13,9 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Math/RandomStream.h"
+#include "CityScale.h"
+#include "ServiceZones.h"
+#include "RoadSteps.h"
 #include <algorithm>
 #include <cmath>
 
@@ -25,6 +28,7 @@ constexpr uint32 Brick=0x777570, Walk=0x97938b, Trunk=0x665041, Wood=0x664635;
 constexpr uint32 Foliage[]={0x58643c,0x687143,0x45563f,0x7f773f};
 constexpr uint32 Render[]={0xbab4a7,0x948b80,0xd3c9b5,0x8c7765,0x756e69};
 #include "CityNight.inl"
+#include "CityProps.inl"
 enum Shape { Box, Tube, Ball, Leaves, Stripe };
 // The queryable variants reuse the visible object's mesh, transform, cull
 // distance and shadow policy. GlassProxy is for closed panes drawn as quads.
@@ -34,7 +38,11 @@ const FName& streetPropTag(){
     static const FName tag(TEXT("JDStreetProp"));
     return tag;
 }
-struct Set { TArray<FTransform> Instances; };
+struct Set {
+    struct FixturePart { int32 fixture,index; };
+    TArray<FTransform> Instances;
+    TArray<FixturePart> Parts;
+};
 enum Finish { Fascia, Reflect, Shopfront, Concrete, Ceramic, Masonry, Paving, FinishCount };
 struct Elevation {
     TArray<FVector> vertices, normals;
@@ -56,9 +64,30 @@ struct Elevation {
 };
 struct Builder {
     NightRig lighting;
+    PropRig props;
+    int32 activeFixture=INDEX_NONE;
+    TGuardValue<int32> fixture(FVector base,double height,double mass,double restAngle=1.48,double throwScale=1.){
+        const int32 index=props.fixtures.Num();
+        auto& f=props.fixtures.AddDefaulted_GetRef();
+        f.base=base*100.;f.height=height;f.mass=mass;f.restAngle=restAngle;f.throwScale=throwScale;
+        return TGuardValue<int32>(activeFixture,index);
+    }
+    void fixtureLight(){
+        props.fixtures[activeFixture].lights.Add(lighting.sources.Num()-1);
+    }
+    void instance(int64 key,FTransform pose){
+        auto& group=Sets.FindOrAdd(key);
+        const int32 index=group.Instances.Add(pose);
+        if(activeFixture!=INDEX_NONE)group.Parts.Add({activeFixture,index});
+    }
     Elevation fronts[FinishCount];
     Elevation hills[3];
+    Elevation mountainSurfaces[3];
+    Elevation bridgeSurfaces[4];
     #include "StreetTrees.inl"
+    #include "UrbanDetails.inl"
+    #include "MountainRoad.inl"
+    #include "ElevatedBridge.inl"
     // Radiance on flat asphalt beyond the radius of dynamic lights. One
     // static sheet of quads, visually clipped by the kerbs and elevated walks.
     void nightSpill(AActor* owner){
@@ -66,9 +95,10 @@ struct Builder {
         if(!base)return;
         Elevation pool;
         TArray<FColor> tint;
-        for(const auto& s:lighting.sources){
-            if(s.candela<68.f || s.origin.Z>1800.)continue;
+        for(auto& s:lighting.sources){
+            if(!s.groundSpill || s.candela<68.f || s.origin.Z>1800.)continue;
             const double diameter=FMath::Clamp(s.radius*.0114,10.,25.);
+            s.spillVertex=pool.vertices.Num();
             pool.face({s.origin.X*.01,s.origin.Y*.01,.013},{diameter,0,0},{0,diameter,0},1.,1.);
             FLinearColor colour=s.colour*FMath::Clamp(s.candela/246.f,.55f,1.f);
             colour.A=1.f;
@@ -133,6 +163,8 @@ struct Builder {
             geometry->SetMaterial(FinishCount+i,m);
         }
         plant(owner);
+        mountainMeshes(owner);
+        elevatedBridgeMeshes(owner);
         // A world-aligned photographic belt behind the playable districts.
         // South and east read as city. The northern sector backs the 3D ridges.
         if(auto* horizon=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/M_JDSHorizon.M_JDSHorizon"))){
@@ -168,8 +200,7 @@ struct Builder {
             h=1.;
         }
         const int64 key=(int64(shape)<<32)+(int64(type)<<24)+rgb;
-        Sets.FindOrAdd(key).Instances.Emplace(FRotator(pitch,yaw,roll).Quaternion(),
-            FVector(x*100.,y*100.,z*100.),FVector(w,d,h));
+        instance(key,FTransform(FRotator(pitch,yaw,roll).Quaternion(),FVector(x*100.,y*100.,z*100.),FVector(w,d,h)));
     }
     void box(Type type,uint32 rgb,double x,double y,double z,double w,double d,double h,
              double yaw=0,double pitch=0,double roll=0) {
@@ -239,6 +270,10 @@ struct Builder {
             owner->AddInstanceComponent(ism);
             ism->AddInstances(group.Value.Instances,false,false,false);
             ism->RegisterComponent();
+            for(const auto& part:group.Value.Parts){
+                props.fixtures[part.fixture].parts.Add({ism,part.index});
+                if(streetProp)props.colliders.FindOrAdd(ism).Add(part.index,part.fixture);
+            }
             total+=group.Value.Instances.Num();
         }
         UE_LOG(LogTemp,Display,TEXT("JD city: %d instances / %d groups"),total,Sets.Num());
@@ -261,22 +296,40 @@ struct Builder {
             h=1.;
         }
         const int64 key=(int64(flat ? Stripe:Box)<<32)+(int64(type)<<24)+rgb;
-        Sets.FindOrAdd(key).Instances.Emplace(rot,FVector(100*x,100*y,(g+z)*100),
-                FVector(w*std::hypot(dx,dy/cosSlope),d*std::hypot(dy,dx/cosSlope),h));
+        instance(key,FTransform(rot,FVector(100*x,100*y,(g+z)*100),
+                FVector(w*std::hypot(dx,dy/cosSlope),d*std::hypot(dy,dx/cosSlope),h)));
     }
     void tree(double x,double y,double scale=1) {
         const double z=jd::height(x,y);
         // Dense, tilted inner sprays and smaller overlapping tips, hand-authored masks.
         const bool hero=(std::abs(x)<65. && std::abs(y)<570.) ||
+                        (x< -450. && x> -850. && y>=-520. && y<=132.) ||
                         (x>195. && x<476. && y< -909. && y> -1210.) ||
                         (x>712. && x<966. && std::abs(y+905.)<69.);
         const double h=randRange(6.6,10.8)*scale;
         const double r=h*.46;
         const uint32 leaf=Foliage[pick(4)];
+        const auto trunk=fixture({x,y,z},h,std::clamp(82.*scale*scale,45.,140.),1.29);
         mesh(Tube,Prop,0x443d36,x,y,z+h*.157,.246*scale,.263*scale,h*.314);
         // Keep canopy variation independent of street and building layout.
         FRandomStream crown(int32(x*118.7+y*51.3));
-        if(hero){avenue(FVector(x,y,z+h*.306),h,r,crown);return;}
+        if(hero){
+            auto& tile=grove({x,y,z});
+            auto& f=props.fixtures[activeFixture];
+            for(int i=0;i<2;++i){
+                const auto& surface=i?tile.wood:tile.leaves;
+                f.crown[i].firstVertex=surface.vertices.Num();
+                f.crown[i].firstIndex=surface.tris.Num();
+            }
+            avenue(FVector(x,y,z+h*.306),h,r,crown);
+            for(int i=0;i<2;++i){
+                const auto& surface=i?tile.wood:tile.leaves;
+                f.crown[i].vertices=surface.vertices.Num()-f.crown[i].firstVertex;
+                f.crown[i].indices=surface.tris.Num()-f.crown[i].firstIndex;
+            }
+            tile.fixtures.Add(activeFixture);
+            return;
+        }
         const float phase=360.f*crown.FRand();
         auto twig=[&](FVector a,FVector b,double diameter){
             FVector mid=(a+b)*.5;
@@ -313,33 +366,22 @@ struct Builder {
         mesh(Leaves,Main,leaf,x,y,z+h*.752,r*.95,r*.92,.25,phase,41.,22.);
     }
     void road(const jd::Road& e) {
+        if(e.elevated)return;
         // The unmarked service drive shares the flat city asphalt. Keep
         // boulevard poles and zebra crossings clear of the practice surface.
         if(jd::nodes()[e.b].y>=jd::driftGate.y)return;
         jd::Node a=jd::nodes()[e.a],b=jd::nodes()[e.b];
         const double len=std::hypot(b.x-a.x,b.y-a.y),dx=(b.x-a.x)/len,dy=(b.y-a.y)/len;
-        const bool slope=(a.y+b.y)*.5<-1400 && (a.y+b.y)*.5>-2650;
-        const bool pass=(a.y+b.y)*.5<-1400;
+        if((a.y+b.y)*.5<-1400.){drawMountainRoad(e,len);return;}
         const bool lotA=e.a==jd::meet(0)||e.a==jd::meet(1)||e.a==jd::meet(2);
         const bool lotB=e.b==jd::meet(0)||e.b==jd::meet(1)||e.b==jd::meet(2);
         const double half=e.width*.5;
         auto lane=[&](Type type,uint32 rgb,double s,double cross,double z,double w,double d,double h) {
-            strip(type,rgb,a.x+s*dx-cross*dy,a.y+s*dy+cross*dx,z,w,d,h,dx,dy,slope);
+            strip(type,rgb,a.x+s*dx-cross*dy,a.y+s*dy+cross*dx,z,w,d,h,dx,dy);
         };
-        // All city roads share the underlying asphalt. Shoulders frame the pass.
-        if (pass) lane(Skyline,Road,len*.5,0,-.066,len+3,e.width+.9,.13);
-        // Continue the pavement across the intersections but end the guardrails
-        // and lines before the cross-street. A full-length rail would close off
-        // both lanes at the mountain foot and the last right-angle crest turn.
-        const auto setback=[pass](jd::Node node,bool lot){
-            if (lot) return 25.;
-            if (!pass) return 13.;
-            if (node.y==-1400.) return 14.;
-            if (node.y==-2790.) return 12.;
-            return 0.;
-        };
-        const double start=setback(a,lotA);
-        const double end=len-setback(b,lotB);
+        // The city shares one underlying pavement through its intersections.
+        const double start=lotA?25.:13.;
+        const double end=len-(lotB?25.:13.);
         const double length=end-start;
         // The two detailed retail avenues, the overpass and the campus
         // promenade have hand-placed lights below. Keep the pass dark.
@@ -348,7 +390,7 @@ struct Builder {
             (a.y==0. && b.y==0. && a.x==-120.) ||
             (a.x==340. && b.x==340. && a.y==-1100.) ||
             (a.x>=690. && b.x>690. && a.y==-905.);
-        if(!pass && !bespoke && length>39.){
+        if(!bespoke && length>39.){
             const bool alley=e.width<8.;
             const int count=std::max(1,int(std::round(length/(alley?34.:31.)))-1);
             const bool wide=e.width>=18.;
@@ -360,6 +402,7 @@ struct Builder {
                     const double reach=alley?.61:wide?3.48:2.63;
                     const double tip=base-side*reach;
                     const double z=alley?3.55:wide?8.93:7.74;
+                    const auto post=fixture({a.x+at*dx-base*dy,a.y+at*dy+base*dx,0.},z,alley?22.:42.);
                     lane(PropMain,Dark,at,base,.5*z,.134,.134,z);
                     lane(PropDetail,Metal,at,base,.38,.212,.212,.76);
                     lane(Main,Dark,at,(base+tip)*.5,z,.124,reach+.15,.105);
@@ -371,28 +414,23 @@ struct Builder {
                     lighting.add({a.x+at*dx-tip*dy,a.y+at*dy+tip*dx,z-(alley?.61:.32)},
                         alley?0xffb265:cool?0xe5f1ff:0xffddab,
                         alley?23.f:wide?312.f:236.f,alley?7.21f:wide?21.4f:17.7f,1.1f);
+                    fixtureLight();
                 }
             }
         }
         if (length<.1 || e.width<8) return;
+        const auto marks=jd::roadMarkings(e.width,false);
         for (int sign:{-1,1}) {
-            lane(Paint,White,(start+end)*.5,sign*(half-.42),.006,length,.135,.012);
-            if (e.width>=14) {
+            lane(Paint,White,(start+end)*.5,sign*marks.edge,.006,length,.135,.012);
+            if (marks.lanesPerDirection>1) {
                 lane(Paint,Yellow,(start+end)*.5,sign*.14,.006,length,.11,.012);
-                for(double s=start+5;s<end-2;s+=10)
-                    lane(Paint,White,s,sign*half*.5,.006,3.9,.15,.012);
-            }
-            if (pass) {
-                lane(Solid,Metal,(start+end)*.5,sign*(half+.37),.66,length,.18,.28);
-                for (double s=start+2;s<end;s+=6.8) {
-                    lane(Detail,Dark,s,sign*(half+.37),.40,.16,.16,.8);
-                    lane(Detail,Yellow,s,sign*(half+.37),.86,.12,.19,.18);
-                }
-                continue;
+                for(int divider=1;divider<marks.lanesPerDirection;++divider)
+                    for(double s=start+5;s<end-2;s+=10)
+                        lane(Paint,White,s,sign*marks.divider(divider),.006,3.9,.15,.012);
             }
             const double s=sign==1 ? end:start;
             if ((sign==1 && lotB)||(sign==-1 && lotA)) continue;
-            lane(Paint,White,s-sign*.18,sign*half*.5,.006,.38,half-.44,.012);
+            lane(Paint,White,s-sign*.18,sign*marks.edge*.5,.006,.38,marks.edge,.012);
             if (e.width>=10) {
                 for(double t=-half+.64;t<half;t+=1.12)
                     lane(Paint,White,s+sign*2.4,t,.006,3.25,.5,.012);
@@ -402,26 +440,30 @@ struct Builder {
                 // This corner is lit by the pedestrian plaza. A separate
                 // mast here would cross the tower silhouette at the turn.
                 if(a.x==340. && b.x==340. && b.y== -905. && sign==1) continue;
+                const double base=sign*(half+1.4);
+                const auto post=fixture({a.x+p*dx-base*dy,a.y+p*dy+base*dx,0.},8.5,45.);
                 lane(PropMain,Metal,p,sign*(half+1.4),4.25,.18,.18,8.5);
                 lane(Main,Metal,p,sign*(half+.35),8.44,.14,2.2,.12);
                 lane(Main,Dark,p,sign*(half-.95),8.37,.43,1.05,.17);
                 lane(Main,ShopLED,p,sign*(half-.95),8.27,.385,.98,.084);
                 lighting.street({a.x+p*dx-sign*(half-.95)*dy,a.y+p*dy+sign*(half-.95)*dx,8.04});
+                fixtureLight();
                 lane(Main,Dark,p,sign*(half+1.22),5.8,.28,.52,1.15);
                 if(e.width>=14){
                     // Blank lane-direction board and white, geometric arrows.
                     lane(Detail,Metal,p,sign*(half-.49),6.55,.12,4.,.14);
                     lane(Detail,White,p,sign*(half-.78),6.46,.16,3.33,1.21);
                     lane(Detail,0x315a70,p-sign*.09,sign*(half-.78),6.46,.055,3.22,1.1);
-                    for(int n:{-1,0,1}){
-                        lane(Detail,White,p-sign*.13,sign*(half-.78)+n*.86,6.46,.047,.07,.52);
-                        lane(Detail,White,p-sign*.13,sign*(half-.78)+n*.86,6.68,.048,.26,.09);
+                    for(int n=0;n<marks.lanesPerDirection;++n){
+                        double cross=sign*(half-.78)+(n-(marks.lanesPerDirection-1)*.5)*.86;
+                        lane(Detail,White,p-sign*.13,cross,6.46,.047,.07,.52);
+                        lane(Detail,White,p-sign*.13,cross,6.68,.048,.26,.09);
                     }
                 }
             }
         }
         if (e.width<14) lane(Paint,Yellow,(start+end)*.5,0,.006,length,.14,.012);
-        if (!pass && length>55) {
+        if (length>55) {
             const double p=start+length*.65;
             const double x=a.x+p*dx-2.1*dy,y=a.y+p*dy+2.1*dx;
             if (x>-120 && x<210 && y>-375 && y<125) {
@@ -446,13 +488,16 @@ struct Builder {
         const jd::Node p=jd::nodes()[jd::meet(i)];
         double z=jd::height(p.x,p.y);
         box(Skyline,Road,p.x,p.y,z-.035,44,50,.07);
+        parkingCourt(i,p,z);
         for (int sign:{-1,1}) {
             for(int k=-10;k<=10;k+=4)
                 box(Paint,White,p.x+14*sign,p.y+k,z+.006,5.6,.12,.012);
             box(Paint,White,p.x+16.8*sign,p.y,z+.006,.12,20,.012);
             for (int side:{-1,1}) {
                 double x=p.x+18*sign,y=p.y+19*side;
+                const auto post=fixture({x,y,z},5.33,46.);
                 lighting.add({x-sign*.83,y-side*.83,z+4.87},0xffe2b7,248.f,33.f,1.24f);
+                fixtureLight();
                 box(Prop,Dark,x,y,z+2.6,.32,.32,5.2);
                 if (i==0 || i==1) {
                     // Square aluminium lantern, recessed diffuser and service
@@ -470,10 +515,11 @@ struct Builder {
                         box(Detail,Warm,x,y+k*.66,5.085,1.21,.103,.037);
                     }
                     // Rubber wheel stops at the two occupied stalls.
-                    const double stop=p.x+sign*16.13;
-                    box(Main,Dark,stop,p.y+side*8.,.059,.216,1.73,.136);
+                    const TGuardValue<int32> separate(activeFixture,INDEX_NONE);
+                    const auto stop=jd::parkingStop(p,sign,side);
+                    box(Main,Dark,stop.x,stop.y,stop.top-.5*jd::stopHeight,stop.width,stop.depth,jd::stopHeight);
                     for(int k:{-1,1})
-                        box(Detail,Yellow,stop,p.y+side*8.+k*.535,.084,.224,.25,.093);
+                        box(Detail,Yellow,stop.x,stop.y+k*.535,.084,.224,.25,.093);
                     continue;
                 }
                 box(Main,Metal,x,y,z+5.17,1.7,1.7,.14);
@@ -522,21 +568,32 @@ struct Builder {
             }
         }
     }
+    #include "Courtyards.inl"
     void historic(double x,double y,double w,double d) {
         const double h=3.25;
         double south=y+d*.5;
+        auto brickFace=[&](FVector centre,FVector span,double height){
+            fronts[Masonry].face(centre,span,{0.,0.,-height},span.Size()/3.06,height/2.86);
+        };
         // South gate with paired piers, recessed screen and freestanding side walls.
         box(Solid,Brick,x,y-d*.5,h*.42,w,.5,h*.84);
         box(Main,Roof,x,y-d*.5,h*.84,w+.46,.83,.22);
+        for(int sign:{-1,1})
+            brickFace({x,y-d*.5+sign*.258,h*.42},{sign*w,0.,0.},h*.84);
         for (int sign:{-1,1}) {
             double wall=x+sign*w*.5;
             box(Solid,Brick,wall,y,1.36,.46,d,2.72);
+            brickFace({wall+sign*.238,y,1.36},{0.,-sign*d,0.},2.72);
+            brickFace({wall-sign*.238,y,1.36},{0.,sign*d,0.},2.72);
             box(Main,Roof,wall,y,2.77,.82,d+.39,.21);
             box(Solid,Brick,x+sign*(w*.25+1.5),south,1.39,w*.5-3.,.56,2.78);
+            brickFace({x+sign*(w*.25+1.5),south+.288,1.39},{w*.5-3.,0.,0.},2.78);
+            brickFace({x+sign*(w*.25+1.5),south-.288,1.39},{3.-w*.5,0.,0.},2.78);
             box(Main,Roof,x+sign*(w*.25+1.5),south,2.83,w*.5-3.,.86,.22);
             box(Solid,Red,x+sign*3.08,south,1.8,.52,.52,3.6);
             box(Solid,Stone,x+sign*3.08,south+.48,.42,.74,.69,.84);
             box(Main,Wood,x,south+sign*.66,3.77,8,1.57,.25,0,0,sign*23.);
+            historicRoof({x,south+sign*.66,3.77},8.,1.57,.25,0.,sign*23.);
             box(Detail,Yellow,x+sign*3.08,south,2.72,.54,.54,.13);
             mesh(Ball,Detail,AmberGate,x+sign*2.52,south+.16,2.95,.38,.38,.49);
             lighting.add({x+sign*2.52,south+.47,2.72},0xff8b44,11.f,4.99f,.63f);
@@ -545,13 +602,21 @@ struct Builder {
         }
         box(Solid,Brick,x+1.4,south-9,1.45,6.4,.53,2.9);
         box(Main,Roof,x+1.4,south-9,2.98,6.76,.84,.22);
+        for(int sign:{-1,1})
+            brickFace({x+1.4,south-9+sign*.273,1.45},{sign*6.4,0.,0.},2.9);
         auto house=[&](double cx,double cy,double span,double depth,double angle) {
-            bool rotated=angle!=0;
+            const bool rotated=angle!=0;
+            const FVector centre(cx,cy,h*.5),along=rotated?FVector(0.,1.,0.):FVector(1.,0.,0.);
+            const FVector side=rotated?FVector(-1.,0.,0.):FVector(0.,1.,0.);
             box(Solid,Brick,cx,cy,h*.5,span,depth,h,angle);
             for(int s:{-1,1}) {
+                brickFace(centre+side*(s*(depth*.5+.009)),along*(s*span),h);
+                brickFace(centre+along*(s*(span*.5+.009)),side*(-s*depth),h);
                 const double offset=depth*.25*s;
-                box(Main,Roof,cx-(rotated ? offset:0),cy+(rotated ? 0:offset),h+depth*.082,
-                    span+1.4,depth*.59+.82,.3,angle,0,s*19.);
+                const FVector roof=centre+side*offset+FVector(0.,0.,h*.5+depth*.082);
+                const double panelDepth=depth*.59+.82;
+                box(Main,Roof,roof.X,roof.Y,roof.Z,span+1.4,panelDepth,.3,angle,0,s*19.);
+                historicRoof(roof,span+1.4,panelDepth,.3,angle,s*19.);
             }
             box(Main,Dark,cx,cy,h+depth*.171,span+1.3,.43,.45,angle);
             int n=std::max(2,int(span/3.2));
@@ -568,6 +633,7 @@ struct Builder {
         };
         house(x,y-d*.5+7.,w-6.,10.,0);
         for(int sign:{-1,1}) house(x+sign*(w*.5-6),y+2,d-32.,8.,90.);
+        courtyardGardens(x,y,w,d,house);
         tree(x+w*.24,y,1.3);
         tree(x-w*.23,south-4,1.1);
         box(Main,Trunk,x-w*.5+1,south,3.25,.23,.23,6.5);
@@ -1061,15 +1127,18 @@ struct Builder {
             if(std::abs(y-stopY)<9.)continue;
             double x=inner+sign*1.12;
             for(int k:{-1,1}) {
+                const auto post=fixture({x+sign*1.041,y+2.72*k,.063},.84,16.);
                 mesh(Tube,PropMain,Dark,x+sign*1.041,y+2.72*k,.489,.126,.126,.853);
                 mesh(Tube,Detail,Metal,x+sign*1.041,y+2.72*k,.853,.141,.141,.075);
             }
             if(j%2==0){
+                const auto post=fixture({x,y,.086},5.1,31.);
                 mesh(Tube,PropMain,Dark,x,y,2.578,.126,.126,5.);
                 mesh(Tube,PropMain,Metal,x,y,.53,.216,.216,.885);
                 box(Main,Dark,x+sign*.513,y,5.037,1.197,.295,.109);
                 box(Main,ShopLED,x+sign*.862,y,4.951,.553,.253,.089);
                 lighting.add({x+sign*.862,y,4.76},0xffe3be,121.f,14.1f,1.25f);
+                fixtureLight();
             }
         }
         for(int k=-2;k<=2;++k) {
@@ -1105,9 +1174,11 @@ struct Builder {
             if(k!=2 || !west)tree(u+sign*2.35,v,.803);
             for(int j=0;j<4;++j) {
                 double px=inner-sign*(offset+10.+j*(span-13.)/4.);
+                const auto post=fixture({px,y+10.4,0.},3.73,18.);
                 mesh(Tube,PropMain,Metal,px,y+10.4,1.64,.095,.095,3.28);
                 mesh(Tube,Main,Warm,px,y+10.4,3.41,.139,.139,.52);
                 lighting.add({px,y+10.4,3.29},0xffd598,13.8f,6.7f,.58f);
+                fixtureLight();
                 mesh(Tube,Detail,Dark,px,y+10.4,3.694,.179,.179,.071);
             }
         }
@@ -1144,24 +1215,18 @@ struct Builder {
         }
     }
     void block(const jd::Block& p,bool reserve=false) {
-        double left=p.left,right=p.right,top=p.top,bottom=p.bottom;
-        // Clip the four adjoining plots back from each parking court.
-        for(int i:{0,1}) {
-            const auto& m=jd::nodes()[jd::meet(i)];
-            if (left<m.x+25 && right>m.x-25 && top<m.y+27 && bottom>m.y-27) {
-                if (top>m.y) top=m.y+27;
-                if (bottom<m.y) bottom=m.y-27;
-            }
-        }
+        const auto plot=jd::buildablePlot(p);
+        const double left=plot.left,right=plot.right,top=plot.top,bottom=plot.bottom;
         const double w=right-left,d=bottom-top;
         const double x=(left+right)*.5,y=(top+bottom)*.5;
-        const double apron=p.oldTown ? 1.:3.75;
-        box(Skyline,Walk,x,y,0,w+2*apron,d+2*apron,.032);
-        fronts[Paving].face(FVector(x,y,.089),FVector(w+2*apron,0,0),
-                              FVector(0,d+2*apron,0),(w+2*apron)/5.5,(d+2*apron)/5.5);
-        for(int sign:{-1,1}) {
-            box(Main,Stone,x+sign*(w*.5+apron),y,.047,.23,d+2*apron,.14);
-            box(Main,Stone,x,y+sign*(d*.5+apron),.047,w+2*apron,.23,.14);
+        const auto steps=jd::pavementSteps(plot);
+        const auto& paving=steps.front();
+        box(Skyline,Walk,paving.x,paving.y,0,paving.width,paving.depth,.032);
+        fronts[Paving].face(FVector(paving.x,paving.y,paving.top),FVector(paving.width,0,0),
+                              FVector(0,paving.depth,0),paving.width/5.5,paving.depth/5.5);
+        for(size_t i=1;i<steps.size();++i) {
+            const auto& kerb=steps[i];
+            box(Main,Stone,kerb.x,kerb.y,kerb.top-.5*jd::kerbHeight,kerb.width,kerb.depth,jd::kerbHeight);
         }
         if (p.oldTown) {
             historic(x,y,w,d);
@@ -1180,21 +1245,29 @@ struct Builder {
             Random=previous.Random;
             return;
         }
+        const bool avenue=jd::commercialPlot(plot);
+        const jd::CommercialLots retail(plot);
         if (!soho) {
             const bool financial=y<-740;
-            const bool avenue=std::abs(y)<520 && x>-330;
-            int nx=(w>105 ? 2:1), ny=(d>(avenue ? 78:130) ? 2:1);
+            const int nx=avenue ? retail.columns:(w>105 ? 2:1);
+            const int ny=avenue ? retail.rows:(d>130 ? 2:1);
+            const double cellWidth=avenue ? retail.width:w/nx;
+            const double cellDepth=avenue ? retail.depth:d/ny;
             for(int i=0;i<nx;++i) for(int j=0;j<ny;++j) {
-                double cx=left+w*(i+.5)/nx,cy=top+d*(j+.5)/ny;
+                const double cx=left+cellWidth*(i+.5),cy=top+cellDepth*(j+.5);
+                if(avenue && retail.courtyard(i,j)){
+                    if(!reserve)retailCourt(cx,cy,cellWidth,cellDepth);
+                    continue;
+                }
                 double ht=financial ? randRange(26,106):avenue ? randRange(9,24):randRange(15,51);
                 if(cx>340. && cy< -1250.) ht=12.+ht*.217;
                 else if(cx>495. && cy< -1100.) ht=13.+ht*.285;
                 if (pick(12)==0 && !avenue) {
-                    box(Main,Foliage[2],cx,cy,.14,w/nx-6.,d/ny-6.,.29);
-                    for(int t=0;t<5;t++) tree(cx+randRange(-.36,.36)*w/nx,cy+randRange(-.36,.36)*d/ny,1.4);
+                    box(Main,Foliage[2],cx,cy,.14,cellWidth-6.,cellDepth-6.,.29);
+                    for(int t=0;t<5;t++) tree(cx+randRange(-.36,.36)*cellWidth,cy+randRange(-.36,.36)*cellDepth,1.4);
                 } else {
-                    double wd=w/nx-(avenue ? randRange(7,18):4.);
-                    double depth=d/ny-(avenue ? randRange(5,13):5.);
+                    const double wd=avenue ? retail.facadeWidth()-randRange(0,3):cellWidth-4.;
+                    const double depth=avenue ? retail.facadeDepth()-randRange(0,3):cellDepth-5.;
                     if(avenue && pick(4)==0){
                         // Taller set-back glass volumes behind the shopfront.
                         shop(cx,cy,wd,depth,10.,avenue);
@@ -1209,6 +1282,7 @@ struct Builder {
                 }
             }
         }
+        if(avenue && !reserve)retailPassages(plot,retail);
         const double spacing=y<-740 ? 19.:13.;
         for(int sign:{-1,1}) {
             for(double a=left+7;a<right-4;a+=spacing) tree(a,y+sign*(d*.5+1.85));
@@ -1216,27 +1290,7 @@ struct Builder {
                 if (left>-140 && right<0 && std::abs(b)<13.) continue;
                 tree(x+sign*(w*.5+1.87),b);
             }
-            // Hedges, trim and stone street furniture.
-            double planter=x+sign*(w*.5+.89);
-            bool close=std::abs(planter)<205 && y>-570 && y<200;
-            if(close) {
-                // Irregular boxwood planted behind the street-edge railing.
-                FRandomStream hedge(int32(321*planter+147*y));
-                box(Main,Foliage[2],planter,y,.468,.87,d*.46,.424);
-                fronts[Concrete].face(FVector(planter+sign*.766,y,.22),FVector(0.,-sign*d*.48,0),
-                                     FVector(0,0,-.26),d*.48/4.8,.26/4.8);
-                box(Detail,Metal,planter,y,.355,1.561,d*.48,.038);
-                box(Detail,Dark,planter,y,.374,1.37,d*.48-.12,.022);
-                for(double cy=y-d*.23;cy<y+d*.23;cy+=.438+.198*hedge.FRand()){
-                    double ht=.611+.21*hedge.FRand()+.096*std::sin(cy*.81);
-                    double phase=(hedge.FRand()-.5)*1.4;
-                    leafSpray(FVector(planter+sign*(.45+.151*hedge.FRand()),cy,ht),
-                        FVector(sign*std::cos(phase),std::sin(phase),0),1.245,.79+.32*hedge.FRand());
-                    mesh(Leaves,Detail,Foliage[hedge.RandRange(0,2)],planter,cy,ht+.175,
-                         1.624,1.42,.13,hedge.FRand()*170.,hedge.FRand()*21.-11.,14.);
-                }
-            } else box(Main,Foliage[2],planter,y,.48,1.23,d*.47,.94);
-            box(SolidDetail,Stone,x+sign*(w*.5+.89),y,.17,1.51,d*.48,.38);
+            roadsideHedge(x+sign*(w*.5+.89),y,d,sign,retail,avenue && !reserve);
         }
     }
     void mountains() {
@@ -1373,6 +1427,7 @@ struct Builder {
         // Pedestrian safety, street furniture and loading details. The access
         // openings line up with the adjoining cross-streets and parking areas.
         auto bollard=[&](double x,double y) {
+            const auto post=fixture({x,y,.079},.82,18.);
             mesh(Tube,PropMain,Dark,x,y,.477,.144,.144,.785);
             mesh(Tube,PropDetail,Metal,x,y,.124,.206,.206,.082);
             mesh(Tube,Detail,Metal,x,y,.875,.152,.152,.043);
@@ -1398,24 +1453,28 @@ struct Builder {
             }
             for(double x=28.;x<130.;x+=32.5) {
                 const double y=-220.+s*8.593;
+                const auto post=fixture({x,y,.05},8.6,43.);
                 mesh(Tube,PropMain,Metal,x,y,4.33,.15,.15,8.56);
                 mesh(Tube,PropMain,Dark,x,y,.638,.286,.286,1.21);
                 box(Main,Metal,x,y-s*1.24,8.54,.126,2.61,.114);
                 box(Main,Dark,x,y-s*2.69,8.47,.465,1.17,.134);
                 box(Main,ShopLED,x,y-s*2.69,8.372,.424,1.052,.086);
                 lighting.street({x,y-s*2.69,8.21});
+                fixtureLight();
             }
             for(auto interval:{jd::Node{-94,-37},jd::Node{-205,-131},
                                jd::Node{-345,-237},jd::Node{-501,-378}}){
                 double a=interval.x,b=interval.y;
                 for(double y=a;y<b;y+=2.5){
                     const double x=5.81*s;
-                    mesh(Tube,SolidDetail,Dark,x,y,.49,.113,.113,.83);
+                    const bool panel=y+2.5<b && int(y-a)%17<12;
+                    const auto rail=fixture({x,y+(panel?1.25:0.),.075},.83,panel?37.:13.,1.45,.82);
+                    mesh(Tube,PropDetail,Dark,x,y,.49,.113,.113,.83);
                     mesh(Tube,Detail,Metal,x,y,.81,.128,.128,.069);
-                    if(y+2.5<b && int(y-a)%17<12){
+                    if(panel){
                         // Only the upper rail needs to meet the chassis. Do
                         // not span the intentional gaps between sections.
-                        box(SolidDetail,Dark,x,y+1.25,.875,.065,2.49,.054);
+                        box(PropDetail,Dark,x,y+1.25,.875,.065,2.49,.054);
                         box(Detail,Dark,x,y+1.25,.26,.065,2.49,.054);
                         for(int k=1;k<=9;k++)
                             box(Detail,Metal,x,y+k*.25,.56,.027,.029,.59);
@@ -1451,6 +1510,7 @@ struct Builder {
                     box(Detail,k==0 ? Red:Dark,s*8.78,b-4.82,1.04-k*.096,.52+.28*(k%2),.055,.028);
             }
             for(double y:{-33.,-65.,-98.,-133.,-163.,-193.,-241.,-273.,-305.,-337.,-381.,-419.,-458.,-497.}){
+                const auto post=fixture({s*6.05,y,0.},8.1,42.);
                 mesh(Tube,PropMain,Metal,s*6.05,y,4.05,.17,.17,8.1);
                 mesh(Tube,PropMain,Dark,s*6.05,y,.6,.33,.33,1.17);
                 box(Main,Metal,s*5.04,y,8.04,2.14,.14,.12);
@@ -1459,6 +1519,7 @@ struct Builder {
                 box(Main,Dark,s*3.98,y,8,1.32,.49,.12);
                 box(Main,ShopLED,s*3.98,y,7.905,1.19,.439,.088);
                 lighting.street({s*3.98,y,7.69});
+                fixtureLight();
             }
         }
     }
@@ -1466,6 +1527,7 @@ struct Builder {
     #include "Cafe.inl"
     #include "Outskirts.inl"
     #include "DriftPad.inl"
+    #include "ServiceGates.inl"
     void build() {
         // Tile the asphalt into moderate-sized planes. Material UVs are
         // anchored in world coordinates so the tile seams stay invisible.
@@ -1474,10 +1536,12 @@ struct Builder {
         strip(Skyline,Foliage[2],0,-2025,-.153,2400,1250,.22,1,0,true);
         box(Skyline,Foliage[2],0,-3000,-.127+100,2400,700,.2);
         for (const auto& e:jd::roads()) road(e);
+        mountainJunctions();
         for (const auto& p:jd::blocks()) block(p);
         for (const auto& gap:jd::promenades()) promenade(gap);
         for (int i=0;i<3;i++) lot(i);
         deck();
+        elevatedBridge();
         mountains();
         boulevard();
         // Visible garden walls return around the outer streets. No invisible
@@ -1495,20 +1559,59 @@ struct Builder {
             box(Main,Roof,(span.x+span.y)*.5,328,2.45,span.y-span.x,1.46,.23);
         }
         driftPractice();
+        serviceGates();
         for (auto interval:{jd::Node{-868,-130},jd::Node{-110,486},jd::Node{504,710}})
             box(Solid,Brick,(interval.x+interval.y)*.5,-1419,1.64,interval.y-interval.x,1.,3.28);
-        // Protect the panoramic viewpoint with visible parapets.
-        box(Solid,Stone,604,-2821,100.49,264,.62,1.06);
-        for(int s:{-1,1})
-            box(Solid,Stone,604+s*132,-2735,100.49,.62,172,1.06);
+        // Precast stone sections along the panoramic viewpoint.
+        auto parapet=[&](double x,double y,double length,bool vertical){
+            const int sections=FMath::CeilToInt(length/4.);
+            const double span=length/sections;
+            for(int i=0;i<sections;++i){
+                const double at=(i+.5)*span-length*.5;
+                const double px=x+(vertical?0.:at),py=y+(vertical?at:0.);
+                const auto rail=fixture({px,py,100.},1.02,175.,1.24,.41);
+                box(Prop,Stone,px,py,100.49,vertical?.62:span-.02,vertical?span-.02:.62,1.06);
+            }
+        };
+        parapet(604,-2821,264.,false);
+        for(int s:{-1,1})parapet(604+s*132,-2735,172.,true);
     }
 };
 }
 bool IsCityStreetProp(const UPrimitiveComponent* Component){
     return Component && Component->ComponentHasTag(jd_city::streetPropTag());
 }
+FCityPropContact CityPropContact(const FHitResult& Hit){
+    auto* district=Hit.GetActor();
+    for(const auto& rig:jd_city::PropRigs)if(rig.district.Get()==district){
+        const auto* indices=rig.colliders.Find(Hit.GetComponent());
+        const auto* index=indices?indices->Find(Hit.Item):nullptr;
+        if(index && !rig.fixtures[*index].down)return {district,*index,rig.fixtures[*index].mass};
+        break;
+    }
+    return {};
+}
+bool KnockDownCityProp(FCityPropContact Prop,const FVector& Impulse){
+    for(auto& rig:jd_city::PropRigs)if(rig.district.Get()==Prop.District)
+        for(auto& night:jd_city::NightRigs)if(night.district.Get()==Prop.District)
+            return rig.strike(Prop.Index,Impulse,night);
+    return false;
+}
+bool GetCityPropMotion(const UWorld* World,const FVector& Base,FCityPropMotion& Motion){
+    for(const auto& rig:jd_city::PropRigs)if(rig.district.IsValid() && rig.district->GetWorld()==World)
+        for(const auto& prop:rig.fixtures)if(FVector::DistSquared2D(prop.base,Base)<50.*50.){
+            const auto* actor=prop.debris.Get();
+            if(actor){
+                Motion={actor->GetActorLocation()-prop.base,prop.peakLift,prop.settled};
+                return true;
+            }
+        }
+    return false;
+}
 void UpdateCityNight(AActor* District,float Darkness,const FVector& Viewer){
     if(!IsValid(District))return;
+    for(auto& props:jd_city::PropRigs)
+        if(props.district.Get()==District){props.tick(District->GetWorld()->GetTimeSeconds());break;}
     for(auto& rig:jd_city::NightRigs)
         if(rig.district.Get()==District){rig.update(District,Darkness,Viewer);return;}
 }
@@ -1526,6 +1629,9 @@ void BuildCity(AActor* Owner) {
     for(auto* material:accents)city.lighting.channels.Add({material,0.f,3.15f,false});
     city.nightSpill(Owner);
     city.lighting.bind(Owner);
+    city.props.district=Owner;
+    jd_city::PropRigs.RemoveAll([Owner](const auto& rig){return !rig.district.IsValid() || rig.district.Get()==Owner;});
+    jd_city::PropRigs.Add(MoveTemp(city.props));
     jd_city::NightRigs.RemoveAll([Owner](const auto& rig){return !rig.district.IsValid() || rig.district.Get()==Owner;});
     jd_city::NightRigs.Add(MoveTemp(city.lighting));
     if (FParse::Param(FCommandLine::Get(),TEXT("JDRoadCheck"))) {
@@ -1538,7 +1644,7 @@ void BuildCity(AActor* Owner) {
                 const auto hitRail=Owner->GetWorld()->SweepSingleByChannel(control,
                     FVector(49500.,-143000.,313.),FVector(50400.,-143000.,313.),
                     FQuat::Identity,ECC_WorldStatic,FCollisionShape::MakeBox(FVector(213,91,56)));
-                if(!hitRail || control.GetActor()!=Owner){
+                if(!hitRail || control.GetActor()!=Owner || CityPropContact(control).Mass<=0.){
                     UE_LOG(LogTemp,Error,TEXT("JD lanes: INVALID - positive-control guardrail missing"));
                     return;
                 }
@@ -1558,29 +1664,61 @@ void BuildCity(AActor* Owner) {
                 bool valid=fixtureProbe(TEXT("lamp"),{5.65,-65,1.05},{6.33,-65,1.05},Probe::StreetProp);
                 valid&=fixtureProbe(TEXT("bollard"),{5.84,-23.97,.59},{6.47,-23.97,.59},Probe::StreetProp);
                 valid&=fixtureProbe(TEXT("parking lamp"),{17.5,19,.73},{18.5,19,.73},Probe::StreetProp);
-                valid&=fixtureProbe(TEXT("rail"),{5.5,-92.75,.875},{6.1,-92.75,.875},Probe::Structure);
+                valid&=fixtureProbe(TEXT("rail"),{5.5,-92.75,.875},{6.1,-92.75,.875},Probe::StreetProp);
                 valid&=fixtureProbe(TEXT("rail gap"),{5.5,-80.25,.875},{6.1,-80.25,.875},Probe::Clear);
                 valid&=fixtureProbe(TEXT("cafe door"),{848.73,-917.73,1.27},{849.40,-918.40,1.27},Probe::Structure);
                 valid&=fixtureProbe(TEXT("798 lamp"),{764.6,-913.3,1.1},{765.4,-913.3,1.1},Probe::StreetProp);
                 valid&=fixtureProbe(TEXT("798 tree"),{721.6,-912.7,.73},{722.4,-912.7,.73},Probe::StreetProp);
+                for(const auto point:{jd::bridgeEntrance,jd::bridgeExit})
+                    for(double offset:{-4.,0.,4.})
+                        valid&=fixtureProbe(TEXT("798 ramp opening"),{point.x,point.y+offset,.7},
+                            {jd::bridgeWallX+8.,point.y+offset,.7},Probe::Clear);
+                const double railZ=jd::bridgeDeckHeight(1195.)+.53;
+                valid&=fixtureProbe(TEXT("bridge parapet"),{1195.,jd::bridgeStart.y+5.,railZ},
+                    {1195.,jd::bridgeStart.y+7.,railZ},Probe::Structure);
+                for(const auto p:{jd::northLoopTurn,jd::southLoopTurn})
+                    for(double dy:{-4.,0.,4.})
+                        valid&=fixtureProbe(TEXT("west ramp opening"),{p.x,p.y+dy,.7},
+                            {p.x-24.,p.y+dy,.7},Probe::Clear);
+                for(const auto p:{jd::northLoopJoin,jd::southLoopJoin}){
+                    const double side=p.y==jd::northLoopJoin.y?-1.:1.,z=jd::height(p.x,p.y,true)+.53;
+                    for(double dx:{-4.,0.,4.})
+                        valid&=fixtureProbe(TEXT("flyover entrance"),{p.x+dx,p.y,z},
+                            {p.x+dx,p.y+10.*side,z},Probe::Clear);
+                    valid&=fixtureProbe(TEXT("flyover opposite rail"),{p.x,p.y,z},
+                        {p.x,p.y-8.*side,z},Probe::Structure);
+                }
+                for(double z:{.7,jd::height(-811.,-360.,true)+.7})
+                    valid&=fixtureProbe(TEXT("west grade separation"),{-811.,-362.,z},
+                        {-811.,-358.,z},Probe::Clear);
+                valid&=fixtureProbe(TEXT("retail building north"),{32,-83,38},{32,-83,2},Probe::Structure);
+                valid&=fixtureProbe(TEXT("retail building gap"),{32,-64.65,38},{32,-64.65,2},Probe::Clear);
+                valid&=fixtureProbe(TEXT("retail building south"),{32,-46,38},{32,-46,2},Probe::Structure);
                 if(!valid)return;
                 UE_LOG(LogTemp,Display,TEXT("JD fixture controls passed"));
                 int32 blocked=0;
                 for(const auto& link:jd::roads()){
                     const auto a=jd::nodes()[link.a],b=jd::nodes()[link.b];
-                    const auto point=[](jd::Node p){
-                        return FVector(p.x*100.,p.y*100.,jd::height(p.x,p.y)*100.+73.);
+                    const bool west=link.elevated && link.run!=jd::BridgeRun::East;
+                    const auto point=[west](jd::Node p){
+                        return FVector(p.x*100.,p.y*100.,jd::height(p.x,p.y,west)*100.+73.);
                     };
-                    auto A=point(a), B=point(b);
-                    auto aim=(B-A).Rotation();
-                    if((a.y+b.y)*.5 < -1400 && (a.y+b.y)*.5 > -2650)
-                        aim.Roll=FMath::RadiansToDegrees(std::atan(.08*std::cos(FMath::DegreesToRadians(aim.Yaw))));
-                    FHitResult hit;
-                    if(Owner->GetWorld()->SweepSingleByChannel(hit,A,B,aim.Quaternion(),ECC_WorldStatic,
-                        FCollisionShape::MakeBox(FVector(213,91,56)))){
-                        UE_LOG(LogTemp,Warning,TEXT("JD road obstruction %d to %d at %s by %s"),
-                            link.a,link.b,*hit.Location.ToString(),*GetNameSafe(hit.GetComponent()));
-                        ++blocked;
+                    const int segments=(link.curved || link.elevated)?FMath::CeilToInt(std::hypot(b.x-a.x,b.y-a.y)/2.):1;
+                    FVector A=point(a);
+                    for(int j=1;j<=segments;++j){
+                        const auto B=point(jd::roadPoint(link,double(j)/segments));
+                        auto aim=(B-A).Rotation();
+                        if((A.Y+B.Y)*.005 < -1400. && (A.Y+B.Y)*.005 > -2650.)
+                            aim.Roll=FMath::RadiansToDegrees(std::atan(.08*std::cos(FMath::DegreesToRadians(aim.Yaw))));
+                        FHitResult hit;
+                        if(Owner->GetWorld()->SweepSingleByChannel(hit,A,B,aim.Quaternion(),ECC_WorldStatic,
+                            FCollisionShape::MakeBox(FVector(213,91,56)))){
+                            UE_LOG(LogTemp,Warning,TEXT("JD road obstruction %d to %d at %s by %s"),
+                                link.a,link.b,*hit.Location.ToString(),*GetNameSafe(hit.GetComponent()));
+                            ++blocked;
+                            break;
+                        }
+                        A=B;
                     }
                 }
                 UE_LOG(LogTemp,Display,TEXT("JD lanes: %d clear / %d blocked, static centreline sweeps"),

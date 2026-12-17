@@ -1,0 +1,14 @@
+[2026.12.17-11.54.50:780][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-11.54.51:369][  0]LogTemp: Display: JD city lighting: 4172 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-11.54.51:375][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-11.54.51:481][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-11.54.52:283][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-11.54.52:283][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-11.54.53:138][ 23]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-11.54.53:138][ 23]LogTemp: Display: JD fixture controls passed
+[2026.12.17-11.54.53:144][ 23]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-11.54.58:010][312]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=8.76 sections=19 moved=108282 peak=12.01cm light=0.99/0.99/1.00/1.00 | game thread 37.23 ms
+[2026.12.17-11.54.58:017][312]LogTemp: Display: JD dent hull=6 xy=(-1.00,0.00) dv=11.38 sections=9 moved=15824 peak=15.78cm light=1.00/1.00/0.04/0.04 | game thread 8.34 ms
+[2026.12.17-11.54.58:017][312]LogTemp: Display: JD collision at 5.292 | traffic | 1.00 0.00 | close 18.75 slide -0.00 | dv 8.764 11.377 | loss 2.86 13.89 | health 97.14 | yaw 0.000
+[2026.12.17-11.54.58:020][313]LogTemp: Display: JD traffic contact PASS | slot 18 | player 97.14 HP | civilian 86.11 HP | impacts 1
+[2026.12.17-11.54.58:520][314]LogExit: Exiting.

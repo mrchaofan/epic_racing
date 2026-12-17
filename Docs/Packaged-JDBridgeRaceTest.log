@@ -1,0 +1,35 @@
+[2026.12.17-11.52.42:689][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-11.52.43:192][  0]LogTemp: Display: JD city lighting: 4172 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-11.52.43:199][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-11.52.43:308][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-11.52.43:346][  0]LogTemp: Display: JD bridge replay | civilian traffic off | rival and collisions enabled
+[2026.12.17-11.52.43:881][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-11.52.43:882][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-11.52.44:697][ 30]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-11.52.44:697][ 30]LogTemp: Display: JD fixture controls passed
+[2026.12.17-11.52.44:702][ 30]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-11.52.45:134][ 76]LogTemp: Display: JD capture BridgeMap at 968.00 -740.00 kmh 0.0
+[2026.12.17-11.52.52:084][740]LogTemp: Display: JD capture BridgeApproach at 1033.03 -740.00 kmh 41.2
+[2026.12.17-11.52.54:727][  6]LogTemp: Display: JD capture BridgeEntry at 1050.52 -740.00 kmh 0.3
+[2026.12.17-11.52.55:506][ 69]LogTemp: Display: JD bridge entry PASS | 15 gates
+[2026.12.17-11.52.56:513][183]LogTemp: Display: JD capture BridgeCountdown at 1050.52 -740.00 kmh 0.0
+[2026.12.17-11.53.06:130][120]LogTemp: Display: JD capture BridgeSprint at 1172.99 -740.00 kmh 81.6
+[2026.12.17-11.53.21:395][466]LogTemp: Display: JD capture BridgeBend at 1259.17 -856.12 kmh 31.0
+[2026.12.17-11.53.39:582][988]LogTemp: Display: JD capture BridgeFinish at 1054.09 -905.37 kmh 31.0
+[2026.12.17-11.53.39:585][988]LogTemp: Display: JD bridge race PASS | 15 gates | deck 7.80 m | 39.97 s | 0 impacts
+[2026.12.17-11.53.47:013][674]LogTemp: Display: JD bridge exit PASS | 989.94 -906.79
+[2026.12.17-11.53.47:014][674]LogTemp: Display: JD slow frame 234.8 ms index 4533 | elapsed 55.933 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 234.6 ms index 4375 | elapsed 53.727 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 192.7 ms index 4368 | elapsed 53.354 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 217.0 ms index 3011 | elapsed 37.730 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 117.0 ms index 2711 | elapsed 34.104 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 243.5 ms index 1665 | elapsed 22.492 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 182.8 ms index 728 | elapsed 12.813 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 199.5 ms index 551 | elapsed 11.044 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 156.1 ms index 477 | elapsed 10.210 s
+[2026.12.17-11.53.47:015][674]LogTemp: Display: JD slow frame 219.9 ms index 285 | elapsed 8.422 s
+[2026.12.17-11.53.47:016][674]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 57.68 real s | 5218 frames | avg 90.47 FPS | p99 23.74 ms | worst 243.54 ms | >50ms 17 | process physical 4921.7 MiB | peak 4959.8 MiB
+QA generated inputs | sim 61.94 s | x 989.79 y -906.79 | impacts 0 | heat 0 | passed 15/15 | result 1 | reward 600
+JD frame budget | >33.33ms 30 (0.575%) | P95 15.11 ms | P99.9 192.68 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.17-11.53.47:808][675]LogExit: Exiting.

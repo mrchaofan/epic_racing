@@ -1,0 +1,39 @@
+[2026.12.17-13.28.55:331][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-13.28.55:965][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-13.28.55:973][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-13.28.56:084][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-13.28.56:629][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-13.28.56:666][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.17-13.28.56:702][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.17-13.28.56:702][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-13.28.57:532][ 54]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-13.28.57:532][ 54]LogTemp: Display: JD fixture controls passed
+[2026.12.17-13.28.57:536][ 54]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-13.28.57:852][ 74]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=18.00 sections=21 moved=127888 peak=23.34cm light=0.00/0.00/1.00/1.00 | game thread 65.25 ms
+[2026.12.17-13.28.58:341][124]LogTemp: Display: JD capture ServiceMap at 0.00 68.00 kmh 0.0
+[2026.12.17-13.29.03:366][539]LogTemp: Display: JD service crossing 0 | 87.30 HP | 79.6 km/h
+[2026.12.17-13.29.03:380][539]LogTemp: Display: JD repair hull=0 restored=21 | game thread 13.90 ms
+[2026.12.17-13.29.03:381][539]LogTemp: Display: JD service complete | health 100.0
+[2026.12.17-13.29.03:382][540]LogTemp: Display: JD service meet PASS | 79.6 km/h | y 19.95
+[2026.12.17-13.29.03:382][540]LogTemp: Display: JD capture MeetRepair at 0.00 19.95 kmh 79.6
+[2026.12.17-13.29.06:112][790]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=18.00 sections=21 moved=127888 peak=23.34cm light=0.00/0.00/1.00/1.00 | game thread 23.34 ms
+[2026.12.17-13.29.17:102][952]LogTemp: Display: JD capture ServiceGate at 0.00 -567.22 kmh 204.0
+[2026.12.17-13.29.17:853][ 12]LogTemp: Display: JD service crossing 6 | 87.30 HP | 207.3 km/h
+[2026.12.17-13.29.17:874][ 12]LogTemp: Display: JD repair hull=0 restored=21 | game thread 20.49 ms
+[2026.12.17-13.29.17:875][ 12]LogTemp: Display: JD service complete | health 100.0
+[2026.12.17-13.29.17:876][ 13]LogTemp: Display: JD service roadside PASS | 207.3 km/h | y -607.70
+[2026.12.17-13.29.17:876][ 13]LogTemp: Display: JD capture RoadsideRepair at 0.00 -607.70 kmh 207.3
+[2026.12.17-13.29.24:560][774]LogTemp: Display: JD dent hull=0 xy=(1.00,-0.00) dv=18.04 sections=21 moved=127901 peak=23.36cm light=0.00/0.00/1.00/1.00 | game thread 32.93 ms
+[2026.12.17-13.29.24:561][774]LogTemp: Display: JD collision at 27.333 | wall | 1.00 -0.00 | close 16.72 slide -0.00 | dv 18.039 0.000 | loss 5.00 0.00 | health 0.00 | yaw -0.000
+[2026.12.17-13.29.24:561][774]LogTemp: Display: JD wrecked at 126.00 330.66 | 0.00 HP
+[2026.12.17-13.29.24:561][774]LogTemp: Display: JD respawn Wrecked | world paused 1 | sim 27.342
+[2026.12.17-13.29.25:068][836]LogTemp: Display: JD capture WreckedEarly at 126.00 330.66 kmh -4.7
+[2026.12.17-13.29.27:067][ 42]LogTemp: Display: JD capture Wrecked at 126.00 330.66 kmh -4.7
+[2026.12.17-13.29.29:565][308]LogTemp: Display: JD respawn resume | world paused 1 | real 5.004 s | sim 27.342
+[2026.12.17-13.29.29:588][308]LogTemp: Display: JD repair hull=0 restored=21 | game thread 23.22 ms
+[2026.12.17-13.29.29:589][308]LogTemp: Display: JD return to meet | wrecked | 2.70 -11.00 | 100.0 HP | 750 CR
+[2026.12.17-13.29.29:590][308]LogTemp: Display: JD capture WreckReturn at 2.70 -11.00 kmh 0.0
+[2026.12.17-13.29.29:781][309]LogTemp: Display: JD respawn held confirm PASS
+[2026.12.17-13.29.29:781][309]LogTemp: Display: JD wreck respawn PASS | 5.00 s | 100.0 HP | 750 CR
+[2026.12.17-13.29.30:178][348]LogTemp: Display: JD service check PASS | stage 10 | y -11.00
+[2026.12.17-13.29.30:750][349]LogExit: Exiting.

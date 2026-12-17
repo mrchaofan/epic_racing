@@ -5,11 +5,14 @@ import struct
 import tempfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageOps
 
 
 BUILD = Path(__file__).resolve().parents[1] / 'Build'
 WINDOWS_SIZES = (16, 24, 32, 48, 64, 128, 256)
+MAC_CANVAS = 1024
+MAC_ICON_SIZE = 824
+MAC_CORNER_RADIUS = 184
 # PNG-backed ICNS type codes in 1×, 2× order for each point size.
 ICNS_TYPES = {
     16: (b'icp4', b'ic11'),
@@ -19,15 +22,41 @@ ICNS_TYPES = {
     512: (b'ic09', b'ic10'),
 }
 
+
+def mac_master(source):
+    artwork = source.convert('RGBA')
+    bounds = artwork.getchannel('A').point(lambda alpha: 255 if alpha >= 32 else 0).getbbox()
+    if bounds is None:
+        raise ValueError('The icon source is transparent')
+    artwork = ImageOps.contain(artwork.crop(bounds), (MAC_ICON_SIZE, MAC_ICON_SIZE), Image.Resampling.LANCZOS)
+    master = Image.new('RGBA', (MAC_CANVAS, MAC_CANVAS), '#08180e')
+    master.alpha_composite(artwork, ((MAC_CANVAS - artwork.width) // 2, (MAC_CANVAS - artwork.height) // 2))
+
+    # Fill the standard macOS silhouette so Icon Services displays the art
+    # at full icon size. The outer canvas stays transparent.
+    samples = 4
+    margin = (MAC_CANVAS - MAC_ICON_SIZE) // 2
+    mask = Image.new('L', (MAC_CANVAS * samples, MAC_CANVAS * samples))
+    ImageDraw.Draw(mask).rounded_rectangle(
+        (margin * samples, margin * samples, (MAC_CANVAS - margin) * samples - 1,
+         (MAC_CANVAS - margin) * samples - 1),
+        radius=MAC_CORNER_RADIUS * samples, fill=255,
+    )
+    master.putalpha(mask.resize(master.size, Image.Resampling.LANCZOS))
+    return master
+
+
 with Image.open(BUILD / 'ApplicationIcon.png') as source:
     if source.width != source.height:
         raise ValueError('The icon source must be square')
-    pixel_sizes = set(WINDOWS_SIZES) | {size * scale for size in ICNS_TYPES for scale in (1, 2)}
-    icons = {size: source.resize((size, size), Image.Resampling.LANCZOS) for size in pixel_sizes}
+    frames = [source.resize((size, size), Image.Resampling.LANCZOS).convert('RGBA') for size in WINDOWS_SIZES]
+    master = mac_master(source)
+
+pixel_sizes = {size * scale for size in ICNS_TYPES for scale in (1, 2)}
+icons = {size: master.resize((size, size), Image.Resampling.LANCZOS) for size in pixel_sizes}
 
 windows_dir = BUILD / 'Windows'
 windows_dir.mkdir(parents=True, exist_ok=True)
-frames = [icons[size].convert('RGBA') for size in WINDOWS_SIZES]
 frames[-1].save(windows_dir / 'Application.ico', sizes=[frame.size for frame in frames], append_images=frames[:-1])
 
 mac_dir = BUILD / 'Mac'

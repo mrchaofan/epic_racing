@@ -1,0 +1,30 @@
+[2026.12.17-13.25.02:831][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-13.25.03:365][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-13.25.03:372][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-13.25.03:470][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-13.25.03:503][  0]LogTemp: Display: JD bridge replay | civilian traffic off | rival and collisions enabled
+[2026.12.17-13.25.03:959][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-13.25.03:995][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.17-13.25.04:030][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.17-13.25.04:031][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-13.25.04:570][ 12]LogTemp: Display: JD capture SouthMap at -809.50 -26.00 kmh 0.0
+[2026.12.17-13.25.04:781][ 21]LogTemp: Display: JD capture SouthEntry at -809.50 -26.00 kmh 0.0
+[2026.12.17-13.25.04:949][ 22]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-13.25.04:949][ 22]LogTemp: Display: JD fixture controls passed
+[2026.12.17-13.25.04:952][ 22]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-13.25.05:064][ 32]LogTemp: Display: JD loop entry PASS | South | 40 gates per lap
+[2026.12.17-13.25.06:681][129]LogTemp: Display: JD capture SouthBend at -809.00 -91.60 kmh 77.2
+[2026.12.17-13.25.08:365][225]LogTemp: Display: JD capture SouthDeck at -722.49 -165.16 kmh 84.2
+[2026.12.17-13.25.17:865][790]LogTemp: Display: JD loop lap PASS | South | 60.16 s | 40 gates
+[2026.12.17-13.25.17:865][790]LogTemp: Display: JD capture SouthLap at -808.99 -26.13 kmh 88.6
+[2026.12.17-13.25.29:615][490]LogTemp: Display: JD loop finish PASS | South | 80 gates | peak 18.0 m | 117.93 s | 0 impacts | 1200 CR
+[2026.12.17-13.25.29:615][490]LogTemp: Display: JD capture SouthFinish at -809.00 -38.31 kmh 67.3
+[2026.12.17-13.25.30:599][543]LogTemp: Display: JD slow frame 159.4 ms index 1431 | elapsed 25.743 s
+[2026.12.17-13.25.30:599][543]LogTemp: Display: JD slow frame 163.4 ms index 731 | elapsed 13.997 s
+[2026.12.17-13.25.30:599][543]LogTemp: Display: JD slow frame 157.0 ms index 166 | elapsed 4.491 s
+[2026.12.17-13.25.30:599][543]LogTemp: Display: JD slow frame 158.0 ms index 70 | elapsed 2.808 s
+[2026.12.17-13.25.30:599][543]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 25.07 real s | 1483 frames | avg 59.16 FPS | p99 17.25 ms | worst 163.42 ms | >50ms 4 | process physical 5094.5 MiB | peak 5141.2 MiB
+QA generated inputs | sim 128.58 s | x -809.01 y -52.70 | impacts 0 | heat 0 | passed 80/80 | result 1 | reward 1200
+JD frame budget | >33.33ms 4 (0.270%) | P95 16.98 ms | P99.9 158.03 ms | vehicle 100.0 HP
+JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.17-13.25.31:151][544]LogExit: Exiting.

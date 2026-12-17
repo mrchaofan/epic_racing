@@ -6,6 +6,8 @@ namespace jd {
 // Independent of UE and collision detection. Car frame: +X nose, +Y right.
 // Inputs are half-length/half-width fractions, m/s and kg. FL, FR, RL, RR.
 struct Damage {
+    enum class Owner { NPC, Player };
+    static constexpr double impactScale(Owner owner){return owner==Owner::Player?.33:1.;}
     double health=100., engine=0., cooling=0., wheel[4]{};
     // Observable mechanical response. Temperature is excess heat (0..1).
     double power=1.,temperature=0.,toe[4]{};
@@ -19,7 +21,8 @@ struct Damage {
     }
     // deltaV is THIS car's normal change of velocity, not closing speed.
     // Return the amount deducted from the structural meter for this event.
-    double impact(double localX,double localY,double deltaV,double massKg=1350.,double tangentialSpeed=0.){
+    double impact(double localX,double localY,double deltaV,double massKg=1350.,double tangentialSpeed=0.,
+                  Owner owner=Owner::NPC){
         if(!std::isfinite(localX) || !std::isfinite(localY) || !std::isfinite(deltaV) ||
            !std::isfinite(tangentialSpeed) || !std::isfinite(massKg) || massKg<=0.)return 0.;
         const double dv=std::min(std::abs(deltaV),100.);
@@ -37,7 +40,9 @@ struct Damage {
         // A heavier body also has a larger crush-energy budget. Calibration
         // constants are design estimates, not measured crash-test curves.
         const double capacityJ=560000.*std::pow(mass/1350.,.70);
-        const double dose=addedJ/capacityJ;
+        // Scale only the structural and component damage, after contact
+        // deduplication and before saturating any individual meter.
+        const double dose=addedJ/capacityJ*impactScale(owner);
         const double front=blend((x+.18)/.96),rear=blend((.18-x)/.96);
         const double centre=1.-.48*blend((std::abs(y)-.16)/.78);
         const double engineArea=layout==Layout::Front?front:layout==Layout::Rear?rear:
@@ -58,6 +63,15 @@ struct Damage {
         }
         const double cost=dose*100.*(.94+.06*std::abs(x)+.055*std::abs(y));
         const double lost=std::min(health,cost);
+        health-=lost;
+        return lost;
+    }
+
+    double wheelImpact(int index,double excessWork,double massKg,Owner owner=Owner::NPC){
+        const double capacity=52000.*std::pow(massKg/1350.,.7);
+        const double added=std::clamp(excessWork/capacity*impactScale(owner),0.,1.-wheel[index]);
+        wheel[index]+=added;
+        const double lost=std::min(health,9.*added);
         health-=lost;
         return lost;
     }

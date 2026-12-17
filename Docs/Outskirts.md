@@ -18,11 +18,11 @@
 
 [City.cpp](../Source/JingDrive/City.cpp) 将 8192 × 512 的 T_JDSHorizon 映射到半径 7,800 米的固定环带。北山和城区轮廓来自 Alex Radosnov 的 shudu_lake 与 shanghai_riverside，经裁切、重排和调色后用于远景合成。画面中的天际线为游戏构图，不能用来定位北京实景。枝叶、树皮和山地分别使用 Rico Cilliers 的 tree_small_02、Charlotte Baglioni 的 chinese_hackberry_bark、Rob Tuytel 的 aerial_grass_rock。完整的 18 份 CC0 源文件及校验值见[素材清单](../Data/Scenery/sources.json)，导入顺序见[城市材质](City.md#城市立面与环境材质)。
 
-修改布局后运行 `Scripts/build.sh`。用游戏巡览视角复查南侧入口、山顶和园区东墙，观察转弯时的物体穿插、枝叶边缘和天际线下缘。`Scripts/play.sh -JDRoadCheck` 在 [UE 检查日志](Inputs.log)中记录 379 条静态道路中心线全部通过，转弯和场边碰撞需另行试驾。
+修改布局后运行 `Scripts/build.sh`。用游戏巡览视角复查南侧入口、山顶和园区东墙，观察转弯时的物体穿插、枝叶边缘和天际线下缘。`Scripts/play.sh -JDRoadCheck` 在 [UE 检查日志](Packaged-JDBridgeRaceTest.log)中记录 396 条静态道路中心线全部通过，转弯和场边碰撞需另行试驾。
 
 ## 旧混凝土墙与喷绘
 
-原有碰撞围墙朝向街道的一面铺设旧水泥板。屋面压顶和壁柱继续使用独立几何。UE 通过 `M_JDWallArt` 的两套 UV 叠加混凝土颜色、粗糙度、法线和带透明度的喷绘图集。水泥板缝跨墙段保持连续，雨锈、路尘和表层剥蚀使用四套变化。深色缝隙和粗糙度仍能透过喷涂层。三处园区入口及两处北山通道按实际围墙断口留空。
+原有碰撞围墙朝向街道的一面铺设旧水泥板。屋面压顶和壁柱继续使用独立几何。UE 通过 `M_JDWallArt` 的两套 UV 叠加混凝土颜色、粗糙度、法线和带透明度的喷绘图集。水泥板缝跨墙段保持连续，雨锈、路尘和表层剥蚀使用四套变化。深色缝隙和粗糙度仍能透过喷涂层。园区西侧三个入口、东侧两个高架接驳口及两处北山通道按实际围墙断口留空。
 
 [南墙原画与零散海报](../Data/CityTextures/T_JDWallArt.png) 为项目原创。4096 × 2048 图集内有 9 个图案。当前场景重复使用这些图案，共布置 242 处墙绘和张贴画。[南墙近景](../Captures/Packaged/Wall.png)中的手绘狗头与「JING 夜行」涂鸦占两跨，每跨 7.88 米，中心位于 (496.24, 327.478, 1.33) 米。建议近摄位置为 (493, 318, 1.4) 米，水平视场角 82°。798 东墙加密了喷绘和海报。图集中还包含破边纸张、喷漆流痕及署名笔画，海报与文字使用 macOS 的黑体及 DIN Alternate 字体栅格化。
 

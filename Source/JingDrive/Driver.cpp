@@ -1,7 +1,11 @@
 #include "Driver.h"
 #include "Dash.h"
+#include "TitleScreen.h"
 #include "RoadSurface.h"
+#include "ServiceZones.h"
+#include "LoopReplay.h"
 #include "Camera/CameraComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Components/SceneCaptureComponentCube.h"
 #include "Engine/TextureRenderTargetCube.h"
 #include "Components/SceneComponent.h"
@@ -18,17 +22,14 @@
 #include <cmath>
 
 namespace {
-FVector RoadPoint(jd::Node P,double Z=0.){
-    return FVector(100*P.x,100*P.y,100*jd::height(P.x,P.y)+Z);
+FVector RoadPoint(jd::Node P,double Z=0.,bool westDeck=false){
+    return FVector(100*P.x,100*P.y,100*jd::height(P.x,P.y,westDeck)+Z);
 }
-double RoadGrade(double y){
-    // Average across the wheelbase at the two transitions into the mountain grade.
-    return (jd::height(0,y+1.4)-jd::height(0,y-1.4))/2.8;
-}
-FRotator RoadPose(jd::Node P,double Yaw){
-    const double Grade=RoadGrade(P.y);
-    return FRotator(FMath::RadiansToDegrees(std::atan(Grade*std::sin(Yaw))),
-        FMath::RadiansToDegrees(Yaw),FMath::RadiansToDegrees(std::atan(-Grade*std::cos(Yaw))));
+FRotator RoadPose(jd::Node P,double Yaw,bool westDeck=false){
+    const auto grade=jd::groundGradient(P,westDeck);
+    const double c=std::cos(Yaw),s=std::sin(Yaw);
+    return FRotator(FMath::RadiansToDegrees(std::atan(grade.x*c+grade.y*s)),
+        FMath::RadiansToDegrees(Yaw),FMath::RadiansToDegrees(std::atan(grade.x*s-grade.y*c)));
 }
 FJDVisual MakeBody(UWorld* World,int Model,int Style){
     FJDVisual V;
@@ -51,6 +52,9 @@ FJDVisual MakeBody(UWorld* World,int Model,int Style){
     return V;
 }
 constexpr const TCHAR* Slot=TEXT("JingDrive_01");
+constexpr jd::Node MeetSpawn{2.7,-11.};
+constexpr double MeetHeading=-UE_DOUBLE_HALF_PI;
+constexpr double RespawnHold=5.;
 }
 
 AJDDriver::AJDDriver(){
@@ -90,38 +94,78 @@ void AJDDriver::BeginPlay(){
     Pilot=Cast<AJDPilot>(GetController());
     if(!Pilot)Pilot=Cast<AJDPilot>(UGameplayStatics::GetPlayerController(this,0));
     InputTest=FParse::Param(FCommandLine::Get(),TEXT("JDInputs"));
+    TitleQA=FParse::Param(FCommandLine::Get(),TEXT("JDTitleTest"));
+    PowerSlideQA=FParse::Param(FCommandLine::Get(),TEXT("JDPowerCircleTest"));
+    CircleQA=PowerSlideQA || FParse::Param(FCommandLine::Get(),TEXT("JDGripCircleTest"));
     Clip=FParse::Param(FCommandLine::Get(),TEXT("JDClip"));
     Survey=FParse::Param(FCommandLine::Get(),TEXT("JDSurvey"));
     RouteTest=FParse::Param(FCommandLine::Get(),TEXT("JDRouteTest"));
     PatrolTest=FParse::Param(FCommandLine::Get(),TEXT("JDPatrolTest"));
     BrakeQA=FParse::Param(FCommandLine::Get(),TEXT("JDBrakeTest"));
+    HighSpeedQA=FParse::Param(FCommandLine::Get(),TEXT("JDHighSpeedTest"));
     SkidQA=FParse::Param(FCommandLine::Get(),TEXT("JDDriftTest"));
     DonutQA=FParse::Param(FCommandLine::Get(),TEXT("JDDonutTest"));
     BurnQA=FParse::Param(FCommandLine::Get(),TEXT("JDBurnTest"));
     DirtQA=FParse::Param(FCommandLine::Get(),TEXT("JDDirtTest"));
     CrashTest=FParse::Param(FCommandLine::Get(),TEXT("JDCrashTest"));
-    DriveTest=CrashTest||LightQA||HandlingQA()||Survey||RouteTest||PatrolTest||FParse::Param(FCommandLine::Get(),TEXT("JDTest"));
-    RaceTest=FParse::Param(FCommandLine::Get(),TEXT("JDRaceTest"));
-    if(!InputTest && !DriveTest && !RaceTest && UGameplayStatics::DoesSaveGameExist(Slot,0))
+    TrafficContactQA=FParse::Param(FCommandLine::Get(),TEXT("JDTrafficCheck"));
+    BridgeTrafficQA=FParse::Param(FCommandLine::Get(),TEXT("JDBridgeTrafficTest"));
+    LocalTrafficQA=BridgeTrafficQA||FParse::Param(FCommandLine::Get(),TEXT("JDLocalTraffic"));
+    ServiceQA=FParse::Param(FCommandLine::Get(),TEXT("JDServiceTest"));
+    WestQA=FParse::Param(FCommandLine::Get(),TEXT("JDWestLayersTest"));
+    DriveTest=WestQA||ServiceQA||CrashTest||TrafficContactQA||BridgeTrafficQA||LightQA||HandlingQA()||Survey||RouteTest||PatrolTest||FParse::Param(FCommandLine::Get(),TEXT("JDTest"));
+    BridgeRaceQA=FParse::Param(FCommandLine::Get(),TEXT("JDBridgeRaceTest"));
+    if(FParse::Param(FCommandLine::Get(),TEXT("JDNorthLoopTest")))LoopQA=jd::northLoopMeet;
+    if(FParse::Param(FCommandLine::Get(),TEXT("JDSouthLoopTest")))LoopQA=jd::southLoopMeet;
+    RaceTest=LoopQA>=0 || BridgeRaceQA||FParse::Param(FCommandLine::Get(),TEXT("JDRaceTest"));
+    if(!TitleQA && !InputTest && !DriveTest && !RaceTest && UGameplayStatics::DoesSaveGameExist(Slot,0))
         Profile=Cast<UJDProfile>(UGameplayStatics::LoadGameFromSlot(Slot,0));
     if(!Profile)Profile=NewObject<UJDProfile>(this);
     Look={FMath::Clamp(Profile->Model,0,jd::Sim::count()-1),FMath::Clamp(Profile->Paint,0,2),
         FMath::Clamp(Profile->Rim,0,2),Profile->Wing};
     Street.credits=FMath::Max(0,Profile->Credits);
-    for(int i=0;i<3 && Profile->Records.IsValidIndex(i);i++)Street.best[i]=Profile->Records[i];
+    for(int i=0;i<jd::meetingCount && Profile->Records.IsValidIndex(i);i++)Street.best[i]=Profile->Records[i];
     Rumbling=Profile->Rumble;
     if(CrashTest)Car.reset(98.,418.,0.,Look.model);
+    else if(WestQA)Car.reset(-847.,-360.,0.,Look.model);
+    else if(ServiceQA)Car.reset(0.,68.,-UE_DOUBLE_HALF_PI,Look.model);
+    else if(CircleQA)Car.reset(jd::driftPad.x,jd::driftPad.y-jd::PowerCircleReplay::radius,0.);
+    else if(LoopQA>=0){
+        Street.westDeck=true;
+        const auto& loop=jd::loopCourse(LoopQA);
+        const auto start=jd::place(loop.front());
+        const double yaw=jd::bearing(start,jd::place(loop[1]));
+        Car.reset(start.x-1.5*std::sin(yaw),start.y+1.5*std::cos(yaw),yaw,Look.model);
+        Heading=FMath::RadiansToDegrees(yaw);
+    }
     else if(SkidQA||DonutQA||BurnQA)Car.reset(125.,370.,0.,Look.model);
     else if(DirtQA)Car.reset(646.,-2680.,-UE_DOUBLE_HALF_PI,Look.model);
+    else if(BridgeTrafficQA)Car.reset(1200.,jd::bridgeFinish.y-1.65,UE_DOUBLE_PI,Look.model);
+    else if(BridgeRaceQA){
+        // Start inside 798 so this replay must drive through the east wall.
+        Car.reset(jd::bridgeEntrance.x-34.,jd::bridgeEntrance.y,0.,Look.model);
+    }
+    // Stage in the outbound lane within the meet area, clear of its cross street.
+    else if(LocalTrafficQA || (!DriveTest && !RaceTest && !InputTest))Car.reset(MeetSpawn.x,MeetSpawn.y,MeetHeading,Look.model);
     else Car.reset(0,0,-UE_DOUBLE_HALF_PI,Look.model);
     // Replays choose their own assists independently of the player's car.
-    if(!DriveTest && !RaceTest)ApplyAssists();
-    else if(BrakeQA)Car.absEnabled=true;
+    if((!DriveTest && !RaceTest) || HighSpeedQA || WestQA || ServiceQA || LoopQA>=0)ApplyAssists();
+    else if(BrakeQA || CircleQA)Car.absEnabled=true;
     else if(DonutQA)Car.tc.enabled=FParse::Param(FCommandLine::Get(),TEXT("JDSportTCTest"));
     Tracks.Prepare(this);Effects.Prepare(this);Impacts.Prepare(this);
     Street.classify({Car.x,Car.y});Body(true);
-    for(int i=0;i<int(Street.cars.size());i++)
-        Fleet.Add(MakeBody(GetWorld(),i==0?1:i<=2?9:(i*5)%12,i==0?1:i==1?2:i==2?4:3));
+    if(HighSpeedQA || ServiceQA || WestQA || CircleQA){
+        for(auto& agent:Street.cars)agent.visible=false;
+    }else if(LocalTrafficQA || TrafficContactQA || (!DriveTest && !RaceTest && !InputTest)){
+        Street.enableTraffic();
+        Street.refreshTraffic({Car.x,Car.y},{std::cos(Car.yaw),std::sin(Car.yaw)},0.,{});
+    }else if(BridgeRaceQA || LoopQA>=0){
+        // Isolate the course replay without changing the live traffic graph.
+        for(int i=jd::Street::firstCivilian;i<Street.fleetSize();++i)Street.cars[i].visible=false;
+        UE_LOG(LogTemp,Display,TEXT("JD bridge replay | civilian traffic off | rival and collisions enabled"));
+    }
+    for(int i=0;i<Street.fleetSize();i++)
+        Fleet.Add(MakeBody(GetWorld(),FleetModel(i),i==0?1:i==1?2:i==2?4:3));
     for(int m=0;m<3;++m){
         auto Site=jd::place(jd::meet(m));
         for(int Side:{-1,1})for(int Row:{-1,1}){
@@ -138,16 +182,95 @@ void AJDDriver::BeginPlay(){
     if(Pilot && Pilot->IsLocalPlayerController()){
         Pilot->SetViewTarget(this);
         if(auto* Dash=CreateWidget<UJDDash>(Pilot,UJDDash::StaticClass()))Dash->AddToViewport();
-        if(!FParse::Param(FCommandLine::Get(),TEXT("NoSound"))){
-            Motor=NewObject<USoundWaveProcedural>(this);
-            Motor->SetSampleRate(24000);Motor->NumChannels=1;Motor->Duration=INDEFINITELY_LOOPING_DURATION;
-            Motor->SoundGroup=SOUNDGROUP_Effects;Motor->bLooping=false;
-            Mix();UGameplayStatics::SpawnSound2D(this,Motor,.45f);
+        if(!InputTest && !DriveTest && !RaceTest){
+            Title=CreateWidget<UJDTitleScreen>(Pilot,UJDTitleScreen::StaticClass());
+            if(Title){
+                Pilot->AwaitingStart=true;
+                Title->AddToViewport(100);
+            }
         }
+        if(!Title)StartMotor();
     }
     LastFrame=FPlatformTime::Seconds();
     Trace=TEXT("time_s,x_m,y_m,v_kmh,gear,rpm,raw_throttle,raw_brake,raw_steer,steer_rad,beta_rad,yaw_rate,frontSlip,rearSlip,FL_N,FR_N,RL_N,RR_N,heat,checkpoint,rank,impact_count\n");
     UE_LOG(LogTemp,Display,TEXT("JingDrive READY | %s | pilot=%s | %d profile(s)"),UTF8_TO_TCHAR(Car.name(Car.car)),*GetNameSafe(Pilot),Car.count());
+}
+void AJDDriver::StartMotor(){
+    if(Motor || FParse::Param(FCommandLine::Get(),TEXT("NoSound")))return;
+    Motor=NewObject<USoundWaveProcedural>(this);
+    Motor->SetSampleRate(24000);Motor->NumChannels=1;Motor->Duration=INDEFINITELY_LOOPING_DURATION;
+    Motor->SoundGroup=SOUNDGROUP_Effects;Motor->bLooping=false;
+    Mix();UGameplayStatics::SpawnSound2D(this,Motor,.45f);
+}
+int AJDDriver::FleetModel(int id){
+    if(id==0)return 1;
+    if(id<jd::Street::firstCivilian)return 9;
+    return (id*5)%jd::Sim::count();
+}
+
+void AJDDriver::RefreshTraffic(double dt,jd::Node player,jd::Node velocity){
+    if(TrafficContactQA || Street.fleetSize()!=jd::Street::localFleet)return;
+    TrafficRefresh-=dt;
+    if(TrafficRefresh>0.)return;
+    TrafficRefresh=.75;
+    const FVector eye=Lens->GetComponentLocation();
+    auto sheltered=[&](jd::Node p,bool westDeck){
+        const FVector target=RoadPoint(p,145.,westDeck);
+        const FVector across=FVector::CrossProduct(FVector::UpVector,target-eye).GetSafeNormal2D()*115.;
+        // The roof and both sides must be hidden by street geometry.
+        return GetWorld()->LineTraceTestByChannel(eye,target,ECC_Camera) &&
+               GetWorld()->LineTraceTestByChannel(eye,target-across,ECC_Camera) &&
+               GetWorld()->LineTraceTestByChannel(eye,target+across,ECC_Camera);
+    };
+    Street.refreshTraffic(player,{std::cos(Car.yaw),std::sin(Car.yaw)},std::hypot(velocity.x,velocity.y),sheltered);
+}
+
+void AJDDriver::CheckTrafficContact(){
+    Raw={};
+    if(FinishedTest)return;
+    constexpr int last=jd::Street::localFleet-1;
+    auto& target=Street.cars[last];
+    if(!Stage){
+        for(auto& car:Street.cars)car.visible=false;
+        target=jd::Bot{};
+        target.p={166.,418.};
+        target.outOfService=true;
+        Car.reset(125.,418.,0.,0);
+        Previous.valid=false;
+        Stage=1;
+    }
+    if(Clock>1.4)Raw.throttle=1.;
+    if(ImpactCount==0 && Clock<8.)return;
+    const bool pass=ImpactCount==1 && Car.damage.health<99.9 && target.damage.health<99.9 &&
+        target.p.x>166. && target.healthOpacity()==1.f;
+    UE_LOG(LogTemp,Display,TEXT("JD traffic contact %s | slot %d | player %.2f HP | civilian %.2f HP | impacts %d"),
+        pass?TEXT("PASS"):TEXT("FAIL"),last,Car.damage.health,target.damage.health,ImpactCount);
+    FinishedTest=true;
+    UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
+}
+
+void AJDDriver::ReportTraffic(){
+    if(!LocalTrafficQA || Clock<TrafficReport)return;
+    TrafficReport=Clock+4.;
+    const FVector eye=Lens->GetComponentLocation();
+    const FVector forward=Lens->GetForwardVector();
+    const FVector playerForward=GetActorForwardVector();
+    const jd::Node p{Car.x,Car.y};
+    int near=0,seen=0,oncoming=0,following=0,highest=-1;
+    for(int i=jd::Street::firstCivilian;i<Fleet.Num();++i){
+        const auto& agent=Street.cars[i];
+        if(!agent.visible || jd::dist(agent.p,p)>180.)continue;
+        ++near;highest=i;
+        const FVector roof=RoadPoint(agent.p,130.,agent.westDeck);
+        if(FVector::DotProduct((roof-eye).GetSafeNormal(),forward)<.69 ||
+           GetWorld()->LineTraceTestByChannel(eye,roof,ECC_Camera))continue;
+        ++seen;
+        const double head=playerForward.X*std::cos(agent.yaw)+playerForward.Y*std::sin(agent.yaw);
+        if(head<-.70)++oncoming;
+        if(head>.70)++following;
+    }
+    UE_LOG(LogTemp,Display,TEXT("JD traffic | player %.1f %.1f | within 180m %d | on-camera %d | oncoming %d | same direction %d | highest slot %d"),
+        p.x,p.y,near,seen,oncoming,following,highest);
 }
 void AJDDriver::Body(bool Rebuild){
     if(Rebuild){
@@ -160,7 +283,7 @@ void AJDDriver::Body(bool Rebuild){
     MyArt.Art.Customize(Look.paint,Look.rim,Look.wing);
 }
 void AJDDriver::Store(){
-    if(DriveTest||RaceTest){Street.dirty=false;return;}
+    if(TitleQA||DriveTest||RaceTest){Street.dirty=false;return;}
     const auto& Parts=Garage?SavedLook:Look;
     Profile->Model=Parts.model;Profile->Paint=Parts.paint;Profile->Rim=Parts.rim;Profile->Wing=Parts.wing;
     Profile->Credits=Street.credits;Profile->Rumble=Rumbling;
@@ -174,6 +297,99 @@ void AJDDriver::ApplyAssists(){
     Car.tc.enabled=Profile->TractionControl;
     Car.escEnabled=Profile->StabilityControl;
     Car.absEnabled=Profile->AntiLockBrakes;
+}
+float AJDDriver::RespawnProgress() const{
+    return float(std::clamp((FPlatformTime::Seconds()-RespawnStart)/RespawnHold,0.,1.));
+}
+void AJDDriver::PauseForRespawn(){
+    Raw={};
+    GameMenu=Map=Horn=false;
+    Remainder=0.;
+    if(Street.dirty)Store();
+    if(Motor)Motor->ResetAudio();
+    Crunch=Grind=HornGain=0.;
+    // Only this pawn's real-time countdown continues. The world, AI, sky
+    // and vehicle simulation stay on the exact substep that ended the drive.
+    SetTickableWhenPaused(true);
+    const bool paused=UGameplayStatics::SetGamePaused(this,true);
+    RespawnStart=FPlatformTime::Seconds();
+    UE_LOG(LogTemp,Display,TEXT("JD respawn %s | world paused %d | sim %.3f"),
+        Wrecked()?TEXT("Wrecked"):TEXT("Busted"),int(paused),Clock);
+}
+void AJDDriver::TickRespawn(double now){
+    // Keep recording frames when a replay is sampling. A pause isn't one long frame.
+    if(!Timings.IsEmpty())Timings.Add(Elapsed);
+    if(ServiceQA)CheckService();
+    else if(PatrolTest)TestRoads();
+    if(now-RespawnStart<RespawnHold)return;
+    UE_LOG(LogTemp,Display,TEXT("JD respawn resume | world paused %d | real %.3f s | sim %.3f"),
+        int(UGameplayStatics::IsGamePaused(this)),now-RespawnStart,Clock);
+    UGameplayStatics::SetGamePaused(this,false);
+    SetTickableWhenPaused(false);
+    ReturnToMeet();
+    if(Pilot){
+        Pilot->SyncHeldButtons();
+        // UE skips its normal camera update on a frame that began paused.
+        Pilot->UpdateCameraManager(0.f);
+    }
+    if(ServiceQA || PatrolTest){
+        // Measure the pause at unpause, before the screenshot stalls the next tick.
+        BenchMark=now-RespawnStart;
+        Shot(ServiceQA?TEXT("WreckReturn"):TEXT("BustedRespawn"));
+    }
+}
+void AJDDriver::ReturnToMeet(){
+    const TCHAR* reason=Wrecked()?TEXT("wrecked"):Street.heat==jd::Heat::Busted?TEXT("busted"):TEXT("menu");
+    // Use the outbound staging lane when clear, with nearby alternatives on the plaza.
+    constexpr jd::Node Positions[]={MeetSpawn,{7.5,-11.},{7.5,-5.},{2.7,-5.},
+                                    {-5.8,-10.5},{-6.,-4.5},{6.5,6.5},{-6.5,7.}};
+    jd::Node Site=MeetSpawn;
+    double BestGap=-1.;
+    for(const auto& Position:Positions){
+        double Gap=1e6;
+        const auto Check=[&](const jd::Bot& Bot){
+            if(!Bot.visible)return;
+            const jd::Node Ahead{Bot.p.x+std::cos(Bot.yaw)*Bot.speed*.28,
+                                 Bot.p.y+std::sin(Bot.yaw)*Bot.speed*.28};
+            Gap=std::min({Gap,jd::dist(Position,Bot.p),jd::dist(Position,Ahead)});
+        };
+        for(int i=1;i<Fleet.Num();++i)Check(Street.cars[i]);
+        for(const auto& Bot:Parked)Check(Bot);
+        if(Gap>BestGap){Site=Position;BestGap=Gap;}
+        if(Gap>=4.9)break;
+    }
+    if(Garage){
+        const bool Changed=Look.model!=SavedLook.model;
+        Look=SavedLook;
+        Garage=false;
+        Body(Changed);
+    }
+    VehicleWrecked=false;
+    Car.reset(Site.x,Site.y,MeetHeading,Look.model);
+    MyArt.Art.Repair();
+    ApplyAssists();
+    Street.returnToMeet(Site);
+    Raw={};
+    Map=GameMenu=LookBack=KeyboardReverse=Horn=false;
+    GameMenuRow=MapTarget=0;
+    ViewOverride=-1;
+    Inspect=FVector2D::ZeroVector;
+    QuitHold=OrbitWeight=ArmDistance=ChaseLift=CameraSpeed=RestTime=0.;
+    CrashPulse=DamageNotice=RepairNotice=0.;
+    for(auto& bot:Parked)bot.healthNotice=0.;
+    Heading=FMath::RadiansToDegrees(MeetHeading);
+    Tracks.ResetContacts();
+    StepCar=-1;
+    StepSuspension={};
+    Previous.valid=false;
+    SightTime=TrafficRefresh=0.;
+    Eyes[0]=Eyes[1]=false;
+    ProbeReset=true;
+    Vehicles();
+    Follow(0.f);
+    if(Pilot && Pilot->PlayerCameraManager)Pilot->PlayerCameraManager->SetGameCameraCutThisFrame();
+    UE_LOG(LogTemp,Display,TEXT("JD return to meet | %s | %.2f %.2f | %.1f HP | %d CR"),
+        reason,Car.x,Car.y,Car.damage.health,Street.credits);
 }
 void AJDDriver::Handle(){
     using K=EJDCommand;
@@ -192,14 +408,16 @@ void AJDDriver::Handle(){
     if(GameMenu){
         Raw={};
         if(Cancel){GameMenu=false;return;}
-        GameMenuRow=(GameMenuRow+Down+5)%5;
+        if(Press(K::ReturnToMeet)){ReturnToMeet();return;}
+        GameMenuRow=(GameMenuRow+Down+6)%6;
         if(!Press(K::Confirm) && !Press(K::MenuConfirm))return;
         switch(GameMenuRow){
         case 0: GameMenu=false; return;
         case 1: Profile->TractionControl=!Profile->TractionControl; break;
         case 2: Profile->StabilityControl=!Profile->StabilityControl; break;
         case 3: Profile->AntiLockBrakes=!Profile->AntiLockBrakes; break;
-        case 4:
+        case 4: ReturnToMeet(); return;
+        case 5:
             Store();
             if(InputTest){
                 FinishedTest=true;
@@ -250,11 +468,14 @@ void AJDDriver::Handle(){
         Raw={};return;
     }
     if(Map){
-        constexpr int Options=jd::destinationCount+1;
+        constexpr int Options=jd::destinationCount+jd::roadsideServiceCount+1;
         MapTarget=(MapTarget+Across+Down+Options)%Options;
         if(Cancel||atlas)Map=false;
         if(Press(K::Confirm)){
-            if(!Street.racing)Street.choose(MapTarget==jd::destinationCount?-1:MapTarget);
+            if(!Street.racing){
+                if(MapTarget<jd::destinationCount)Street.choose(MapTarget);
+                else Street.chooseService(MapTarget-jd::destinationCount);
+            }
             Map=false;
         }
         return;
@@ -299,21 +520,23 @@ void AJDDriver::Handle(){
 }
 void AJDDriver::Step(double Dt){
     if(HandlingQA())BenchInput(Dt);
+    if(LoopQA>=0 && Street.racing)Raw=jd::loopReplayInput(Car,Street);
     jd::Node Old{Car.x,Car.y};
     const double yawBefore=Car.yaw;
     // A tyre crosses the edge of a shoulder over a finite contact patch.
     const double grip=jd::looseSurface(Car.x,Car.y)?.64:1.;
     Car.surfaceGrip+=(grip-Car.surfaceGrip)*(1.-std::exp(-Dt*25.));
-    Car.grade=RoadGrade(Car.y)*std::sin(Car.yaw);
+    const auto grade=jd::groundGradient(Old,Street.westDeck);
+    Car.grade=grade.x*std::cos(Car.yaw)+grade.y*std::sin(Car.yaw);
     const bool fixed=Street.countdown>0 || Street.heat==jd::Heat::Busted || Garage;
     if(fixed){
-        Tracks.ResetContacts();Effects.Step(Car,Dt,false);
+        Tracks.ResetContacts();Effects.Step(Car,Dt,Street.westDeck,false);
         Car.u=Car.v=Car.r=0.;
         for(auto& W:Car.omega)W=0;
     }else{
         Car.step(Raw,Dt);
-        Tracks.Record(Car,Raw,Dt);
-        Effects.Step(Car,Dt);
+        Tracks.Record(Car,Raw,Dt,Street.westDeck);
+        Effects.Step(Car,Dt,Street.westDeck);
     }
     jd::Node P{Car.x,Car.y};
     SightTime-=Dt;
@@ -321,18 +544,46 @@ void AJDDriver::Step(double Dt){
         SightTime=.1;
         for(int i=0;i<2;i++){
             jd::Node Patrol=Street.cars[i+1].p;
-            Eyes[i]=jd::dist(P,Patrol)<180. && !GetWorld()->LineTraceTestByChannel(
-                RoadPoint(P,115),RoadPoint(Patrol,115),ECC_Visibility);
+            Eyes[i]=jd::dist(P,Patrol)<180. && jd::sameLevel(P,Street.westDeck,Patrol,Street.cars[i+1].westDeck) && !GetWorld()->LineTraceTestByChannel(
+                RoadPoint(P,115,Street.westDeck),RoadPoint(Patrol,115,Street.cars[i+1].westDeck),ECC_Visibility);
         }
     }
     ResolveTraffic(Dt,Old,yawBefore,fixed);
-    Impacts.Step(Car,Dt);
+    // Use the swept, collision-resolved pose. Crossing a street under
+    // the viaduct never changes level, even directly below a start gate.
+    jd::updateDeck(Street.westDeck,Old,{Car.x,Car.y});
+    AdvanceStepRide(Old,yawBefore,Dt);
+    // Finish collision and kerb damage first. A fatal hit on the edge of
+    // a repair zone cannot be undone by crossing it in the same substep.
+    if(!fixed && Street.heat!=jd::Heat::Busted){
+        if(Car.damage.health<=0.){
+            Street.cancel();
+            Map=GameMenu=false;
+            Raw={};
+            VehicleWrecked=true;
+            UE_LOG(LogTemp,Display,TEXT("JD wrecked at %.2f %.2f | %.2f HP"),Car.x,Car.y,Car.damage.health);
+        }else if(Car.damage.health<100. || Street.serviceTarget>=0){
+            const int zone=jd::enteredServiceZone(Old,{Car.x,Car.y},Street.westDeck);
+            if(zone>=0){
+                if(zone>=jd::meetingCount && zone-jd::meetingCount==Street.serviceTarget)Street.choose(-1);
+                if(Car.damage.health<100.){
+                    UE_LOG(LogTemp,Display,TEXT("JD service crossing %d | %.2f HP | %.1f km/h"),
+                        zone,Car.damage.health,3.6*std::hypot(Car.u,Car.v));
+                    Repair();
+                }
+            }
+        }
+    }
+    Impacts.Step(Car,Dt,Street.westDeck);
+    if(CircleQA)Circle.observe(Car,PowerSlideQA);
     Clock+=Dt;
 }
 // Keep gameplay on exact 120 Hz steps and present a coherent point between
 // the last two. The camera, wheels and body share one interpolation phase.
 void AJDDriver::RememberPose(){
     Previous={Car.x,Car.y,Car.yaw,Car.steer,Car.pitch,Car.roll,{},true};
+    Previous.stepRide=StepSuspension.body;
+    Previous.stepWheels=StepSuspension.wheels;
     for(int i=0;i<4;++i)Previous.spin[i]=Car.spin[i];
     for(int i=0;i<Fleet.Num();++i){
         const auto& c=Street.cars[i];
@@ -343,19 +594,33 @@ void AJDDriver::Vehicles(){
     const double a=Previous.valid?FMath::Clamp(Remainder*120.,0.,1.):1.;
     auto mix=[a](double x,double y){return x+(y-x)*a;};
     jd::Node P{mix(Previous.x,Car.x),mix(Previous.y,Car.y)};
-    auto Place=RoadPoint(P,2.4);
-    auto Direction=RoadPose(P,Previous.yaw+a*jd::wrap(Car.yaw-Previous.yaw));
+    const double heave=mix(Previous.stepRide.heave,StepSuspension.body.heave);
+    const double pitch=mix(Previous.stepRide.pitch,StepSuspension.body.pitch);
+    const double roll=mix(Previous.stepRide.roll,StepSuspension.body.roll);
+    auto Place=RoadPoint(P,2.4+heave*100.,Street.westDeck);
+    auto Direction=RoadPose(P,Previous.yaw+a*jd::wrap(Car.yaw-Previous.yaw),Street.westDeck);
+    Direction.Pitch+=FMath::RadiansToDegrees(std::atan(pitch));
+    Direction.Roll+=FMath::RadiansToDegrees(std::atan(roll));
     SetActorLocationAndRotation(Place,Direction);
     MyArt.Owner->SetActorLocationAndRotation(Place,Direction);
-    double wheels[4];
-    for(int i=0;i<4;++i)wheels[i]=mix(Previous.spin[i],Car.spin[i]);
-    MyArt.Art.Pose(mix(Previous.steer,Car.steer),mix(Previous.pitch,Car.pitch),mix(Previous.roll,Car.roll),wheels);
+    double wheels[4],travel[4];
+    for(int i=0;i<4;++i){
+        wheels[i]=mix(Previous.spin[i],Car.spin[i]);
+        const double x=(i<2?.5:-.5)*Car.setup.wheelbase,y=(i%2?.5:-.5)*Car.setup.track;
+        const double floor=mix(Previous.stepWheels[i],StepSuspension.wheels[i]);
+        travel[i]=100.*FMath::Clamp(floor-heave-x*pitch+y*roll,-.14,.14);
+    }
+    MyArt.Art.Pose(mix(Previous.steer,Car.steer),mix(Previous.pitch,Car.pitch),mix(Previous.roll,Car.roll),wheels,travel);
     MyArt.Art.SetNight(Lamps);
     MyArt.Art.Brakes(Car.brake>.07||Raw.handbrake>.1,Car.gear<0);
     for(int i=0;i<Fleet.Num();i++){
         auto& Agent=Street.cars[i];
         auto& View=Fleet[Agent.patrolUnit?Agent.patrolUnit:i];
-        const bool Show=Agent.visible && jd::dist(P,Agent.p)<480;
+        if(View.SpawnSerial!=Agent.spawnSerial){
+            View.Art.Repair();
+            View.SpawnSerial=Agent.spawnSerial;
+        }
+        const bool Show=Agent.visible && jd::dist(P,Agent.p)<jd::Street::drawDistance;
         if(View.Owner->IsHidden()==Show)View.Owner->SetActorHiddenInGame(!Show);
         if(!Show){
             if(Agent.patrolUnit)View.Art.Siren(false,false);
@@ -366,7 +631,7 @@ void AJDDriver::Vehicles(){
         const jd::Node q=connected?jd::Node{mix(old.p.x,Agent.p.x),mix(old.p.y,Agent.p.y)}:Agent.p;
         const double yaw=connected?old.yaw+a*jd::wrap(Agent.yaw-old.yaw):Agent.yaw;
         const double angle=connected?mix(old.spin,Agent.spin):Agent.spin;
-        View.Owner->SetActorLocationAndRotation(RoadPoint(q,2.4),RoadPose(q,yaw));
+        View.Owner->SetActorLocationAndRotation(RoadPoint(q,2.4,Agent.westDeck),RoadPose(q,yaw,Agent.westDeck));
         View.Art.SetNight(Lamps);
         if(Agent.patrolUnit){
             View.Art.PatrolPose(Clock+Remainder,yaw,Agent.speed,angle);
@@ -375,6 +640,7 @@ void AJDDriver::Vehicles(){
         }
         double Spin[]={angle,angle,angle,angle};
         View.Art.Pose(0,0,0,Spin);
+        View.Art.Brakes(Agent.braking);
     }
     for(int i=0;i<Parked.Num();++i){
         auto& q=Parked[i];
@@ -386,6 +652,35 @@ void AJDDriver::Vehicles(){
         if(Street.wanted())for(int i=1;i<=Street.policeCount;i++)if(!Street.cars[i].outOfService)++State->ActivePatrols;
         State->InRace=Street.racing;State->Ranking=Street.racing?Street.rank:0;
     }
+}
+// Use rendered roof positions so bars follow the interpolated cars and stay
+// with the physical patrol unit when pursuit order changes.
+void AJDDriver::VisibleHealth(HealthMarkers& Markers) const{
+    if(!Pilot || !Lens)return;
+    int32 width=0,height=0;
+    Pilot->GetViewportSize(width,height);
+    if(width<=0 || height<=0)return;
+    const auto eye=Lens->GetComponentLocation();
+    const auto add=[&](const jd::Bot& bot,const FJDVisual& view,bool rival,bool parked){
+        const float opacity=bot.healthOpacity();
+        if(opacity<=0.f || bot.westDeck!=Street.westDeck || !bot.visible || !view.Owner || view.Owner->IsHidden())return;
+        const bool police=bot.patrolUnit!=0;
+        const float range=police || rival?78.f:bot.damage.health<100.?46.f:parked?14.f:25.f;
+        const float distance=float(jd::dist({Car.x,Car.y},bot.p));
+        if(distance>=range)return;
+        const FVector top=view.Owner->GetActorLocation()+FVector(0.,0.,police?187.:167.);
+        FVector2D pixel;
+        if(!Pilot->ProjectWorldLocationToScreen(top,pixel) || pixel.X<=0. || pixel.X>=width ||
+           pixel.Y<=0. || pixel.Y>=height)return;
+        if(GetWorld()->LineTraceTestByChannel(eye,top,ECC_Visibility))return;
+        Markers.Add(HealthMarker{FVector2f(float(pixel.X/width),float(pixel.Y/height)),distance,range,
+            float(bot.damage.health*.01),opacity,police,rival,bot.outOfService});
+    };
+    for(int i=0;i<Fleet.Num();++i){
+        const auto& bot=Street.cars[i];
+        add(bot,Fleet[bot.patrolUnit?bot.patrolUnit:i],i==0,false);
+    }
+    for(int i=0;i<Parked.Num();++i)add(Parked[i],Stationary[i],false,true);
 }
 // The material keeps its HDR fallback until the scene has been assembled.
 // Six-face capture is reserved for a settled stop or garage preview.
@@ -450,11 +745,12 @@ void AJDDriver::Follow(float Dt){
         Focus=Center+FVector(0,0,74);Fov=52.;
         if(Garage)Focus+=FRotationMatrix((Focus-Eye).Rotation()).GetUnitAxis(EAxis::Y)*-116;
     }else if(View==2 && !LookBack){
-        Eye=Center+GetActorForwardVector()*48+FVector(0,0,133);
-        Focus=Eye+FRotator(Tilt-4,Desired,0).Vector()*1500;Fov=83+Speed*7;
+        // Mount ahead of the windscreen and above the bonnet, over the front axle.
+        Eye=Center+GetActorForwardVector()*(50.*Car.setup.wheelbase)+GetActorUpVector()*118.;
+        Focus=Eye+FRotator(Tilt-5.,Desired,0).Vector()*1500.;Fov=84.;
     }else{
         FVector Forward=FRotator((LookBack?-1:1)*Tilt,Heading+(LookBack?180:0),0).Vector();
-        double Far=View==1?1.:0.;
+        const double Far=View==1?1.:0.;
         Eye=Center-Forward*(680+Far*245+Speed*63)+FVector(0,0,208+Far*124+Speed*25+Car.pitch*120);
         Focus=Center+Forward*(368+Speed*120)+FVector(0,0,83+Far*18);
         FHitResult Hit;FVector Pivot=Center+FVector(0,0,130);
@@ -513,15 +809,42 @@ void AJDDriver::Tick(float Dt){
     Super::Tick(Dt);
     const double Now=FPlatformTime::Seconds(),Delta=Now-LastFrame;LastFrame=Now;Elapsed+=Delta;
     FPS=FMath::Lerp(FPS,1./std::max(.001,Delta),.08);
-    if(CrashTest)CollisionCheck();
+    if(TitleQA)CheckTitle();
+    if(Title){
+        // Keep the media clock running without advancing the city, the
+        // simulation accumulator or the driver's command state.
+        if(Pilot->AwaitingStart)return;
+        Title->RemoveFromParent();
+        Title=nullptr;
+        Pilot->SyncHeldButtons();
+        StartMotor();
+        return;
+    }
+    if(Respawning()){TickRespawn(Now);return;}
+    const bool wasInMenu=GameMenu;
+    if(WestQA)CheckWest();
+    else if(ServiceQA)CheckService();
+    else if(LoopQA>=0)CheckLoop();
+    else if(CrashTest)CollisionCheck();
+    else if(TrafficContactQA)CheckTrafficContact();
     else if(LightQA){Handle();LightCheck();}
     else if(Survey||HandlingQA())Raw={};else if(DriveTest||RaceTest)RunTest();else Handle();
     if(InputTest)CheckInputs();
-    if(GameMenu)return;
+    // Menu commands consume the closing frame. Resume with live pedal input
+    // on the next tick instead of running a physics step with cleared inputs.
+    if(GameMenu || wasInMenu)return;
     if(Clip && RaceTest)Dt=1.f/30.f;
+    // Accelerate long automated circuit replays, retaining every 120 Hz step.
+    if(LoopQA>=0 || CircleQA)Dt=1.f/12.f;
+    if(WestQA)Dt=1.f/24.f;
     Remainder+=std::min(.125,double(Dt));
     constexpr double H=1./120.;
-    while(Remainder>=H){if(Remainder<2*H)RememberPose();Step(H);Remainder-=H;}
+    while(Remainder>=H){
+        if(Remainder<2*H)RememberPose();
+        Step(H);
+        Remainder-=H;
+        if(Respawning()){PauseForRespawn();return;}
+    }
     RestTime=std::hypot(Car.u,Car.v)<.12?RestTime+Dt:0.;
     if(Environment){
         Environment->AdvanceDay(FMath::Min(Dt,.125f));
@@ -539,12 +862,13 @@ void AJDDriver::Tick(float Dt){
     if(Street.dirty && ShakeTime<=0)Store();
     Tracks.Render(this);
     Vehicles();ReflectStreet();Follow(Dt);Mix();
+    ReportTraffic();
     if(HandlingQA())BenchView();
     if(Survey)SurveyStreet();
     if(Environment)Environment->CityLights(Lens->GetComponentLocation());
     Effects.Draw(this,Lens->GetComponentLocation());
     Impacts.Draw(this,Lens->GetComponentLocation());
-    if(CrashTest || LightQA)return;
+    if(CrashTest || TrafficContactQA || LightQA || ServiceQA || WestQA)return;
     if(Survey)return;
     if(HandlingQA())return;
     if(PatrolTest && (Stage==2 || Stage==3)){
@@ -562,6 +886,7 @@ void AJDDriver::Tick(float Dt){
     if(DriveTest||RaceTest)CheckDrive();
 }
 void AJDDriver::EndPlay(const EEndPlayReason::Type Why){
+    if(Title){Title->RemoveFromParent();Title=nullptr;}
     if((DriveTest||RaceTest)&&!FinishedTest)WriteReport();
     Super::EndPlay(Why);
 }

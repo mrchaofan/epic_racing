@@ -1,0 +1,35 @@
+TC launch car  0 | first 150 ms mean 24.4% | first 500 ms peak 48.0%, step  7.1 pp, variation  57.0 pp, tread overspeed 3.06 m/s
+TC launch car  1 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
+TC launch car  2 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
+TC launch car  3 | first 150 ms mean  0.0% | first 500 ms peak 34.8%, step  2.6 pp, variation  34.8 pp, tread overspeed 2.87 m/s
+TC launch car  4 | first 150 ms mean  2.1% | first 500 ms peak 37.2%, step  3.6 pp, variation  37.2 pp, tread overspeed 2.89 m/s
+TC launch car  5 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.23 m/s
+TC launch car  6 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.11 m/s
+TC launch car  7 | first 150 ms mean 23.2% | first 500 ms peak 47.7%, step  7.8 pp, variation  59.2 pp, tread overspeed 2.79 m/s
+TC launch car  8 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.11 m/s
+TC launch car  9 | first 150 ms mean 21.5% | first 500 ms peak 55.4%, step  7.0 pp, variation  55.4 pp, tread overspeed 3.49 m/s
+TC launch car 10 | first 150 ms mean 49.0% | first 500 ms peak 78.0%, step 11.5 pp, variation  92.4 pp, tread overspeed 8.03 m/s
+TC launch car 11 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.10 m/s
+TC drive scale: speed, slip, throttle and wheel speed joins, max one-sided slope difference 1.4e-07 PASS
+TC E46 dry launch at 0.25 s: slip 1.387, reduction 43.3%
+TC car 0 grip 1.00 D: slip integral 6.896 -> 1.327, peak trim 50.3%
+TC car 0 grip 1.00 R: slip integral 11.690 -> 1.694, peak trim 54.2%
+TC car 0 grip 0.64 D: slip integral 12.303 -> 2.159, peak trim 74.7%
+TC car 0 grip 0.64 R: slip integral 17.740 -> 2.292, peak trim 73.2%
+TC car 1 grip 1.00 D: slip integral 0.190 -> 0.190, peak trim 0.0%
+TC car 1 grip 1.00 R: slip integral 6.827 -> 1.410, peak trim 44.3%
+TC car 1 grip 0.64 D: slip integral 7.495 -> 1.435, peak trim 55.5%
+TC car 1 grip 0.64 R: slip integral 12.085 -> 2.230, peak trim 64.0%
+TC car 9 grip 1.00 D: slip integral 6.820 -> 1.494, peak trim 59.6%
+TC car 9 grip 1.00 R: slip integral 4.083 -> 0.851, peak trim 41.9%
+TC car 9 grip 0.64 D: slip integral 10.636 -> 2.170, peak trim 73.2%
+TC car 9 grip 0.64 R: slip integral 8.986 -> 1.842, peak trim 66.4%
+TC matched wheel states are symmetric in D/R; opposite rolling wheels do not cut torque
+120 km/h full throttle, grip .32, car 0: uncontrolled 0.243, TC 0.082, consecutive >15% 0.000 s
+120 km/h full throttle, grip .32, car 1: uncontrolled 0.337, TC 0.080, consecutive >15% 0.000 s
+120 km/h full throttle, grip .32, car 9: uncontrolled 0.447, TC 0.084, consecutive >15% 0.000 s
+120 km/h full throttle, grip .32, car 10: uncontrolled 0.301, TC 0.083, consecutive >15% 0.000 s
+40 km/h light powered turn: peak driven-wheel slip 5.2% without torque cut
+40 km/h light powered turn: peak driven-wheel slip 5.2% without torque cut
+E46 donut keys right TC off  : 1072.0 consecutive degrees of powered oversteer
+E46 donut keys right TC sport: 69.2 consecutive degrees of powered oversteer

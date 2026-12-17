@@ -10,7 +10,7 @@ class UMaterialInterface;
 struct FJDTyreTracks {
     void Prepare(AActor* Host);
     void ResetContacts();
-    void Record(const jd::Sim& Car,const jd::Input& Raw,double Dt);
+    void Record(const jd::Sim& Car,const jd::Input& Raw,double Dt,bool westDeck);
     void Render(AActor* Host);
     int32 Segments=0;
     double Deposited[4]{};
@@ -18,7 +18,7 @@ private:
     struct FTip {
         FVector Position=FVector::ZeroVector,Half=FVector::ZeroVector;
         double Distance=0.,Strength=0.;
-        bool Live=false;
+        bool Live=false,WestDeck=false;
     } Contact[4];
     static constexpr int Capacity=192, Count=24;
     struct FTile {

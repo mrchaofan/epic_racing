@@ -1,4 +1,4 @@
-"""Source masks for the E46 optical stack and a thin, dry road film."""
+"""Source masks for the E46 optics and the fleet's dry road film."""
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -57,8 +57,8 @@ edge = (.5+.5*bell(v-.52,.38))*(.43+.57*bell(u-.39,.465))
 optic('Signal',(.422+.116*ridge+.049*line+.46*hot)*edge,
       .53-.137*ridge+.048*line, hot*.36, .68*ridge+.124*line)
 
-# A tile measures 125 cm in local panel space. Fourier synthesis keeps the
-# low contrast haze seamless. Most specks are sub-millimetre clusters.
+# A tile measures 125 cm in body space. Soft veils collect darker silt in
+# clusters, with longer runoff streaks and a finer grain between them.
 size = 1024
 f = np.fft.fftfreq(size)*size
 def haze(width, height):
@@ -67,10 +67,12 @@ def haze(width, height):
     y = np.fft.ifft2(np.fft.fft2(white)*band).real
     return y/y.std()
 
-fine = haze(168,228)
-dry = haze(6,12)*.073 + haze(29,35)*.04 + .055*fine
-flecks = rng.random(dry.shape)**90
-grain = rng.standard_normal(dry.shape)*.049
-density = .42+dry+grain+.49*flecks
-# Single-channel data stored as neutral RGB for colour-independent BC1.
-save('PanelDust',density,density,density)
+cloud = haze(4,6)
+patches = haze(17,25)
+streaks = haze(27,6)
+grain = haze(153,172)
+veil = np.clip(.44+.165*cloud+.112*patches+.069*streaks,0,1)
+flecks = np.clip((haze(76,105)+.44*patches+.28*cloud-1.13)*.72,0,1)
+silt = np.clip(flecks*(.48+.54*veil)+np.maximum(streaks-.72,0)*veil*.095,0,1)
+coverage = np.clip(.19+.71*veil+.29*flecks+.042*grain,0,1)
+save('PanelDust',silt,coverage,coverage)

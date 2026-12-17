@@ -1,4 +1,5 @@
 #include "Street.h"
+#include "ServiceZones.h"
 #include <algorithm>
 #include <utility>
 
@@ -13,7 +14,19 @@ std::vector<int> connect(std::initializer_list<int> stops){
     }
     return full;
 }
+std::vector<int> pathFrom(Node p,bool deck,int dest){
+    auto path=route(nearest(p.x,p.y,deck),dest);
+    if(path.size()<2)return path;
+    const Node a=place(path[0]),b=place(path[1]);
+    // Skip a junction behind us only when already on its outgoing road.
+    // In particular, never cut diagonally onto a ramp from a side street.
+    const double length=dist(a,b);
+    if(dist(p,b)<length && std::abs((p.x-a.x)*(b.y-a.y)-(p.y-a.y)*(b.x-a.x))<length*8.)
+        path.erase(path.begin());
+    return path;
+}
 std::vector<int> sprint(int start){
+    if(start==bridgeMeet)return bridgeCourse();
     if(start==0)return connect({meet(0),nearest(0,-220),nearest(158,-220),nearest(158,-905),nearest(340,-905),meet(1)});
     if(start==1)return connect({meet(1),nearest(495,-1100),nearest(495,-1400),nearest(690,-2650),meet(2)});
     return connect({meet(2),nearest(510,-2790),nearest(-120,-1400),nearest(-120,0),meet(0)});
@@ -22,6 +35,9 @@ std::vector<int> sprint(int start){
 // During an impact the path controller relinquishes the car to its world
 // momentum. Decelerate at the tyres, then progressively recover steering.
 void Bot::impulse(Node velocity,double yawRate,double deltaV){
+    // Ignore resting contacts. A fresh bump restarts the three-second
+    // hold and half-second fade, including on a disabled car.
+    if(deltaV>.55)healthNotice=3.5;
     coast=velocity;
     spinRate=std::clamp(yawRate,-7.,7.);
     const double side=std::abs(velocity.y*std::cos(yaw)-velocity.x*std::sin(yaw));
@@ -43,7 +59,7 @@ bool Bot::recover(double dt,bool parked){
     const double along=(vx*c+vy*s)*factor,side=(vy*c-vx*s)*factor;
     const double slip=side*std::exp(-dt*(skid<.20?13.:2.65));
     coast={along*c-slip*s,along*s+slip*c};
-    p.x+=dt*coast.x;p.y+=dt*coast.y;spin+=dt*along/.33;
+    move({dt*coast.x,dt*coast.y});spin+=dt*along/.33;
     speed=std::max(0.,along);
     skid=std::max(0.,skid-dt);
     if(along<-.25 || std::abs(slip)>.65 || std::abs(spinRate)>.55)skid=std::max(skid,.06);
@@ -54,7 +70,7 @@ void Bot::assign(std::vector<int> ids,bool reset){
     path=std::move(ids);next=0;
     if(path.empty())return;
     if(reset){
-        p=place(path[0]);speed=spin=wait=0;
+        p=place(path[0]);westDeck=westNode(path[0]);speed=spin=wait=0;
         if(path.size()>1)yaw=bearing(p,place(path[1]));
     }
     if(dist(p,place(path[0]))<5)next=1;
@@ -91,10 +107,11 @@ void Bot::drive(double dt,double limit,double lane,double caution,Node obstacle,
     speed+=std::clamp(desired-speed,-dt*(caution+2),dt*(yield?2.2:5.5)*damage.power);
     const double maxRate=std::clamp(9./std::max(1.,speed),.3,1.75);
     yaw+=std::clamp(error,-dt*maxRate,dt*maxRate)*std::min(damage.steering[0],damage.steering[1]);
-    p.x+=speed*dt*std::cos(yaw); p.y+=speed*dt*std::sin(yaw);spin+=speed*dt/.33;
+    move({speed*dt*std::cos(yaw),speed*dt*std::sin(yaw)});spin+=speed*dt/.33;
 }
 Street::Street(){
     cars[0].visible=false;
+    for(int i=scriptedFleet;i<localFleet;++i)cars[i].visible=false;
     cars[1].patrolUnit=1;
     cars[2].patrolUnit=2;
     cars[1].assign(connect({nearest(0,-114),nearest(0,-520),nearest(158,-520),nearest(158,-114),nearest(0,-114)}),true);
@@ -103,24 +120,56 @@ Street::Street(){
     const double ys[]={-520.,132.,-360.,-1100.,-1250.,-220.};
     for(int i=0;i<6;i++){
         double x=xs[i],y=ys[i],x2=x+(i==5?159:180),y2=y+(i==1?-352:280);
-        cars[i+3].assign(connect({nearest(x,y),nearest(x,y2),nearest(x2,y2),nearest(x2,y),nearest(x,y)}),true);
+        cars[i+3].assign(connect({nearest(x,y,false),nearest(x,y2,false),nearest(x2,y2,false),
+                                  nearest(x2,y,false),nearest(x,y,false)}),true);
     }
 }
 void Street::classify(Node p){
     nearby=-1;
-    for(int i=0;i<3;i++)if(dist(p,place(meet(i)))<16)nearby=i;
+    for(int i=0;i<meetingCount;i++)if(westNode(meet(i))==westDeck && dist(p,place(meet(i)))<16)nearby=i;
 }
-void Street::choose(int point){destination=navigationNode(point)<0?-1:point;navTime=0;if(destination<0)nav.clear();}
+void Street::choose(int point){
+    destination=navigationNode(point)<0?-1:point;
+    serviceTarget=-1;navTime=0.;nav.clear();
+}
+void Street::chooseService(int index){
+    choose(-1);
+    if(index>=0 && index<roadsideServiceCount)serviceTarget=index;
+}
 bool Street::enter(Node p){
     classify(p);
     if(racing || nearby<0 || wanted() || heat==Heat::Busted)return false;
-    event=nearby;course=sprint(event);
+    event=nearby;
+    if(lapCount()>1){
+        const auto& lap=loopCourse(event);
+        if(lap.size()<4 || lap.front()!=meet(event) || lap.back()!=lap.front())return false;
+        // The line at the end of each lap is also the start of the next.
+        // Keep one global checkpoint index for timing, navigation and HUD.
+        course=lap;
+        for(int i=1;i<lapCount();++i)course.insert(course.end(),lap.begin()+1,lap.end());
+    }else course=sprint(event);
     if(course.size()<2)return false;
     racing=true;result=Result::NoneYet;timer=report=0;rank=1;countdown=3;winnings=0;checkpoint=1;
-    cars[0].assign(course,true);cars[0].visible=true;
     auto& rival=cars[0];
+    const auto serial=rival.spawnSerial+1;
+    rival=Bot{};
+    rival.spawnSerial=serial;
+    rival.assign(course,true);
+    // Continue west after the finish. Parking at the first intersection
+    // would deadlock the cross street until the player finishes.
+    if(event==bridgeMeet){
+        const auto rollout=route(nearest(bridgeExit.x,bridgeExit.y),meet(1));
+        rival.path.insert(rival.path.end(),rollout.begin(),rollout.end());
+    }
     double sign=(p.x-rival.p.x)*(-std::sin(rival.yaw))+(p.y-rival.p.y)*std::cos(rival.yaw)>0?-1.:1.;
     rival.p.x-=sign*3.2*std::sin(rival.yaw);rival.p.y+=sign*3.2*std::cos(rival.yaw);
+    if(lapCount()>1){
+        // Keep the line a through waypoint even if the rival finishes first.
+        rival.path.push_back(course[1]);
+        rivalCheckpoint=1;
+        rivalLane=sign*1.65;
+        previousPlayer=p;previousRival=rival.p;
+    }
     choose(-1);
     return true;
 }
@@ -135,16 +184,56 @@ void Street::finish(Result outcome){
     }
 }
 void Street::cancel(){finish(Result::Aborted);}
+void Street::returnToMeet(Node p){
+    cancel();
+    for(auto& car:cars)car.healthNotice=0.;
+    course.clear();
+    event=checkpoint=winnings=0;
+    rank=1;
+    countdown=timer=report=0.;
+    result=Result::NoneYet;
+    choose(-1);
+    if(wanted())for(int i=1;i<=policeCount;++i)
+        cars[i].assign(pathFrom(cars[i].p,cars[i].westDeck,meet(i-1)));
+    heat=Heat::Free;
+    heatTime=hidden=arrest=replan=0.;
+    policeCount=1;
+    closestPolice=1e6;
+    lastSeen=p;westDeck=lastSeenDeck=false;
+    observed={};
+    classify(p);
+}
 void Street::updateRoute(Node p){
-    const int dest=racing?course[checkpoint]:navigationNode(destination);
+    const bool circuit=racing && lapCount()>1;
+    if(circuit && westDeck){
+        // Draw at most one circuit. On the last few metres to the stripe,
+        // point through it instead of asking for a U-turn towards its centre.
+        const int gates=gatesPerLap();
+        int first=checkpoint;
+        if(first%gates==0 && dist(p,place(course[first]))<8.)++first;
+        const int last=std::min(int(course.size()),first+gates);
+        const auto& lap=loopCourse(event);
+        const int here=nearest(p.x,p.y,westDeck);
+        if(std::find(lap.begin(),lap.end(),here)!=lap.end()){
+            nav.assign(course.begin()+first,course.begin()+last);
+            return;
+        }
+    }
+    if(!racing && serviceTarget>=0){
+        const auto& zone=serviceZones()[meetingCount+serviceTarget];
+        if(zone.onLayer(westDeck)){
+            if(zone.contains(p)){choose(-1);return;}
+            if(zone.onApproach(p)){nav.clear();return;}
+        }
+    }
+    const int dest=racing?course[checkpoint]:serviceTarget>=0?serviceApproach(serviceTarget,p,westDeck):navigationNode(destination);
     if(dest<0){nav.clear();return;}
-    if(!racing && dist(p,place(dest))<12){choose(-1);return;}
-    nav=route(nearest(p.x,p.y),dest);
-    if(nav.size()>1 && dist(p,place(nav[1]))<dist(place(nav[0]),place(nav[1])))nav.erase(nav.begin());
-    if(racing)nav.insert(nav.end(),course.begin()+checkpoint+1,course.end());
+    if(!racing && serviceTarget<0 && westDeck==westNode(dest) && dist(p,place(dest))<12){choose(-1);return;}
+    nav=pathFrom(p,westDeck,dest);
+    if(racing && !circuit)nav.insert(nav.end(),course.begin()+checkpoint+1,course.end());
 }
 bool Street::againstTraffic(Node p,Node velocity,double speed) const{
-    if(speed<=45./3.6+1e-9)return false;
+    if(westDeck || speed<=45./3.6+1e-9)return false;
     // Match the double-yellow markings and the unmarked junction setbacks
     // in City::road. Smaller roads, alleys and mountain bends are ambiguous.
     auto setback=[](int id){return id==meet(0)||id==meet(1)||id==meet(2)?25.:15.;};
@@ -167,7 +256,7 @@ bool Street::againstTraffic(Node p,Node velocity,double speed) const{
         // A short excursion past a stopped/slow car in the adjacent proper
         // lane is an avoidance manoeuvre. Resume observation once clear.
         for(const auto& other:cars){
-            if(!other.visible || other.speed>=speed || right(other.p)<.5 || right(other.p)>4.5)continue;
+            if(!other.visible || other.westDeck || other.speed>=speed || right(other.p)<.5 || right(other.p)>4.5)continue;
             const double gap=((other.p.x-p.x)*ux+(other.p.y-p.y)*uy)*sign;
             if(gap> -4. && gap<16.)return false;
         }
@@ -181,6 +270,9 @@ void Street::policeImpact(int index,double deltaV,double approach,bool (&sight)[
     if(index<1 || index>2 || deltaV<2.2)return;
     if(heat==Heat::Free && approach>8. && deltaV>=5.2){
         if(index==2){std::swap(cars[1],cars[2]);std::swap(sight[0],sight[1]);}
+        // The contact itself gives a search origin even before the next
+        // sight update, including when the impact occurred on an overpass.
+        lastSeen=cars[1].p;lastSeenDeck=cars[1].westDeck;
         observed={};heat=Heat::Alert;heatTime=hidden=replan=0.;policeCount=1;
     }
     if(wanted()){
@@ -202,7 +294,8 @@ void Street::pursuit(double dt,Node p,Node velocity,bool (&sight)[2]){
         const bool wrongWay=againstTraffic(p,velocity,speed);
         for(int i=0;i<2;i++){
             const Bot& patrol=cars[1+i];
-            const bool watching=patrol.able() && sight[i] && dist(patrol.p,p)<105.;
+            const bool watching=patrol.able() && sight[i] && dist(patrol.p,p)<105. &&
+                                sameLevel(p,westDeck,patrol.p,patrol.westDeck);
             auto& sample=observed[i];
             sample.speeding=watching && speeding ? sample.speeding+dt:0.;
             sample.wrongWay=watching && wrongWay ? sample.wrongWay+dt:0.;
@@ -219,11 +312,11 @@ void Street::pursuit(double dt,Node p,Node velocity,bool (&sight)[2]){
     if(!wanted())return;
     for(int i=0;i<policeCount;i++){
         const double d=dist(cars[1+i].p,p);
-        if(cars[1+i].able() && sight[i] && d<155.){
+        if(cars[1+i].able() && sight[i] && d<155. && sameLevel(p,westDeck,cars[1+i].p,cars[1+i].westDeck)){
             seen=true;closestPolice=std::min(closestPolice,d);
         }
     }
-    if(seen){lastSeen=p;hidden=0;}else hidden+=dt;
+    if(seen){lastSeen=p;lastSeenDeck=westDeck;hidden=0;}else hidden+=dt;
     if(heat==Heat::Alert && heatTime>.9)heat=Heat::Pursuit;
     if(heatTime>12)policeCount=2;
     if(hidden>2.5)heat=Heat::Search;
@@ -236,48 +329,110 @@ void Street::pursuit(double dt,Node p,Node velocity,bool (&sight)[2]){
     }
     if(!wanted()){
         for(int i=1;i<=policeCount;i++){
-            auto q=cars[i].p;
-            cars[i].assign(route(nearest(q.x,q.y),meet(i-1)));
+            cars[i].assign(pathFrom(cars[i].p,cars[i].westDeck,meet(i-1)));
         }
         policeCount=1;
     }
 }
+void Street::advanceCircuit(Node player){
+    const auto& rival=cars[0];
+    const int end=int(course.size()),gates=gatesPerLap();
+    // Normal gates allow a racing line across either lane. At the stripe,
+    // intersect the actual movement with the full-width forward timing line.
+    // Fractions disambiguate a finish within the same physics step.
+    auto pass=[&](int& next,Node& previous,Node current,bool deck){
+        if(next==end)return -1.;
+        if(westNode(course[next])!=deck){previous=current;return 2.;}
+        const Node gate=place(course[next]);
+        double fraction=2.;
+        if(next%gates!=0){
+            if(dist(current,gate)<8.)fraction=1.;
+        }else{
+            const Node from=place(course[next-1]);
+            const double length=dist(from,gate);
+            const Node dir{(gate.x-from.x)/length,(gate.y-from.y)/length};
+            auto along=[&](Node q){return (q.x-gate.x)*dir.x+(q.y-gate.y)*dir.y;};
+            const double a=along(previous),b=along(current);
+            if(a<0. && b>=0.){
+                const double t=-a/(b-a);
+                const double dx=std::lerp(previous.x,current.x,t)-gate.x;
+                const double dy=std::lerp(previous.y,current.y,t)-gate.y;
+                if(std::abs(dx*dir.y-dy*dir.x)<=bridgeHalfWidth)fraction=t;
+            }
+        }
+        previous=current;
+        if(fraction<=1.)++next;
+        return fraction;
+    };
+    const double playerTime=pass(checkpoint,previousPlayer,player,westDeck);
+    const double rivalTime=pass(rivalCheckpoint,previousRival,rival.p,rival.westDeck);
+    if(playerTime<=1.)navTime=0.;
+    if(checkpoint==end){
+        rank=rivalCheckpoint==end && rivalTime<playerTime?2:1;
+        finish(Result::Finished);
+    }else if(rivalCheckpoint!=checkpoint){
+        rank=rivalCheckpoint>checkpoint?2:1;
+    }else if(rival.westDeck!=westDeck){
+        rank=rival.westDeck?2:1;
+    }else{
+        const Node a=place(course[checkpoint-1]),b=place(course[checkpoint]);
+        rank=(rival.p.x-player.x)*(b.x-a.x)+(rival.p.y-player.y)*(b.y-a.y)>0.?2:1;
+    }
+}
 void Street::tick(double dt,Node p,Node velocity,bool (&sight)[2]){
+    for(auto& car:cars)car.ageNotice(dt);
+    const auto obstacle=[&](const Bot& car){return sameLevel(p,westDeck,car.p,car.westDeck)?p:car.p;};
     classify(p); report=std::max(0.,report-dt);
     if(racing){
         if(countdown>0)countdown=std::max(0.,countdown-dt);
-        else{
+        else if(lapCount()>1){
             timer+=dt;
             auto& rival=cars[0];
-            if(!rival.recover(dt))rival.drive(dt,31.,1.45,6.4,p,false);
-            if(dist(p,place(course[checkpoint]))<12){++checkpoint;navTime=0;}
-            rank=(rival.next>checkpoint || (rival.next==checkpoint && !rival.ended() &&
-                dist(rival.p,place(course[checkpoint]))<dist(p,place(course[checkpoint]))))?2:1;
+            if(!rival.recover(dt))rival.drive(dt,25.,rivalLane,6.4,obstacle(rival),false);
+            if(rival.next>=int(course.size()))rival.next-=gatesPerLap();
+            advanceCircuit(p);
+        }else{
+            timer+=dt;
+            auto& rival=cars[0];
+            const double raceLimit=event==bridgeMeet ? bridgeDrivingLimit(rival.p.x):31.;
+            if(!rival.recover(dt))rival.drive(dt,raceLimit,1.45,6.4,obstacle(rival),false);
+            // The bridge has a painted finish. Let the nose reach the line
+            // across either lane instead of awarding the race 12 m early.
+            const Node gate=place(course[checkpoint]);
+            const bool finishLine=event==bridgeMeet && checkpoint+1==int(course.size());
+            const bool passed=finishLine ?
+                std::abs(p.x-gate.x)<=2.4 && std::abs(p.y-gate.y)<=bridgeHalfWidth : dist(p,gate)<12.;
+            if(passed && westNode(course[checkpoint])==westDeck){++checkpoint;navTime=0;}
             if(checkpoint==int(course.size())){
-                if(rival.ended())rank=2;
+                const bool rivalFinished=rival.ended() || (finishLine &&
+                    (rival.next>checkpoint || (rival.next==checkpoint && rival.p.x<=gate.x+2.4)));
+                rank=rivalFinished?2:1;
                 finish(Result::Finished);
+            }else{
+                const Node target=place(course[checkpoint]);
+                rank=(rival.next>checkpoint || (rival.next==checkpoint &&
+                    dist(rival.p,target)<dist(p,target)))?2:1;
             }
         }
     }
     pursuit(dt,p,velocity,sight);
-    for(int i=1;i<int(cars.size());++i){
+    for(int i=1;i<(localTraffic?firstCivilian:scriptedFleet);++i){
         auto& car=cars[i];bool cop=i<=2, chase=cop && i<=policeCount && wanted();
-        if(car.recover(dt))continue;
+        if(!car.visible || car.recover(dt))continue;
         if(chase){
-            // If a much faster car is catching the patrol on the same straight,
-            // make room and let it pass. Directly steering at a target behind
-            // the unit would swing the front wheels across the kerb.
+            // Hold the lane when the target is approaching from behind.
+            // Turning towards it here would send the patrol across the kerb.
             const double speed=std::hypot(velocity.x,velocity.y);
-            if(sight[i-1] && speed>14. && dist(car.p,p)<106.){
+            const bool sees=sight[i-1] && sameLevel(p,westDeck,car.p,car.westDeck);
+            if(sees && speed>14. && dist(car.p,p)<106.){
                 double heading=std::atan2(velocity.y,velocity.x);
                 double ax=velocity.x/speed,ay=velocity.y/speed;
                 double dx=car.p.x-p.x,dy=car.p.y-p.y;
                 double ahead=ax*dx+ay*dy,offset=-ay*dx+ax*dy;
                 if(ahead> -4.8 && std::abs(offset)<4.6 && std::abs(wrap(heading-car.yaw))<.52){
-                    double lane=(offset>=0.?2.58:-2.58);
-                    // Constrain the offset to the current straight. The
-                    // player's line is not necessarily the road centre.
+                    heading=car.yaw;
                     for(const auto& e:roads()){
+                        if(westNode(e.a)!=car.westDeck && westNode(e.b)!=car.westDeck)continue;
                         const Node a=place(e.a),b=place(e.b);
                         const double length=dist(a,b);
                         double ux=(b.x-a.x)/length,uy=(b.y-a.y)/length;
@@ -287,26 +442,19 @@ void Street::tick(double dt,Node p,Node velocity,bool (&sight)[2]){
                         if(ux*ax+uy*ay<0.){ux=-ux;uy=-uy;}
                         double cross=ux*(car.p.y-a.y)-uy*(car.p.x-a.x);
                         if(std::abs(cross)>e.width*.5)continue;
-                        const double margin=e.width*.5-1.3;
-                        lane=offset+std::clamp(cross+lane-offset,-margin,margin)-cross;
                         heading=std::atan2(uy,ux);
                         break;
                     }
-                    double target=heading+std::clamp((lane-offset)*.16,-.24,.24);
-                    car.yaw+=std::clamp(wrap(target-car.yaw),-dt*.83,dt*.83);
-                    car.speed+=std::clamp(7.-car.speed,-dt*4.,dt*3.);
+                    car.yaw+=std::clamp(wrap(heading-car.yaw),-dt*.83,dt*.83);
                     double step=car.speed*dt;
-                    car.p.x+=step*std::cos(car.yaw);car.p.y+=step*std::sin(car.yaw);car.spin+=step/.33;
+                    car.move({step*std::cos(car.yaw),step*std::sin(car.yaw)});car.spin+=step/.33;
                     continue;
                 }
             }
             if(replan<=0){
-                int a=nearest(car.p.x,car.p.y),b=nearest(lastSeen.x,lastSeen.y);
-                auto path=route(a,b);
-                if(path.size()>1 && dist(car.p,place(path[1]))<dist(place(a),place(path[1])))path.erase(path.begin());
-                car.assign(std::move(path));
+                car.assign(pathFrom(car.p,car.westDeck,nearest(lastSeen.x,lastSeen.y,lastSeenDeck)));
             }
-            if(sight[i-1] && dist(car.p,p)<78.){
+            if(sees && dist(car.p,p)<78.){
                 double gap=dist(car.p,p);
                 // Close alongside at speed. Brake before a stopped suspect.
                 double standOff=speed<4.?4.85:std::clamp(4.85-.1*speed,2.1,4.85);
@@ -316,18 +464,19 @@ void Street::tick(double dt,Node p,Node velocity,bool (&sight)[2]){
                 car.speed+=std::clamp(goal-car.speed,-12*dt,6*dt*car.damage.power);
                 car.yaw+=std::clamp(diff,-1.68*dt,1.68*dt)*std::min(car.damage.steering[0],car.damage.steering[1]);
                 double step=car.speed*dt;
-                car.p.x+=step*std::cos(car.yaw);car.p.y+=step*std::sin(car.yaw);car.spin+=step/.33;
-            }else car.drive(dt,37.,0,7.,p,false);
+                car.move({step*std::cos(car.yaw),step*std::sin(car.yaw)});car.spin+=step/.33;
+            }else car.drive(dt,37.,0,7.,obstacle(car),false);
         }else{
             if(car.ended()){
                 if(car.path.size()>1 && car.path.front()==car.path.back())car.next=1;
-                else car.assign(connect({nearest(car.p.x,car.p.y),meet((i+1)%3),meet(i%3)}));
+                else car.assign(connect({nearest(car.p.x,car.p.y,car.westDeck),meet((i+1)%3),meet(i%3)}));
             }
-            car.drive(dt,cop?10.:8.+i*.46,1.65,3.8,p,true);
+            car.drive(dt,cop?10.:8.+i*.46,1.65,3.8,obstacle(car),true);
         }
     }
+    if(localTraffic)driveTraffic(dt,p,velocity);
     if(replan<=0)replan=.75;
     navTime-=dt;
-    if(navTime<=0){updateRoute(p);navTime=.35;}
+    if(navTime<=0){updateRoute(p);navTime=racing && lapCount()>1?.05:.35;}
 }
 }

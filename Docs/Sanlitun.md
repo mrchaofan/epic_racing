@@ -36,6 +36,7 @@
 python3 Scripts/scenery-textures.py
 python3 Scripts/road_pbr.py
 python3 Scripts/road_detail.py
+python3 Scripts/road-weathering.py
 python3 Scripts/skid-texture.py
 python3 Scripts/time-textures.py
 python3 Scripts/city-night-textures.py
@@ -45,11 +46,13 @@ python3 Scripts/headlamp-textures.py
 python3 Scripts/tail-textures.py
 for script in scenery-materials foothills-materials road-materials skid-material \
               day-materials city-night-materials city-spill-material \
-              day-reflections night-optics-import; do
+              building-weathering day-reflections night-optics-import; do
     Scripts/carart-materials.sh "$PWD/Scripts/$script.py" || break
 done
 ```
 
-[道路材质脚本](../Scripts/road-materials.py)只自动导入缺少的道路贴图。若手动修改已有源图，需要在 UE 中重新导入对应纹理。基础沥青法线由最后的 [night-optics-import.py](../Scripts/night-optics-import.py) 单独刷新。只调整该法线时，运行 `python3 Scripts/road_pbr.py --tarmac-normal-only` 和 `Scripts/carart-materials.sh "$PWD/Scripts/tarmac-normal.py"` 即可。
+道路材质脚本会刷新 `T_JDRoadWeather` 遮罩。其他既有道路贴图的源图若有变更，需要在 UE 中重新导入。基础沥青法线由 `night-optics-import.py` 单独刷新。只调整该法线时，运行 `python3 Scripts/road_pbr.py --tarmac-normal-only` 和 `Scripts/carart-materials.sh "$PWD/Scripts/tarmac-normal.py"` 即可。[道路材质脚本](../Scripts/road-materials.py) · [沥青法线导入](../Scripts/night-optics-import.py)
+
+如果重建了 798 厂房、咖啡店或涂鸦墙的原始材质，请在这些材质就绪后再执行 `building-weathering.py`。[建筑材质脚本](../Scripts/building-weathering.py)
 
 原始作者和来源见[车辆](../References/Vehicles/Credits.md)、[沥青](../References/Asphalt/Credits.md)、[建筑](../Data/CityReference/sources.json)、[景观](../Data/Scenery/sources.json)和[天空与反射](../Data/Lighting/day-sources.json)。复查独立包时，`Scripts/check-package.sh drive` 记录起步和倒车，`cycle` 记录昼夜变化，`survey` 与 `night` 分别采集固定机位。常规驾驶界面与专用巡览机位的区别见[取景脚本](../Source/JingDrive/Review.cpp)。构建步骤见 [README](../README.md)，最新试驾、制动和性能结果见[验收记录](Validation.md)。

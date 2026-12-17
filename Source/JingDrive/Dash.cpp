@@ -1,5 +1,8 @@
 #include "Dash.h"
 #include "Driver.h"
+#include "ImageUtils.h"
+#include "Engine/Texture2D.h"
+#include "ServiceZones.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Fonts/FontMeasure.h"
 #include "Fonts/CompositeFont.h"
@@ -24,14 +27,21 @@ const Ink Paper=Ink::FromSRGBColor(FColor(248,248,249)),
     Lime=Ink::FromSRGBColor(FColor(125,239,39)),
     ActiveArc=Ink::FromSRGBColor(FColor(155,249,91)),
     Route=Ink::FromSRGBColor(FColor(110,232,46)),
+    Service=Ink::FromSRGBColor(FColor(68,237,196)),
     Amber=Ink::FromSRGBColor(FColor(255,188,93)),
     Cool=Ink::FromSRGBColor(FColor(97,172,242)),
     Hot=Ink::FromSRGBColor(FColor(255,84,94)),
     InkBlack=Ink::FromSRGBColor(FColor(15,21,25)),
     Panel(.012f,.031f,.022f,.65f), Grid(.34f,.51f,.42f,.32f);
 constexpr float CornerWidth=214.f, CornerInset=36.f, CornerTop=32.f;
-const TCHAR* const Places[]={TEXT("三里屯"),TEXT("望京"),TEXT("长城观景台"),TEXT("798 艺术区"),TEXT("漂移练习场"),TEXT("清除导航")};
-const TCHAR* const Events[]={TEXT("北上望京"),TEXT("燕山逐峰"),TEXT("归城下坡")};
+const TCHAR* const Places[]={TEXT("三里屯"),TEXT("望京"),TEXT("长城观景台"),TEXT("798 艺术区"),
+    TEXT("漂移练习场"),TEXT("东环高架入口"),TEXT("西城立交 · 北环"),TEXT("西城立交 · 南环")};
+struct EventLabels { const TCHAR* name; const TCHAR* place; };
+const EventLabels Events[]={{TEXT("北上望京"),Places[0]},{TEXT("燕山逐峰"),Places[1]},
+    {TEXT("归城下坡"),Places[2]},{TEXT("东环高架冲刺"),TEXT("798 东口")},
+    {TEXT("西城立交北环"),TEXT("2 圈")},{TEXT("西城立交南环"),TEXT("2 圈")}};
+static_assert(UE_ARRAY_COUNT(Places)==jd::destinationCount);
+static_assert(UE_ARRAY_COUNT(Events)==jd::meetingCount);
 Pt ray(float r,float a) {return Pt(std::cos(a)*r,std::sin(a)*r);}
 Ink alpha(Ink c,float a) { c.A=a; return c; }
 FString raceTime(double d) {
@@ -325,13 +335,39 @@ struct Surface {
         b=a+v*right; a+=v*left;
         return true;
     }
+    void lapIcon(Pt p,Ink tone){
+        arc(p,9.f,-Pi*.32f,Pi*1.42f,tone,1.9f);
+        path({p+Pt(-5,-13),p+Pt(1,-9),p+Pt(-5,-5)},tone,1.9f);
+    }
+    static constexpr int ClearRoute=jd::destinationCount+jd::roadsideServiceCount;
+    void placeIcon(int i,Pt p,Ink tone){
+        if(i==ClearRoute)crossIcon(p,tone);
+        else if(i>=jd::destinationCount)wrench(p,tone);
+        else if(i==jd::northLoopDestination || i==jd::southLoopDestination)lapIcon(p,tone);
+        else if(i==4)driftIcon(p,tone);
+        else if(i==3)galleryIcon(p,tone);
+        else flag(p-Pt(7,0),tone,.76f);
+    }
+    jd::Node waypoint(int i) const {
+        if(i<jd::destinationCount)return jd::place(jd::navigationNode(i));
+        return jd::serviceZones()[jd::meetingCount+i-jd::destinationCount].centre;
+    }
+    FString placeName(int i) const {
+        if(i==ClearRoute)return TEXT("清除导航");
+        if(i<jd::destinationCount)return i==3?TEXT("798 艺术区 · 刺猬咖啡"):Places[i];
+        return UTF8_TO_TCHAR(jd::serviceZones()[jd::meetingCount+i-jd::destinationCount].name);
+    }
+    int navCount() const {return int(street.nav.size())+int(street.serviceTarget>=0);}
+    jd::Node navPoint(int i) const {
+        return i<int(street.nav.size())?jd::place(street.nav[i]):waypoint(jd::destinationCount+street.serviceTarget);
+    }
     void map(bool full) {
         const Pt center(full?w*.43f:139.f,full?h*.5f:h-153.f);
         constexpr float radius=100.f;
-        float zoom=full ? FMath::Min((h-145)/3380.f,(w*.57f-568)/880.f):.42f;
+        float zoom=full ? FMath::Min((h-130)/3480.f,(w-700.f)/3060.f):.42f;
         float spin=full ? 0.f:float(-car.yaw)-Pi*.5f;
         Pt ex=ray(zoom,spin),ey(-ex.Y,ex.X);
-        jd::Node origin=full ? jd::Node{0,-1150}:pos;
+        jd::Node origin=full ? jd::Node{200,-1160}:pos;
         auto project=[&](jd::Node p){return center+ex*float(p.x-origin.x)+ey*float(p.y-origin.y);};
         auto road=[&](Pt a,Pt b,Ink c,float size) {
             if(full || clip(a,b,center,radius-size*.5f)) line(a,b,c,size);
@@ -340,10 +376,10 @@ struct Surface {
         if(full){
             box(0,0,w,h,alpha(Panel,.91f));
             ++layer;
-            for(int i=-4;i<=4;i++)
+            for(int i=-4;i<=6;i++)
                 line(project({i*250.,-2860}),project({i*250.,524}),alpha(Quiet,.065f));
             for(int i=-11;i<=1;i++)
-                line(project({-960,i*250.}),project({1090,i*250.}),alpha(Quiet,.065f));
+                line(project({-960,i*250.}),project({1500,i*250.}),alpha(Quiet,.065f));
             label(project({-840,-820}).X,project({-840,-820}).Y,TEXT("老城"),12,Quiet);
             label(project({-610,-2680}).X,project({-610,-2680}).Y,TEXT("燕山"),12,Quiet);
             float x=73,y=h-88;
@@ -366,14 +402,24 @@ struct Surface {
             auto a=jd::place(r.a),b=jd::place(r.b);
             if(!full && (std::min(a.x,b.x)>pos.x+260 || std::max(a.x,b.x)<pos.x-260 ||
                          std::min(a.y,b.y)>pos.y+260 || std::max(a.y,b.y)<pos.y-260))continue;
-            road(project(a),project(b),alpha(Quiet,full?.55f:r.width>=14?.36f:.25f),
-                 float(r.width)*(full?.152f:.38f));
+            const bool overpass=r.elevated && r.run!=jd::BridgeRun::East;
+            const bool otherLayer=!full && overpass!=street.westDeck;
+            const Ink tone=r.elevated?alpha(Paper,full?.86f:otherLayer?.19f:.64f):
+                alpha(Quiet,full?.55f:otherLayer?.11f:r.width>=14?.36f:.25f);
+            const float thickness=float(r.width)*(full?.152f:.38f);
+            const int pieces=r.curved?5:1;
+            Pt last=project(a);
+            for(int k=1;k<=pieces;++k){
+                const Pt next=project(k==pieces?b:jd::roadPoint(r,double(k)/pieces));
+                road(last,next,tone,thickness);
+                last=next;
+            }
         }
         ++layer;
         auto route=[&](Ink colour,float width){
             Pt previous=project(pos);
-            for(int id:street.nav){
-                Pt target=project(jd::place(id));
+            for(int i=0;i<navCount();++i){
+                Pt target=project(navPoint(i));
                 road(previous,target,colour,width);
                 previous=target;
             }
@@ -381,33 +427,40 @@ struct Surface {
         if(!full)route(alpha(Route,.19f),9.f);
         route(Route,full?3.2f:4.1f);
         ++layer;
-        for(int i=0;i<jd::destinationCount;i++) {
-            Pt q=project(jd::place(jd::navigationNode(i)));
-            if (!inside(q,13) || (!full && (q-center).Size()<24)) continue;
-            bool selected=full ? driver.MapTarget==i:street.destination==i;
-            if(full) {
-                if(selected) arc(q,24,0,2*Pi,Lime,2);
-                disc(q,17,InkBlack);
+        const int chosen=full?driver.MapTarget:street.serviceTarget>=0?
+            jd::destinationCount+street.serviceTarget:street.destination;
+        if(full && (chosen==jd::northLoopDestination || chosen==jd::southLoopDestination)){
+            const auto& lap=jd::loopCourse(chosen==jd::northLoopDestination?jd::northLoopMeet:jd::southLoopMeet);
+            for(int i=1;i<int(lap.size());++i)
+                line(project(jd::place(lap[i-1])),project(jd::place(lap[i])),Lime,3.f);
+        }
+        for(int i=0;i<ClearRoute;++i){
+            Pt q=project(waypoint(i));
+            const bool selected=i==chosen,service=i>=jd::destinationCount;
+            if(!inside(q,14) || (!full && (q-center).Size()<23))continue;
+            const bool upper=i==jd::northLoopDestination || i==jd::southLoopDestination;
+            if(!full && !selected && upper!=street.westDeck)continue;
+            const Ink tone=selected?Lime:service?Service:Paper;
+            if(selected)arc(q,full?20.f:15.f,0,2*Pi,Lime,1.9f);
+            const bool occupied=(project(pos)-q).Size()<19;
+            if(!occupied){
+                disc(q,service?11.5f:13.f,InkBlack);
                 ++layer;
-                bool occupied=(project(pos)-q).Size()<19;
-                if (!occupied) {
-                    if(i==4)driftIcon(q,selected?Lime:Paper);
-                    else if(i==3)galleryIcon(q,selected?Lime:Paper);
-                    else flag(q-Pt(10,0),selected?Lime:Paper);
-                }
-                const float labelX=FMath::Max(q.X+32,project({1060.,0}).X);
-                float labelW=i==2 ? 119.f:(i>=3?110.f:88.f);
-                line(q+Pt(selected ? 24:17,0),Pt(labelX-2,q.Y),alpha(Quiet,.45f));
-                box(labelX-2,q.Y-16,labelW,32,alpha(InkBlack,.9f),true);
-                ++layer;
-                label(labelX+6,q.Y,Places[i],14,selected?Lime:Paper);
-            } else {
-                if(i==4){disc(q,13,InkBlack);driftIcon(q,selected?Lime:Paper);continue;}
-                if(i==3){disc(q,13,InkBlack);galleryIcon(q,selected?Lime:Paper);continue;}
-                disc(q,8,InkBlack);
-                arc(q,7,0,2*Pi,selected?Lime:Paper,1.7f);
-                if(selected)disc(q,3,Lime);
+                placeIcon(i,q,tone);
             }
+        }
+        // Keep unselected pins compact. Only the highlighted destination
+        // gets a callout, leaving the closely spaced junctions legible.
+        if(full && chosen>=0 && chosen<ClearRoute){
+            const Pt q=project(waypoint(chosen));
+            const bool west=chosen==jd::northLoopDestination || chosen==jd::southLoopDestination ||
+                            chosen==jd::destinationCount+1;
+            const float dx=chosen==3?-201.f:west?-154.f:26.f;
+            const float width=chosen==3?175.f:128.f;
+            ++layer;
+            box(q.X+dx,q.Y-15,width,30,alpha(InkBlack,.94f),true);
+            ++layer;
+            label(q.X+dx+width*.5f,q.Y,placeName(chosen),14,Lime,.5f,TEXT("Regular"),width-10);
         }
         ++layer;
         for(int i=0;i<=2;i++) {
@@ -428,36 +481,35 @@ struct Surface {
         ++layer;
         arrow(project(pos),float(car.yaw)+spin,full ? 12:13,Paper);
         if(full) {
-            float x=w-405,y=h*.5f-188;
+            const float x=w-405,y=h*.5f-335;
+            constexpr float stride=34.f;
+            const float footer=y+117.f+stride*ClearRoute;
             label(x,y,TEXT("目的地"),20,Paper);
             label(x+129,y,clockText(),17,Quiet,.5f,TEXT("Time"));
             label(x+327,y,FString::Printf(TEXT("%d CR"),street.credits),14,Lime,1,TEXT("Bold"));
-            line(Pt(x,y+32),Pt(x+327,y+32),Grid);
-            for(int i=0;i<=jd::destinationCount;i++) {
-                bool selected=i==driver.MapTarget;
-                float k=y+59+43*i;
-                if(selected) {box(x-10,k-21,350,42,alpha(Lime,.10f),true);box(x-10,k-20,3,40,Lime);}
+            line(Pt(x,y+28),Pt(x+327,y+28),Grid);
+            for(int i=0;i<=ClearRoute;i++){
+                const bool selected=i==driver.MapTarget;
+                const bool service=i>=jd::destinationCount && i<ClearRoute;
+                const float k=y+53+stride*i+(i>=jd::destinationCount?12.f:0.f);
+                if(i==jd::destinationCount)line(Pt(x,k-23),Pt(x+327,k-23),Grid);
+                if(selected){box(x-10,k-16,350,32,alpha(Lime,.12f),true);box(x-10,k-16,3,32,Lime);}
                 ++layer;
-                if(i!=jd::destinationCount) {
-                    if(i==4)driftIcon(Pt(x+17,k),selected?Lime:Quiet);
-                    else if(i==3)galleryIcon(Pt(x+17,k),selected?Lime:Quiet);
-                    else flag(Pt(x+7,k),selected?Lime:Quiet);
-                    label(x+323,k,distance(jd::dist(pos,jd::place(jd::navigationNode(i)))),13,Quiet,1);
-                } else {
-                    line(Pt(x+9,k-8),Pt(x+25,k+8),Quiet,2);
-                    line(Pt(x+25,k-8),Pt(x+9,k+8),Quiet,2);
-                }
-                label(x+48,k,i==3?TEXT("798 艺术区 · 刺猬咖啡"):Places[i],15,selected ? Paper:Quiet,0,TEXT("Regular"),205);
+                placeIcon(i,Pt(x+17,k),selected?Lime:service?Service:Quiet);
+                label(x+48,k,placeName(i),15,selected?Paper:Quiet,0,TEXT("Regular"),205);
+                if(i!=ClearRoute)label(x+323,k,distance(jd::dist(pos,waypoint(i))),13,Quiet,1);
             }
-            line(Pt(x,y+308),Pt(x+327,y+308),Grid);
+            line(Pt(x,footer-29),Pt(x+327,footer-29),Grid);
             if(!street.racing){
-                key(x,y+348,TEXT("F"),TEXT("X")); checkIcon(Pt(x+43,y+348),Lime);
-            }else flag(Pt(x+10,y+348),Lime,.74f);
-            key(x+86,y+348,TEXT("X"),TEXT("B")); backIcon(Pt(x+129,y+348),Paper);
-            garageIcon(Pt(84,h-202),Quiet);
-            flag(Pt(75,h-163),Lime);
-            label(112,h-202,TEXT("集结点车库免费维修"),12,Quiet);
-            label(112,h-163,TEXT("冲刺起点"),12,Quiet);
+                key(x,footer,TEXT("F"),TEXT("X")); checkIcon(Pt(x+43,footer),Lime);
+            }else flag(Pt(x+10,footer),Lime,.74f);
+            key(x+86,footer,TEXT("X"),TEXT("B")); backIcon(Pt(x+129,footer),Paper);
+            wrench(Pt(84,h-238),Service);
+            flag(Pt(75,h-200),Paper);
+            lapIcon(Pt(84,h-162),Lime);
+            label(112,h-238,TEXT("驶过自动维修"),13,Quiet);
+            label(112,h-200,TEXT("冲刺起点"),13,Quiet);
+            label(112,h-162,TEXT("立交环赛"),13,Quiet);
         } else {
             Pt north=center-ray(radius-12,spin+Pi*.5f);
             disc(north,10,InkBlack); ++layer;
@@ -477,14 +529,14 @@ struct Surface {
         }
     }
     void navigation(){
-        if(street.nav.empty() || street.countdown>0)return;
+        if(!navCount() || street.countdown>0)return;
         // Keep straight approach segments until the first turn the driver needs.
         jd::Node prev=pos;
         float heading=0.f,turn=0.f;
         double meters=0.;
         bool finish=true;
-        for(int id:street.nav){
-            const auto p=jd::place(id);
+        for(int i=0;i<navCount();++i){
+            const auto p=navPoint(i);
             const double span=jd::dist(prev,p);
             if(span<1.)continue;
             const float next=float(jd::bearing(prev,p));
@@ -503,7 +555,8 @@ struct Surface {
         const float x=w*.5f,y=CornerTop+25.f;
         box(x-80,CornerTop,160,50,Panel,true);
         ++layer;
-        if(finish)flag(Pt(x-59,y),Lime,.97f);
+        if(finish && street.serviceTarget>=0)wrench(Pt(x-53,y),Service);
+        else if(finish)flag(Pt(x-59,y),Lime,.97f);
         else turnIcon(Pt(x-53,y),turn);
         label(x+17,y,distance(meters),23.f,Paper,.5f,TEXT("Bold"),101.f);
     }
@@ -530,8 +583,11 @@ struct Surface {
             trophyIcon(Pt(x+19,y+22),Lime);
             label(x+34,y+23,FString::FromInt(street.rank),25.f,Paper,0,TEXT("Dial"));
             label(x+52,y+26,TEXT("/2"),15.f,Quiet,0,TEXT("Dial"));
-            flag(Pt(right-88,y+22),Lime,.59f);
-            label(right-14,y+22,FString::Printf(TEXT("%d / %d"),done,total),16.f,Paper,1,TEXT("Bold"));
+            const bool circuit=street.lapCount()>1;
+            if(circuit)lapIcon(Pt(right-76,y+22),Lime);
+            else flag(Pt(right-88,y+22),Lime,.59f);
+            label(right-14,y+22,FString::Printf(TEXT("%d / %d"),circuit?street.currentLap():done,
+                  circuit?street.lapCount():total),16.f,Paper,1,TEXT("Bold"));
             timingIcon(Pt(x+21,y+53),Lime);
             label(right-15,y+55,raceTime(street.timer),28.f,Paper,1,TEXT("Dial"));
             const double best=street.best[street.event];
@@ -574,9 +630,15 @@ struct Surface {
             const int i=street.nearby;
             box(left,y,271,83,Panel,true);
             ++layer;
-            flag(Pt(left+18,y+25),Lime,.78f);
-            label(left+45,y+24,Events[i],17.f);
-            label(left+254,y+25,Places[i],12.f,Quiet,1.f);
+            if(i==jd::northLoopMeet || i==jd::southLoopMeet)lapIcon(Pt(left+25,y+25),Lime);
+            else flag(Pt(left+18,y+25),Lime,.78f);
+            if(i==jd::northLoopMeet || i==jd::southLoopMeet){
+                const auto& lap=jd::loopCourse(i);
+                const double offset=jd::wrap(jd::bearing(jd::place(lap[0]),jd::place(lap[1]))-car.yaw);
+                arrow(Pt(left+239,y+64),float(offset)-Pi*.5f,9.f,std::abs(offset)>1.57?Amber:Lime);
+            }
+            label(left+45,y+24,Events[i].name,17.f);
+            label(left+254,y+25,Events[i].place,12.f,Quiet,1.f);
             line(Pt(left+16,y+45),Pt(left+254,y+45),Grid);
             if(std::abs(car.u)<2.){
                 key(left+16,y+64,TEXT("F"),TEXT("X"));
@@ -604,19 +666,18 @@ struct Surface {
         if(street.heat==Heat::Free)return;
         const float x=cornerLeft(),y=heatTop();
         const bool searching=street.heat==Heat::Search;
-        const bool escaped=street.heat==Heat::Escaped,caught=street.heat==Heat::Busted;
+        const bool escaped=street.heat==Heat::Escaped;
         // Read-only intensity: detection = 1, pursuit = 2, backup = +1,
         // sustained pursuit after 24 s = +1, peak near arrest or after 36 s = 5.
-        const int active=escaped?0:caught?5:street.heat==Heat::Alert?1:
+        const int active=escaped?0:street.heat==Heat::Alert?1:
             street.arrest>=1.5||street.heatTime>=36.?5:
             2+(street.policeCount>1?1:0)+(street.heatTime>=24.?1:0);
-        const Ink accent=caught?Hot:searching?alpha(Lime,.54f):Lime;
+        const Ink accent=searching?alpha(Lime,.54f):Lime;
         for(int i=0;i<5;++i)
             star(Pt(rightEdge()-15.f-34.f*(4-i),y+15.f),14.f,i<active?accent:Quiet,i<active);
         if(escaped)checkIcon(Pt(x+29,y+15),Lime);
-        if(caught)crossIcon(Pt(x+29,y+15),Hot);
         const float progress=searching?FMath::Clamp(float((11.-street.hidden)/8.5),0.f,1.f):
-            caught?1.f:FMath::Clamp(float(street.arrest/3.),0.f,1.f);
+            FMath::Clamp(float(street.arrest/3.),0.f,1.f);
         const float trackWidth=168.f;
         const float start=rightEdge()-trackWidth;
         line(Pt(start,y+36),Pt(rightEdge(),y+36),alpha(InkBlack,.57f),3.f);
@@ -625,7 +686,7 @@ struct Surface {
             line(Pt(start,y+36),Pt(start+trackWidth*progress,y+36),accent,1.8f);
     }
     void gameMenu(){
-        constexpr float width=430.f,height=406.f;
+        constexpr float width=430.f,height=459.f;
         const float left=(w-width)*.5f,top=(h-height)*.5f,right=left+width;
         box(0,0,w,h,alpha(InkBlack,.61f));
         ++layer;
@@ -640,12 +701,12 @@ struct Surface {
         line(Pt(left+24,top+64),Pt(right-24,top+64),Grid);
 
         const TCHAR* const rows[]={TEXT("继续游戏"),TEXT("牵引力控制 (TC)"),TEXT("车身稳定控制 (ESC)"),
-            TEXT("防抱死制动 (ABS)"),TEXT("退出游戏")};
+            TEXT("防抱死制动 (ABS)"),TEXT("返回集结中心"),TEXT("退出游戏")};
         const bool enabled[]={car.tc.enabled,car.escEnabled,car.absEnabled};
         for(int i=0;i<UE_ARRAY_COUNT(rows);++i){
             const float y=top+97.f+53.f*i;
             const bool selected=driver.GameMenuRow==i;
-            const bool exit=i==4;
+            const bool exit=i==5;
             const Ink accent=exit?Hot:Lime;
             const Ink tone=selected?accent:Quiet;
             if(selected){
@@ -668,13 +729,16 @@ struct Surface {
                     path({p+Pt(-1,-9),p+Pt(-8,-9),p+Pt(-8,9),p+Pt(-1,9)},tone,1.7f);
                     line(p+Pt(-3,0),p+Pt(10,0),tone,1.7f);
                     path({p+Pt(5,-5),p+Pt(10,0),p+Pt(5,5)},tone,1.7f);
+                }else if(i==4){
+                    garageIcon(p,tone);
+                    if(!driver.Pad)key(right-83,y,TEXT("Home"),TEXT(""),56.f,TEXT("ReturnToMeet"));
                 }else path({p+Pt(-4,-8),p+Pt(8,0),p+Pt(-4,8),p+Pt(-4,-8)},tone,1.8f);
             }
             label(left+74,y,rows[i],17,selected?Paper:Quiet,0,selected?TEXT("Bold"):TEXT("Regular"));
         }
 
-        line(Pt(left+24,top+341),Pt(right-24,top+341),Grid);
-        const float footer=top+373.f;
+        line(Pt(left+24,top+394),Pt(right-24,top+394),Grid);
+        const float footer=top+426.f;
         key(left+25,footer,TEXT("↑"),TEXT("↑"),23,TEXT("Up"));
         key(left+52,footer,TEXT("↓"),TEXT("↓"),23,TEXT("Down"));
         label(left+86,footer,TEXT("选择"),12,Quiet);
@@ -682,6 +746,34 @@ struct Surface {
         label(left+197,footer,TEXT("确认"),12,Quiet);
         key(left+270,footer,TEXT("X"),TEXT("B"));
         label(left+308,footer,TEXT("返回"),12,Quiet);
+    }
+    void respawnNotice(const FSlateBrush& card){
+        const bool wreck=driver.Wrecked();
+        box(0,0,w,h,Ink::Black);
+        ++layer;
+        if(!card.GetResourceObject()){
+            label(w*.5f,h*.44f,wreck?TEXT("WRECKED"):TEXT("BUSTED"),64,Lime,.5f,TEXT("Dial"));
+            label(w*.5f,h*.53f,TEXT("即将返回集结中心"),18,Paper,.5f);
+            box(w*.38f,h*.58f,w*.24f*driver.RespawnProgress(),4,Lime);
+            return;
+        }
+        // Both supplied images are 1672 x 941. Keep the title and the car
+        // intact even on tall windows. Only replace the baked progress strip.
+        constexpr float width=1672.f,height=941.f;
+        const float ratio=FMath::Min(w/width,h/height);
+        const float left=.5f*(w-width*ratio),top=.5f*(h-height*ratio);
+        Draw::MakeBox(list,layer,geom(left,top,width*ratio,height*ratio),&card);
+        const float x=left+(wreck?666.f:168.f)*ratio;
+        const float y=top+(wreck?357.f:450.f)*ratio;
+        const float span=(wreck?340.f:306.f)*ratio;
+        ++layer;
+        box(x-2*ratio,y-2*ratio,span+4*ratio,12*ratio,Ink::FromSRGBColor(wreck?FColor(27,29,29):FColor(7,9,10)));
+        ++layer;
+        box(x,y,span,8*ratio,Ink::FromSRGBColor(FColor(104,108,106)),true);
+        ++layer;
+        box(x+1.6f*ratio,y+1.6f*ratio,span-3.2f*ratio,4.8f*ratio,Ink::FromSRGBColor(FColor(23,26,25)),true);
+        ++layer;
+        box(x,y,span*driver.RespawnProgress(),8*ratio,Ink::FromSRGBColor(FColor(113,249,0)),true);
     }
     void garage(){
         const auto& look=driver.Look;
@@ -785,7 +877,8 @@ struct Surface {
         if(driver.GameMenu){gameMenu();return;}
         if(driver.Garage){garage();return;}
         if(driver.Map){map(true);return;}
-        map(false);
+        nearbyHealth();
+        ++layer; map(false);
         ++layer; dial();
         ++layer; condition();
         ++layer; event();
@@ -810,6 +903,22 @@ struct Surface {
 }
 void UJDDash::NativeConstruct(){
     Super::NativeConstruct();
+    // Art is staged as UFS. Decode once before driving, never on collision.
+    auto prepare=[](FSlateBrush& brush,const TCHAR* file){
+        if(brush.GetResourceObject())return;
+        const FString path=FPaths::ProjectContentDir()/TEXT("Art/Respawn")/file;
+        UTexture2D* texture=FImageUtils::ImportFileAsTexture2D(path);
+        if(!texture){
+            UE_LOG(LogTemp,Error,TEXT("JD respawn image missing %s"),file);
+            return;
+        }
+        brush.SetResourceObject(texture);
+        brush.DrawAs=ESlateBrushDrawType::Image;
+        brush.SetImageSize(FVector2f(texture->GetSizeX(),texture->GetSizeY()));
+        UE_LOG(LogTemp,Display,TEXT("JD respawn image %s %d x %d"),file,texture->GetSizeX(),texture->GetSizeY());
+    };
+    prepare(WreckedCard,TEXT("Wrecked.png"));
+    prepare(BustedCard,TEXT("Busted.png"));
     SetVisibility(ESlateVisibility::HitTestInvisible);
     ForceVolatile(true);
 }
@@ -817,8 +926,9 @@ int32 UJDDash::NativePaint(const FPaintArgs& Args,const FGeometry& Area,const FS
         FSlateWindowElementList& Out,int32 Layer,const FWidgetStyle& Style,bool Enabled) const {
     int32 top=Super::NativePaint(Args,Area,Clip,Out,Layer,Style,Enabled);
     const auto* d=Cast<AJDDriver>(GetOwningPlayerPawn());
-    if(!d || (d->Clean && !d->GameMenu))return top;
+    if(!d || d->OnTitle() || (d->Clean && !d->GameMenu && !d->Respawning()))return top;
     jd_dash::Surface hud(Area,Out,top+1,*d);
-    hud.render();
+    if(d->Respawning())hud.respawnNotice(d->Wrecked()?WreckedCard:BustedCard);
+    else hud.render();
     return hud.layer;
 }

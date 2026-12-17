@@ -1,8 +1,9 @@
 // Builder helpers. Tapered woody forks, independent seed per tree and regionally
 // batched crowns keep edits to leaf density out of the road layout RNG.
-struct Grove {Elevation wood,leaves;};
+struct Grove {Elevation wood,leaves;TArray<int32> fixtures;};
 TMap<FIntPoint,Grove> groves;
 Grove& grove(FVector p) {
+    if(activeFixture!=INDEX_NONE)p=props.fixtures[activeFixture].base*.01;
     return groves.FindOrAdd(FIntPoint(FMath::FloorToInt(p.X/96.),FMath::FloorToInt(p.Y/96.)));
 }
 void limb(FVector a,FVector b,double r0,double r1) {
@@ -102,5 +103,6 @@ void plant(AActor* owner){
         }
         owner->AddInstanceComponent(g);
         g->RegisterComponent();
+        for(int32 index:tile.Value.fixtures)props.fixtures[index].canopy=g;
     }
 }

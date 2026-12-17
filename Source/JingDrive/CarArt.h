@@ -16,7 +16,7 @@ public:
     void Build(AActor* Owner, USceneComponent* Parent, int Model=0, int Style=0);
     void SetStreetProbe(UTexture* Probe);
     void SetNight(float Darkness);
-    void Pose(float Steer, float Pitch, float Roll, const double* Spin);
+    void Pose(float Steer, float Pitch, float Roll, const double* Spin,const double* Travel=nullptr);
     void PatrolPose(double Time,double Yaw,double Speed,double Spin);
     void Customize(int Paint, int Rims, bool Wing);
     void Siren(bool On, bool Phase);
@@ -35,6 +35,7 @@ private:
     UMaterialInstanceDynamic* Stripe=nullptr;
     void UpdateBeams(float Power);
     USceneComponent *Knuckle[4]={}, *Rotor[4]={}, *RimMesh[4][3]={};
+    double HubHeight=0.;
     UMaterialInstanceDynamic *Coat=nullptr, *RimFinish=nullptr, *Stop=nullptr, *Optic=nullptr, *Beacon[2]={};
     TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> ProbeMaterials;
     TWeakObjectPtr<UMaterialInstanceDynamic> Reverse, PlateLamp;

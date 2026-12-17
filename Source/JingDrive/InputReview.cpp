@@ -1,4 +1,7 @@
 #include "Driver.h"
+#include "TitleScreen.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Engine/World.h"
 #include "Engine/GameViewportClient.h"
 #include "Kismet/GameplayStatics.h"
@@ -106,6 +109,19 @@ void AJDDriver::CheckInputs(){
     Key(456,EKeys::SpaceBar,9);
     if(KeyFrame==462)Claim(Raw.handbrake>.9,TEXT("space handbrake"));
     Key(470,EKeys::W,140);Key(470,EKeys::S,150);
+    // Keyboard pedals keep the keyboard prompts active. Steering still
+    // reads the full stick range and uses only its own 8.5% dead zone.
+    Axis(480,EKeys::Gamepad_LeftX,.10f,8);
+    Axis(489,EKeys::Gamepad_LeftX,-.10f,8);
+    Axis(498,EKeys::Gamepad_LeftX,.06f,8);
+    Axis(507,EKeys::Gamepad_LeftX,-.42f,20);
+    Key(509,EKeys::D,8);
+    if(KeyFrame==485)Claim(Raw.gamepad && Raw.steer>.09 && Car.steer>0.,TEXT("small right stick with keyboard pedals"));
+    if(KeyFrame==494)Claim(Raw.gamepad && Raw.steer<-.09 && Car.steer<0.,TEXT("small left stick with keyboard pedals"));
+    if(KeyFrame==503)Claim(Raw.steer>.05 && Car.steer==0.,TEXT("stick centre dead zone"));
+    if(KeyFrame==514)Claim(!Raw.gamepad && Raw.steer>.99 && Car.steer>0.,TEXT("keyboard overrides opposing stick"));
+    if(KeyFrame==522)Claim(Raw.gamepad && Raw.steer<-.4 && Car.steer<0.,TEXT("stick takes over after key release"));
+    if(KeyFrame==533)Claim(Raw.steer==0. && Car.steer==0.,TEXT("released steering returns to zero"));
     if(KeyFrame==606)Claim(!Raw.reverse && Car.throttle>.9 && Car.brake>.9 &&
         Car.brakeNm[0]>0. && Car.brakeNm[2]>0.,TEXT("W+S applies throttle and both brake circuits"));
     if(KeyFrame==617)Claim(!Raw.reverse && Car.throttle<.05 && Car.brake>.9,
@@ -206,9 +222,21 @@ void AJDDriver::CheckInputs(){
             Key(end,EKeys::Escape);
             if(KeyFrame==end+5)Claim(GameMenu && GameMenuRow==0,TEXT("Escape keeps the application open"));
             Key(end+8,EKeys::Up);
-            if(KeyFrame==end+13)Claim(GameMenu && GameMenuRow==4,TEXT("menu exit is selectable"));
-            Key(end+15,EKeys::F);
-            if(KeyFrame==end+45){
+            if(KeyFrame==end+13)Claim(GameMenu && GameMenuRow==5,TEXT("menu exit is selectable"));
+            Key(end+15,EKeys::Up);
+            if(KeyFrame==end+20)Street.choose(1);
+            Key(end+22,EKeys::F);
+            if(KeyFrame==end+27)Claim(!GameMenu && Street.nearby==0 && Street.destination<0 &&
+                jd::dist({Car.x,Car.y},jd::place(jd::meet(0)))<16.,TEXT("menu return selection teleports to the meet"));
+            if(KeyFrame==end+34){Car.x=2.7;Car.y=-52.;Street.choose(1);}
+            Key(end+36,EKeys::Escape);
+            Key(end+42,EKeys::Home);
+            if(KeyFrame==end+47)Claim(!GameMenu && Street.nearby==0 && Street.destination<0 &&
+                jd::dist({Car.x,Car.y},jd::place(jd::meet(0)))<16.,TEXT("Home returns directly from pause menu"));
+            Key(end+51,EKeys::Escape);
+            Key(end+56,EKeys::Up);
+            Key(end+62,EKeys::F);
+            if(KeyFrame==end+92){
                 Claim(false,TEXT("menu exit did not quit application"));
                 FinishedTest=true;
                 UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
@@ -266,5 +294,50 @@ void AJDDriver::LightCheck(){
             UE_LOG(LogTemp,Display,TEXT("JD time PASS | sunset, night, pause, drive, dawn, noon | %.2f | %.3f | %.3f | %.1f m"),LocalHour,Night,Lamps,-Car.y);
             FinishedTest=true;UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
         }break;
+    }
+}
+
+// Test the actual startup screen through the local controller. The game
+// must stay parked through a movie loop and consume the dismissal key.
+void AJDDriver::CheckTitle(){
+    if(FinishedTest)return;
+    auto send=[&](FKey key,EInputEvent event){
+        Pilot->InputKey(FInputKeyEventArgs(GetWorld()->GetGameViewport()->Viewport,
+            FInputDeviceId::CreateFromInternalId(0),key,event,event==IE_Released?0.f:1.f,false,FPlatformTime::Cycles64()));
+    };
+    const FKey key=FParse::Param(FCommandLine::Get(),TEXT("JDTitlePad"))?EKeys::Gamepad_FaceButton_Left:
+        FParse::Param(FCommandLine::Get(),TEXT("JDTitleMouse"))?EKeys::LeftMouseButton:EKeys::F;
+    if(Title && Elapsed<15.){
+        const double playhead=Title->VideoSeconds();
+        if(!Stage && Elapsed>.25){
+            send(EKeys::MouseX,IE_Axis);
+            if(Title->IsPlayingVideo() && playhead>.45){
+                Shot(TEXT("TitleEarly"));Stage=1;
+            }
+        }else if(Stage==1 && playhead>2.35){
+            Shot(TEXT("TitleLater"));Stage=2;
+        }else if(Stage==2 && playhead>4.){
+            Stage=3;
+        }else if(Stage==3 && playhead<1.8 && playhead>.85){
+            Shot(TEXT("TitleLoop"));Stage=4;BenchTime=Elapsed;
+        }else if(Stage==4 && Elapsed>BenchTime+.3){
+            const bool frozen=Clock==0. && !Motor && !Street.racing && Car.u==0.;
+            UE_LOG(LogTemp,Display,TEXT("JD title playback %s | loop at %.2f | sim %.2f | key %s"),
+                frozen?TEXT("PASS"):TEXT("FAIL"),playhead,Clock,*key.ToString());
+            send(key,IE_Pressed);Stage=5;
+        }
+        return;
+    }
+    if(!Title && Stage==5 && Clock>.2){
+        send(key,IE_Repeat);send(key,IE_Released);
+        Shot(TEXT("TitleCity"));Stage=6;
+    }
+    if(Elapsed>=15. || (!Title && Clock>.65)){
+        const bool pass=Stage==6 && !Title && !Street.racing && !GameMenu && Street.nearby==0 && !Garage &&
+            Car.u==0. && !Pilot->AwaitingStart && !Pilot->Held(EJDCommand::Confirm);
+        UE_LOG(LogTemp,Display,TEXT("JD title continue %s | stage %d | sim %.3f | video %.3f"),
+            pass?TEXT("PASS"):TEXT("FAIL"),Stage,Clock,Title?Title->VideoSeconds():-1.);
+        FinishedTest=true;
+        UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
     }
 }

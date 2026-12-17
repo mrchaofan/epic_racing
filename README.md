@@ -1,6 +1,6 @@
 # 皇城竞速 · Capital Racing
 
-单人北京开放路网驾驶原型，UE 5.9.0，Apple Silicon Mac 本地 Development 构建。12 辆可驾驶车辆、3 处集结点、3 场冲刺和 39.19 公里双向道路。已验证部分和未通过项见 [实测报告](Docs/Validation.md)。
+单人北京开放路网驾驶原型，UE 5.9.0，Apple Silicon Mac 本地 Development 构建。12 辆可驾驶车辆、6 处赛事入口、4 场冲刺、2 场双圈立交赛和约 42.95 公里双向道路。已验证部分和未通过项见 [实测报告](Docs/Validation.md)。
 
 [键位速查](Captures/Sanlitun/Controls.jpg) · [三里屯前后对照](Captures/Sanlitun/BeforeAfter.jpg) · [制动及滑移](Captures/Sanlitun/Driving.jpg) · [望京、798 和边界](Captures/Sanlitun/Places.jpg) · [样板说明](Docs/Sanlitun.md)
 
@@ -14,16 +14,20 @@
 
 双击根目录的 **启动 皇城竞速.command** 以 1280 × 720 窗口打开独立包，或直接打开 `Release/Mac/Capital Racing.app`。这是本地签名的开发版本，未作对外发行公证。可独立运行，无需启动 Epic 或 Blender。
 
-出车在三里屯集结区，朝北。按 **F** 参加冲刺，按 **G** 进车库，或直接开走。按 **M**，用方向键选「798 艺术区 · 刺猬咖啡」或「漂移练习场」，再按 **F** 设置导航。
+[开场画面](Docs/Title.jpg)循环播放视频时，按任意键盘键、手柄按钮或单击鼠标进入。画面下方显示 **PRESS ANY BUTTON TO CONTINUE**。进入城市后视频关闭，刚才的按键只用于继续。
+
+出车在三里屯集结区，朝北。按 **F** 参加冲刺，按 **G** 进车库，或直接开走。按 **M**，用方向键选「西城立交 · 北环」「西城立交 · 南环」、冲刺入口或带扳手图标的维修点，再按 **F** 设置导航。
 
 ## 试车
 
-- **转向**　A / D 和左摇杆即时控制前轮。可用舵角随车速和前轴侧偏变化，松手即回正。漂移和救车时由玩家决定反打方向与时机。
-- **刹车和倒车**　行驶时按住 S 制动。停稳后松开 S 与油门，再按住 S 倒车。手柄按住 LB 选择倒挡，再用 RT 给油。按 W 或松开 LB 后按 RT 可切回前进挡。仪表的 R 代表倒挡。
+- **转向**　A / D 和左摇杆即时控制前轮。车速越高，直线微调的舵角越小。侧滑时左右可用舵角一起增大，取消反打方向的额外增益。松手时前轮当步回正，车身按惯性和轮胎受力继续运动。[高速与反打测试](Docs/HighSpeedCheck.txt)
+- **刹车和倒车**　行驶时按住 S 制动。全力踩下时主缸约 40 毫秒建压。E46 在干地开启 ABS 从 100 km/h 等速滚动刹停，距离约 32 米。停稳后松开 S 与油门，再按住 S 倒车。手柄按住 LB 选择倒挡，再用 RT 给油。按 W 或松开 LB 后按 RT 可切回前进挡。仪表的 R 代表倒挡。
 - **同时踩踏板**　W 和 S 可以同时使用。发动机输出驱动力，前后轮制动器同时施加制动力。
-- **驾驶辅助**　运动标定的 TC 与 ABS 默认开启，ESC 默认关闭。TC 容许起步和弯中的部分驱动轮滑移。按 J、K、L 分别切换 TC、ESC、ABS。按下手柄左摇杆可以循环 TC 和 ESC 的组合。仪表绿灯表示已开启，黄灯表示正在介入。[制动曲线与实车对比](Docs/Dynamics.md#制动距离与响应曲线)
+- **驾驶辅助**　TC 与 ABS 默认开启，ESC 默认关闭。TC 在起步时允许驱动轮短暂空转，随车速上升逐步收紧。按 J、K、L 分别切换 TC、ESC、ABS。按下手柄左摇杆可以循环 TC 和 ESC 的组合。仪表绿灯表示已开启，黄灯表示正在介入。[起步限扭对比](Docs/Traction-launch.png) · [制动曲线与实车对比](Docs/Braking-data.md)
 - **暂停菜单**　按 Esc 或手柄 Menu 打开，选择「继续游戏」恢复，或在菜单内选择「退出游戏」。方向键或十字键移动选项，F、Enter 或手柄 X 确认。F2 打开菜单并选中 ABS。
-- **动力漂移**　在练习场选择后驱车，关闭 TC 与 ESC 后，转向入弯并给油让后轮打滑。E46 从静止按住 W+A 或 W+D 可以画甜甜圈。[练习场实机图](Captures/Packaged/Donut.png)
+- **返回集结中心**　在暂停菜单内选「返回集结中心」或直接按 Home，回到三里屯。当前比赛、导航和追缉会结束，车身与机械损伤修复，保留积分、改装及个人纪录。
+- **甜甜圈**　E46 关闭 TC 与 ESC 后，从静止按住 W+A 或 W+D 即可。[练习场实机图](Captures/Packaged/Donut.png)
+- **镜头**　默认追车视角，车速升高时镜头逐步拉远，视场变宽。按 C 或手柄 Y 可切换远跟和车头视角。
 - **环视**　驾驶中按住 ← 或 → 查看左右车身，↓ 从车头向后看，↑ 从车尾向前看。组合两键看斜角，松开回到所选镜头。菜单里方向键负责选择。
 
 | 操作 | 键盘 | Xbox 布局手柄 |
@@ -33,7 +37,7 @@
 | 手刹 | 空格 | A |
 | TC、ESC、ABS | J、K、L | 在暂停菜单切换，按左摇杆循环 TC 和 ESC |
 | 车身环视 | 按住方向键 | 十字键 |
-| 近跟、远跟、引擎盖 | C | Y |
+| 近跟、远跟、车头 | C | Y |
 | 快速回看 | 按住 Q | 按住右摇杆 |
 | 地图、车库 | M 或 Tab、G | View、RB |
 | 喇叭 | 按住 H | 未预设 |
@@ -44,17 +48,36 @@
 | 遥测、震动、隐藏界面 | T、V、F9 | 未预设 |
 | 暂停和继续 | Esc | Menu |
 | 打开菜单并选中 ABS | F2 | 未预设 |
+| 返回三里屯 | 暂停菜单内按 Home | 暂停菜单 → 返回集结中心 |
 | 退出程序 | 暂停菜单 → 退出游戏 | 暂停菜单 → 退出游戏 |
+
+## 在同一个弯练漂移和走线
+
+在三里屯按 **G** 选 E46。按 **M** 选「漂移练习场」，按 **F** 导航。先沿外侧白色虚线跑一圈，熟悉半径，再练动力漂移。按 **T** 可看油门、舵角和轮胎滑移。
+
+- **抓地走线**　TC 可以保持开启。沿半径 54 米的白圈，以约 72 km/h 入弯，用少量油门稳住车速，方向保持朝弯内。
+- **手柄漂移**　确认 TC、ESC 都已关闭。沿白圈加速到三挡、约 76 km/h，入弯时将油门加到八成左右。车尾甩开后反打，油门退到四至五成，按车身转动速度微调。车尾开始收回时，及时减小反打。
+- **键盘漂移**　同样关闭 TC 和 ESC。先用西侧半径 24 米的黄圈。按住 W 到约 45 km/h，朝弯内按约 0.3 秒，车尾甩开后短点反方向，每次约 0.1 秒，点按之间松开方向键。右弯是先 D 后点 A，左弯相反。
+
+[漂移与走线实机对照](Docs/CircleComparison.jpg) · [双圈测试与限制](Docs/Validation.md#动力漂移与抓地走线)
 
 ## 比赛和追逐
 
 进入集结点中心 16 米内，降至 7.2 km/h 以下可报名，降至约 2 km/h 以下可进车库。追逐时无法报名和改车。三里屯冲刺倒计时结束后先往北，在第二个路口右转。白旗旁显示已通过的检查点数，错过要自行返回。冲线后追逐会继续。
 
-警车在 105 米内发现持续超速或明显逆行后会开始追缉。超过 100 km/h 持续 0.4 秒，或在明确的对向车道超过 45 km/h 持续 2.5 秒，都会触发警情。主动重撞巡逻车也可能触发警情，普通会车、报名和低速碰擦可以正常进行。地图打开时城市继续运行。
+**西城立交环赛**　从西环大道驶上北侧或南侧匝道，在四合院上方的棋格门架按 **F** 或手柄 **X** 报名。起点卡片右下角箭头指示起跑方向。北环向南发车，每圈约 1,107 米、39 个检查点。南环向北发车，每圈约 1,139 米、40 个检查点。两场均跑两圈，按顺序通过各检查点，再沿比赛方向过线。桥下的胡同可照常通行。自由驾驶和比赛时都有普通车辆。
+
+**东环高架冲刺**　从 798 艺术区东侧的南口向东开，驶到棋格门架前减速，按 **F** 或手柄 **X** 报名。沿匝道爬升到 7.8 米高的桥面，连续左转后向西下桥，冲线后可直行返回园区。全程约 531 米，共 15 个检查点。比赛期间照常通车，注意桥上的对向车和下桥路口的横向来车。[路线说明](Docs/City.md#东环高架冲刺)
+
+警车在 105 米内发现持续超速或明显逆行后会开始追缉。超过 100 km/h 持续 0.4 秒，或在明确的对向车道超过 45 km/h 持续 2.5 秒，都会触发警情。主动重撞巡逻车也可能触发警情，普通会车、报名和低速碰擦可以正常进行。地图打开时城市继续运行。被捕后游戏暂停，显示 **BUSTED** 全屏原画，扣除至多 300 CR。5 秒后车辆在三里屯集结中心满血重生，游戏自动继续。
 
 驾驶时，右下角的开放弧形仪表显示实际转速、车速和挡位，左下角的圆形小地图标出比赛路线和附近警车。右上角用五颗星显示追缉强度，搜索阶段的进度条显示剩余脱逃时间。[冲刺实机图](Captures/Packaged/Sprint.png) · [夜间驾驶实机图](Captures/Packaged/NightMotion.png)
 
-撞上树干或灯杆时，车辆会受到冲量并改变速度或姿态，车况与车身保持原样。车辆和重型障碍的碰撞可使车身凹陷并降低车况。受撞部位会影响动力、冷却、转向或制动。追缉结束后，停在集结点按 **G** 进车库可免费维修。
+玩家、警车、对手、普通车辆和停放车辆各有 100 点独立血量。玩家承担原碰撞伤害的 33%，碰撞冲量不变。玩家血条常驻右下角。其他车辆受撞后在车顶显示血条，保持 3 秒，再用 0.5 秒淡出。再次碰撞会重新计时。追缉警车在右上角的血条同步显示和淡出。车身凹陷和机械损伤取决于撞击位置与强度。
+
+**自动维修**　驶入任一集结区或穿过 8 处路边维修门架，车辆会在行驶中免费修复。比赛、追缉期间也有效。停留在区内不会反复修车，离开再进入可再次触发。桥下经过不会触发桥上的维修区。
+
+**撞毁重生**　玩家血量归零时游戏暂停并显示 **WRECKED** 全屏原画。和被捕时一样，进度条按真实时间走满 5 秒，随后在三里屯满血重生，结束当前比赛、追缉和导航。撞毁不扣积分。致命碰撞和驶入维修区同时发生时，优先判定撞毁。
 
 ### 按键来源
 
@@ -66,7 +89,7 @@
 
 需要本机 UE 5.9.0、Xcode 和 Metal。默认引擎目录为 `/Users/Shared/Epic Games/UE_5.9`。可用 UE_ROOT 覆盖。打开 [工程](JingDrive.uproject) 时 Entry 是空白启动图，城市由 JDMode 的 StartPlay 构造，需要点 Play。
 
-macOS 与 Windows 应用图标使用同一张[原图](Build/ApplicationIcon.png)。运行 `python3 Scripts/app-icons.py` 可生成 Mac 的 Xcode 图标目录和 ICNS，以及 Unreal Windows 构建所读的 [Application.ico](Build/Windows/Application.ico)。
+macOS 与 Windows 应用图标使用同一张[原图](Build/ApplicationIcon.png)。运行 `python3 Scripts/app-icons.py` 可生成 Mac 的 Xcode 图标目录和 ICNS，以及 Unreal Windows 构建所读的 [Application.ico](Build/Windows/Application.ico)。Mac 图标在 1024 像素透明画布中使用 824 像素的圆角内容区，霓虹图案填满该区域。
 
 ```bash
 ./Scripts/build.sh
@@ -75,11 +98,18 @@ macOS 与 Windows 应用图标使用同一张[原图](Build/ApplicationIcon.png)
 ./Scripts/check-all.sh
 ```
 
-最后一条依次运行独立包测试并自动关闭测试实例。也可用 `Scripts/check-package.sh inputs` 或 `race` 单独验证。性能复验用 `smooth`、`smoothnight`、`crashperf`、`crashperfnight`，这四项关闭截图并锁定时刻。打包脚本使用 Xcode Stage 产生的带资源应用，通过资源检查和 codesign 验证后导出。旧包放在 Saved/QA。完整复验还可运行以下指令。
+最后一条依次运行独立包测试并自动关闭测试实例。也可用 `Scripts/check-package.sh` 加参数单独验证。用 `highway` 测起步限扭和 200 km/h 直路左右微调，`crash` 测警车碰撞、血条和维修，`inputs` 测转向输入和暂停菜单，`patrol` 测抓捕重生，`race` 测三里屯冲刺。`bridge` 和 `bridgenight` 关闭普通车流，分别验证白天和夜间的高架冲刺及两个接驳口。`west` 检查桥下通行及两条匝道，`northloop` 和 `southloop` 各跑两圈，`service` 验证驶过修车区和撞毁重生。`bridgeflow` 单独验证桥面会车，`traffic` 验证车辆碰撞。性能复验用 `smooth`、`smoothnight`、`crashperf`、`crashperfnight`，这四项关闭截图并锁定时刻。打包脚本使用 Xcode Stage 产生的带资源应用，通过资源检查和 codesign 验证后导出。旧包放在 Saved/QA。完整复验还可运行以下指令。
 
 ```bash
 ./Scripts/test-drive.sh
+./Scripts/test-high-speed.sh
+./Scripts/test-power-circle.sh
+./Scripts/check-package.sh powercircle
+./Scripts/check-package.sh gripcircle
+./Scripts/check-package.sh title
+python3 Scripts/test-title.py
 ./Scripts/test-street.sh
+./Scripts/test-service.sh
 ./Scripts/test-roads.sh
 ./Scripts/test-fleet.sh
 ./Scripts/test-tyres.sh
@@ -106,4 +136,4 @@ python3 Scripts/studio-review.py
 - World.cpp 配置 GameMode、光照和城市，City.cpp 实例化建筑与道路，Roads.cpp 提供可路由图。原型未引入 World Partition，城市常驻内存。
 - Pilot.cpp 负责 Enhanced Input。Driver.cpp 的 Pawn 接入模拟、场景查询、相机、存档、车库和运行状态。GameState 为蓝图提供当前排名、赛车与警车状态。Dash.cpp 绘制 UMG，Mixer.cpp 合成声场。
 - 独立 C++20 的 DriveSim 和 Street 可脱离 UE 测试。车模按编号从 Content/Art/Car*.jdmesh 读取。性能表、物理和赛事配置仍在 C++，未迁移为可编辑 Data Asset。当前版本没有蓝图调参层。
-- Review.cpp、HandlingReview.cpp 与 InputReview.cpp 只在测试参数启用时接管输入。普通驾驶没有自动辅助跑线、补进度或地图传送。
+- Review.cpp、HandlingReview.cpp 与 InputReview.cpp 只在测试参数启用时接管输入。普通驾驶由玩家决定跑线，按顺序过点。暂停菜单可传送回三里屯。

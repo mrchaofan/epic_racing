@@ -2,12 +2,14 @@
 // metres. Only the small set selected below ever becomes an Unreal light.
 constexpr uint32 AmberGate=0xc34624, PaperPane=0x49626c, ShopLED=0xffeed1,
                  IceLED=0xe2f2fc, CampusLogo=0xe05912, NeonWhite=0xe3dfd2,
-                 SignalRed=0xab291d;
+                 SignalRed=0xab291d, ServiceLED=0x57f2be;
 struct NightRig {
     struct Source {
         FVector origin;
         FLinearColor colour;
         float candela,radius,weight;
+        int32 spillVertex=INDEX_NONE;
+        bool enabled=true,groundSpill=true;
     };
     struct Slot {
         TWeakObjectPtr<UPointLightComponent> light;
@@ -27,12 +29,26 @@ struct NightRig {
     Slot slots[Limit];
     float previous=-1.f;
     FVector lastViewer=FVector::ZeroVector;
-    void add(FVector p,uint32 colour,float power,float radius,float priority=1.f){
+    void add(FVector p,uint32 colour,float power,float radius,float priority=1.f,bool groundSpill=true){
         sources.Add({p*100.,FLinearColor::FromSRGBColor(FColor(
-            uint8(colour>>16),uint8(colour>>8),uint8(colour),255)),power,radius*100.f,priority});
+            uint8(colour>>16),uint8(colour>>8),uint8(colour),255)),power,radius*100.f,priority,
+            INDEX_NONE,true,groundSpill});
     }
     void street(FVector p){
         add(p,p.X>150. && p.Y< -970. ? 0xe3f2ff:0xffdea9,268.f,19.7f,1.36f);
+    }
+    void disable(int32 index,const FVector& base){
+        auto& src=sources[index];
+        src.enabled=false;
+        lastViewer+=FVector(20000.);
+        auto* mesh=spill.Get();
+        const auto* section=mesh?mesh->GetProcMeshSection(0):nullptr;
+        if(!section || src.spillVertex==INDEX_NONE)return;
+        TArray<FVector> positions;
+        positions.Reserve(section->ProcVertexBuffer.Num());
+        for(int i=0;i<section->ProcVertexBuffer.Num();++i)
+            positions.Add(i>=src.spillVertex && i<src.spillVertex+4?base:section->ProcVertexBuffer[i].Position);
+        mesh->UpdateMeshSection(0,positions,{},{},{},{});
     }
     void paint(UMaterialInstanceDynamic* mat,uint32 rgb){
         float day=0.f,power=0.f;
@@ -43,6 +59,7 @@ struct NightRig {
         case PaperPane: power=1.02f;break;
         case CampusLogo: case NeonWhite: power=3.8f;break;
         case SignalRed: power=18.f;break;
+        case ServiceLED: day=.72f;power=5.8f;break;
         default: return;
         }
         mat->SetScalarParameterValue(TEXT("Emission"),day);
@@ -98,6 +115,7 @@ struct NightRig {
         constexpr float far2=10500.f*10500.f;
         if(dial>0.f)for(int i=0;i<sources.Num();i++){
             const Source& src=sources[i];
+            if(!src.enabled)continue;
             const float distance=float(FVector::DistSquared(eye,src.origin))/(src.weight*src.weight);
             if(distance<far2)best.Add({i,distance});
         }

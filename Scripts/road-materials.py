@@ -6,13 +6,14 @@ lib=u.MaterialEditingLibrary
 assets=u.EditorAssetLibrary
 tools=u.AssetToolsHelpers.get_asset_tools()
 def load(name): return assets.load_asset('/Game/Art/'+name)
-def texture(name):
-    if not assets.does_asset_exist('/Game/Art/'+name):
+def texture(name,replace=False):
+    if replace or not assets.does_asset_exist('/Game/Art/'+name):
         task=u.AssetImportTask()
         task.set_editor_property('filename',str(root/(name+'.png')))
         task.set_editor_property('destination_path','/Game/Art')
         task.set_editor_property('automated',True)
         task.set_editor_property('save',True)
+        task.set_editor_property('replace_existing',replace)
         tools.import_asset_tasks([task])
     tex=load(name)
     assert tex and tex.is_a(u.Texture2D) if hasattr(tex,'is_a') else isinstance(tex,u.Texture2D)
@@ -51,20 +52,20 @@ if not assets.does_asset_exist('/Game/Art/M_JDFoliage'):
 def asphalt(paint=False):
     # The normal maps use BC5. Albedo alpha stores linear roughness.
     maps={}
-    masks=('LaneWear','SanlitunRoad','PaintPits')
+    masks=('LaneWear','SanlitunRoad','PaintPits','RoadWeather')
     for key in ('Tarmac','TarmacN','Fracture','FractureN',*masks):
         if paint:
             maps[key]=load('T_JD'+key)
             continue
-        tex=texture('T_JD'+key)
+        tex=texture('T_JD'+key,replace=key=='RoadWeather')
         normal=key.endswith('N')
         mask=key in masks
         comp=u.TextureCompressionSettings
         tex.set_editor_property('compression_settings',comp.TC_NORMALMAP if normal else comp.TC_MASKS if mask else comp.TC_DEFAULT)
         tex.set_editor_property('srgb',not (normal or mask))
         tex.set_editor_property('never_stream',True)
-        if key=='SanlitunRoad':
-            # The site mask has a neutral border. Do not repeat Sanlitun outside it.
+        if key in ('SanlitunRoad','RoadWeather'):
+            # Both geographic masks have a neutral border and are valid only at their site.
             tex.set_editor_property('address_x',u.TextureAddress.TA_CLAMP)
             tex.set_editor_property('address_y',u.TextureAddress.TA_CLAMP)
         assert assets.save_loaded_asset(tex,False)
@@ -110,14 +111,18 @@ def asphalt(paint=False):
     wire(world,xy,'')
     # Centimetres in UE. World coordinates keep junctions and adjacent strips seamless.
     micro=mult(xy,1./200.,-2440,-650)
-    # Project the hand-placed field in road_detail.py. X=-32..32, Y=-228..28 m.
-    projection=new(u.MaterialExpressionAppendVector,-1830,-1760)
-    for i,(size,offset,pin) in enumerate(((64.,32.,'A'),(256.,228.,'B'))):
-        y=-1860+i*185
-        axis=new(u.MaterialExpressionComponentMask,-2640,y,r=i==0,g=i==1,b=False,a=False)
-        wire(xy,axis,'')
-        wire(add(mult(axis,.01/size,-2370,y),offset/size,-2120,y),projection,pin)
-    site=sample('SanlitunRoad',projection,-1540,-1820)
+    def project(size_m,origin_m,y):
+        projection=new(u.MaterialExpressionAppendVector,-1830,y+90)
+        for i,pin in enumerate(('A','B')):
+            row=y+i*185
+            size=size_m[i]
+            axis=new(u.MaterialExpressionComponentMask,-2640,row,r=i==0,g=i==1,b=False,a=False)
+            wire(xy,axis,'')
+            wire(add(mult(axis,.01/size,-2370,row),-origin_m[i]/size,-2120,row),projection,pin)
+        return projection
+    # World bounds in metres, shared with road_detail.py and road-weathering.py.
+    site=sample('SanlitunRoad',project((64.,256.),(-32.,-228.),-1860),-1540,-1820)
+    weather=sample('RoadWeather',project((2048.,3456.),(-1024.,-2880.),-2480),-1540,-2440)
     if paint:
         # Fractional coverage gives flaking without alpha-test shimmer at speed.
         # Use the same aggregate and site polish as the exposed tarmac.
@@ -129,6 +134,8 @@ def asphalt(paint=False):
         worn=add(mult((pits,'B'),-.43,-1450,-940),.97,-1220,-940)
         traffic=add(mult((site,'B'),-.42,-1350,-1430),1.,-1080,-1430)
         cover=mult(mult((pits,'R'),worn,-880,-850),traffic,-640,-860)
+        soil=add(mult((weather,'R'),.18,-1220,-2600),mult((weather,'G'),.16,-1220,-2415),-980,-2510)
+        cover=mult(cover,add(mult(soil,-1.,-740,-2510),1.,-540,-2500),-310,-880)
         color=blend(grit,tint,cover,-390,-370)
         finish=add(mult((pits,'G'),.23,-1230,-620),.51,-1010,-620)
         rough=blend((grit,'A'),finish,cover,-390,90)
@@ -188,6 +195,19 @@ def asphalt(paint=False):
     polish=add(mult((site,'B'),-.29,-590,-1840),1.,-340,-1860)
     finish=add(polish,mult((site,'G'),.21,-340,-2130),-70,-1930)
     rough=mult(rough,finish,440,140)
+    # Break up the geographic shoulders with existing texture noise. Damp grit
+    # and rubber darken the binder, while dry mineral dust warms the aggregate.
+    dry=mult((weather,'R'),add(mult((local,'R'),.88,-1130,-2810),.47,-880,-2790),-620,-2780)
+    damp=mult((weather,'G'),add(mult((local,'B'),.82,-1140,-2450),.42,-890,-2450),-630,-2440)
+    rubber=mult((weather,'B'),add(mult((local,'R'),.68,-1140,-2120),.54,-890,-2120),-630,-2180)
+    shade=add(mult(damp,-.61,-390,-2450),mult(rubber,-.47,-390,-2220),-130,-2330)
+    earth=new(u.MaterialExpressionConstant3Vector,-350,-2780,constant=u.LinearColor(.158,.114,.064,1))
+    dust=mult(dry,earth,170,-2520)
+    color=add(mult(color,add(shade,1.,200,-2180),670,-460),dust,920,-440)
+    drySurface=new(u.MaterialExpressionConstant,150,-1730,r=.91)
+    oilySurface=new(u.MaterialExpressionConstant,150,-1390,r=.48)
+    rough=blend(rough,drySurface,mult(dry,.68,430,-1640),700,140)
+    rough=blend(rough,oilySurface,mult(damp,.42,420,-1330),920,140)
     assert lib.connect_material_property(color,'',u.MaterialProperty.MP_BASE_COLOR)
     assert lib.connect_material_property(norm,'',u.MaterialProperty.MP_NORMAL)
     assert lib.connect_material_property(rough,'',u.MaterialProperty.MP_ROUGHNESS)

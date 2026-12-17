@@ -1,6 +1,5 @@
 #include "DriveSim.h"
 #include "StabilityControl.h"
-#include "SteeringInput.h"
 #include <algorithm>
 #include <cmath>
 
@@ -55,6 +54,16 @@ double saturate(double a){return std::clamp(a,0.,1.);}
 double smooth(double a){a=saturate(a);return a*a*(3.-2.*a);}
 double approach(double a,double b,double d){return a+std::clamp(b-a,-d,d);}
 
+// Compact C1 shoulders. A capped circuit never exceeds either pressure.
+double lowerPressure(double a,double b,double width){
+    const double shoulder=std::max(0.,width-std::abs(a-b));
+    return std::min(a,b)-shoulder*shoulder/(4.*width);
+}
+double positivePressure(double x,double width){
+    const double t=saturate(x/width);
+    return x*t*(2.-t);
+}
+
 double torqueAt(const Chassis& c,double revs){
     double low=c.peakTorque*(c.spool>0?.58:.67);
     if(revs<c.torqueRPM)
@@ -82,6 +91,16 @@ void Sim::reset(double px,double py,double heading,int index){
 
 void Sim::step(Input in,double dt){
     if(dt<=0)return;
+    const double frontLateralSpeed=v+r*setup.wheelbase*(1.-setup.frontWeight);
+    const auto steering=SteeringInput::sample(u,v,frontLateralSpeed,in.steer,in.gamepad,
+        steeringKeys.update(in.steer,in.gamepad,dt));
+    steerLimit=steering.limit;
+    stepControls({in.throttle,in.brake,steering.rack,in.handbrake,in.reverse},dt);
+}
+
+void Sim::stepControls(Controls in,double dt){
+    if(dt<=0)return;
+    steer=std::clamp(in.rack,-.584,.584);
     const Chassis& c=setup;
     const double speed=std::abs(u);
     const double groundSpeed=std::hypot(u,v);
@@ -94,11 +113,13 @@ void Sim::step(Input in,double dt){
     handbrake=saturate(in.handbrake);
     throttle=saturate(in.throttle);
     brake=pedal;
-    const double frontLateralSpeed=v+r*c.wheelbase*(1.-c.frontWeight);
-    const auto steering=SteeringInput::sample(u,v,frontLateralSpeed,in.steer,in.gamepad);
-    steer=steering.rack;
-    steerLimit=steering.limit;
-
+    // The pedal acts immediately. A master cylinder needs 40 ms to move
+    // through its full stroke. Invert the cubic pressure curve to preserve
+    // every steady pedal fraction, and vent on release in the same step.
+    const double targetTravel=brake==0. || brake==1.?brake:.5-std::sin(std::asin(1.-2.*brake)/3.);
+    const double advanceTravel=dt/.040;
+    masterTravel=lowerPressure(targetTravel,masterTravel+advanceTravel,.2*advanceTravel);
+    const double linePressure=smooth(masterTravel);
     damage.advance(dt,throttle,rpm/c.redline,speed);
 
     // Estimate clutch speed from the driven wheels and allow slip at launch.
@@ -107,7 +128,14 @@ void Sim::step(Input in,double dt){
     double wheelRate=wheelRev();
     if(gear>0 && shift<=0){
         const double roadRate=speed/c.radius*toRPM*c.finalDrive;
-        const double threshold=(.58+.378*throttle)*c.redline;
+        // A part lift usually lowers the automatic's shift point. With
+        // driven-wheel spin and lateral load that could cause a torque
+        // interruption mid-corner. Retain the high-load shift point until
+        // grip returns. The road-speed check and rev limiter still apply.
+        const double overspeed=(wheelRate-roadRate)/std::hypot(roadRate,100.);
+        const double loaded=smooth((std::abs(rearSlip)-.075)/.115)*
+            smooth((overspeed-.04)/.08)*smooth((std::abs(ay)-1.5)/2.5);
+        const double threshold=std::lerp(.58+.378*throttle,.958,loaded)*c.redline;
         if(gear<c.gearCount && wheelRate*c.gears[gear-1]>threshold &&
            roadRate*c.gears[gear-1]>.89*threshold && speed>4.){
             ++gear;shift=c.gearCount>6?.077:.167;
@@ -128,7 +156,8 @@ void Sim::step(Input in,double dt){
     // Finite response of the clutch and driveline. Torque falls and
     // rebuilds over multiple wheel solves when shifting or on fuel cut.
     const double lateralSlip=std::max(std::abs(frontSlip),std::abs(rearSlip));
-    const double driveScale=tc.driveScale(gear,throttle,groundSpeed,c.frontDrive,lateralSlip,slip,omega,load,dt);
+    const double turningAcceleration=u*u*std::abs(std::tan(steer))/c.wheelbase;
+    const double driveScale=tc.driveScale(gear,throttle,groundSpeed,c.frontDrive,lateralSlip,turningAcceleration,slip,omega,load,dt);
     const double requestNm=engine*gearing*driveScale;
     shaftNm=approach(shaftNm,requestNm,slewNm*dt);
     const double drive=shaftNm;
@@ -232,17 +261,37 @@ void Sim::step(Input in,double dt){
         double share=(front?c.frontDrive:1.-c.frontDrive)*.5;
         double torque=drive*share+side*link[i/2]*(share>0?1.:0.);
         const double invInertia=1./(1.34+share*std::abs(ratio)*1.40);
+        // Peak straight-line braking grip, fading under combined or locked
+        // slip. Use the last contact state for the drop past the peak. The
+        // full-pressure implicit solve then has a single, monotone branch.
+        // Powered overspeed and unbraked tyres keep their normal response.
+        const double service=smooth(linePressure/.65)*smooth(1.-along/regular*slip[i]/.06);
+        double slipReference=regular;
+        if(service>0.){
+            const double straight=1.-smooth((std::abs(normY)-.35)/.75);
+            const double combined=std::hypot(slip[i],.115*normY);
+            const double sliding=std::lerp(1.,smooth((combined-.12)/.38),smooth((std::abs(along)-2.5)/3.));
+            limit*=std::lerp(1.,std::lerp(1.+.10*straight,.82,sliding),service);
+            // At walking pace the patch unloads progressively as the hubs
+            // stop. Widen the longitudinal slip denominator at that end only.
+            const double creep=106.*std::hypot(along,.002)*(1.-smooth(std::abs(along)/2.6));
+            slipReference=std::sqrt(along*along+2.25+service*creep);
+        }
         auto grip=[&](double sx){
-            double z2=sx*sx+normY*normY;
-            return limit*(z2<1.?2./(1.+z2):(.82+.18/z2)/std::sqrt(z2));
+            const double z2=sx*sx+normY*normY;
+            if(z2<1.)return limit*(2./(1.+z2));
+            const double slide=.82+.18/z2;
+            if(service==0.)return limit*(slide/std::sqrt(z2));
+            const double falloff=(1.-service)*smooth((z2-1.)/(.1*service));
+            return limit*std::lerp(1.,slide,falloff)/std::sqrt(z2);
         };
         const double maxPressure=(front?c.brakeBias:1.-c.brakeBias)*c.mass*gravity*.77*c.radius*damage.brakes[i];
-        const double requested=brake*maxPressure;
+        const double requested=linePressure*maxPressure;
         const double coastNm=coast*share;
         const double parkingBrake=front?0.:2700.*handbrake;
         const auto rollingBrakeLimit=[&](double slipTarget){
             const double dir=std::copysign(1.,along);
-            const double wheelTarget=(std::abs(along)-regular*slipTarget)/c.radius;
+            const double wheelTarget=(std::abs(along)-slipReference*slipTarget)/c.radius;
             const double reaction=c.radius*grip(slipTarget/.115)*slipTarget/.115;
             return (dir*omega[i]-wheelTarget)/(invInertia*dt)+dir*torque+reaction;
         };
@@ -251,10 +300,13 @@ void Sim::step(Input in,double dt){
             // Estimate the service pressure the wheel can carry without
             // exceeding its combined-slip target. Refill gradually after a
             // release, and restore direct braking as the wheel nears rest.
-            const double slipTarget=.111*std::sqrt(std::max(.35,1.-normY*normY));
-            const double serviceLimit=std::max(0.,rollingBrakeLimit(slipTarget)-coastNm-parkingBrake);
-            const double refill=absReleaseNm[i]>0. ? brakeNm[i]+16.*maxPressure*dt : requested;
-            const double pressure=std::min({requested,serviceLimit,refill});
+            const double slipTarget=.111*std::sqrt(.35+positivePressure(.65-normY*normY,.03));
+            const double serviceLimit=rollingBrakeLimit(slipTarget)-coastNm-parkingBrake;
+            const double refill=std::lerp(2.*maxPressure,brakeNm[i]+16.*maxPressure*dt,
+                smooth(absReleaseNm[i]/(.01*maxPressure)));
+            const double shoulder=.01*requested;
+            const double cap=lowerPressure(serviceLimit,refill,shoulder);
+            const double pressure=positivePressure(lowerPressure(requested,cap,shoulder),shoulder);
             commanded=std::lerp(requested,pressure,smooth((std::abs(along)-.8)/1.8));
         }
         absReleaseNm[i]=requested-commanded;
@@ -265,7 +317,7 @@ void Sim::step(Input in,double dt){
             // refill a circuit while ABS is opening its release valve.
             const double slipTarget=.10*std::sqrt(std::max(.20,1.-normY*normY));
             const double rollingLimit=rollingBrakeLimit(slipTarget);
-            const double spare=std::max(0.,std::min(maxPressure,rollingLimit-coastNm-parkingBrake)-requested);
+            const double spare=std::max(0.,std::min(maxPressure,rollingLimit-coastNm-parkingBrake)-brake*maxPressure);
             escTorque=std::min({spare,.60*maxPressure,std::abs(correction.moment)*c.radius/escArm,
                 escBrakeNm[i]+22.*maxPressure*dt});
         }
@@ -279,14 +331,14 @@ void Sim::step(Input in,double dt){
         double lo=-limit,hi=limit;
         for(int iter=0;iter<18;++iter){
             double trial=.5*(lo+hi);
-            double sx=(angular(trial)*c.radius-along)/(.115*regular);
+            double sx=(angular(trial)*c.radius-along)/(.115*slipReference);
             if(grip(sx)*sx>trial)lo=trial;else hi=trial;
         }
         double fx=.5*(lo+hi);
         if(std::abs(fx)<.1)fx=0.;
         omega[i]=angular(fx);
         spin[i]+=dt*omega[i];
-        slip[i]=(omega[i]*c.radius-along)/regular;
+        slip[i]=(omega[i]*c.radius-along)/slipReference;
         double fy=normY*grip(slip[i]/.115);
         double bx=fx*cs-fy*sn,by=fy*cs+fx*sn;
         driveNm[i]=torque;
@@ -299,7 +351,12 @@ void Sim::step(Input in,double dt){
         if(brake>.05 && std::abs(omega[i])<1e-6 && std::abs(along)<.45){
             const double tireReserve=std::sqrt(std::max(0.,limit*limit-by*by))-std::abs(bx);
             const double hubReserve=(braking-std::abs(torque-fx*c.radius))/c.radius;
-            reserve[i]=std::max(0.,std::min(tireReserve,hubReserve));
+            // While still rolling, reserve just the force needed to hold
+            // the grade. Applying the entire spare impulse here causes a
+            // second deceleration spike at the end of a stop.
+            const double available=std::max(0.,std::min(tireReserve,hubReserve));
+            const double hold=std::min(available,.5*staticLoad*std::abs(slope));
+            reserve[i]=std::lerp(available,hold*(1.-smooth(std::abs(along)/.45)),smooth(std::abs(along)/.0006));
             wheelCos[i]=cs;
             wheelSin[i]=sn;
         }
@@ -325,7 +382,8 @@ void Sim::step(Input in,double dt){
     u=du*std::cos(rotation)+dv*std::sin(rotation);
     v=dv*std::cos(rotation)-du*std::sin(rotation);
     const double rimSpeed=c.radius*std::max({std::abs(omega[0]),std::abs(omega[1]),std::abs(omega[2]),std::abs(omega[3])});
-    if(rimSpeed<.12 && std::abs(u)+std::abs(v)+std::abs(r)<.045 && (brake>.08 || in.handbrake>.1 || (throttle<.005 && std::abs(grade)<.012))){
+    const double restThreshold=std::lerp(.045,.0005,smooth(brake/.08));
+    if(rimSpeed<.12 && std::abs(u)+std::abs(v)+std::abs(r)<restThreshold && (brake>.08 || in.handbrake>.1 || (throttle<.005 && std::abs(grade)<.012))){
         u=v=r=0;
         for(double& w:omega)w=0;
     }

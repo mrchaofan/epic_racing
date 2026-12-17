@@ -1,0 +1,8 @@
+WreckedEarly.png: 1280x720 RGB MAE 4.10/255 RMSE 6.24, art MAE 3.99, border max 0, green 8.5% (expected 10% at 0.5s), holes 2px, residual 0px  PASS
+Wrecked.png: 1280x720 RGB MAE 4.06/255 RMSE 5.66, art MAE 3.99, border max 0, green 48.5% (expected 50% at 2.5s), holes 2px, residual 0px  PASS
+BustedEarly.png: 1280x720 RGB MAE 5.92/255 RMSE 7.78, art MAE 5.84, border max 0, green 8.5% (expected 10% at 0.5s), holes 2px, residual 0px  PASS
+Busted.png: 1280x720 RGB MAE 5.88/255 RMSE 7.38, art MAE 5.84, border max 0, green 48.3% (expected 50% at 2.5s), holes 2px, residual 0px  PASS
+WreckedEarly.png: 1280x800 RGB MAE 3.66/255 RMSE 6.02, art MAE 3.94, border max 0, green 8.5% (expected 10% at 0.5s), holes 2px, residual 0px  PASS
+Wrecked.png: 1280x800 RGB MAE 3.62/255 RMSE 5.48, art MAE 3.94, border max 0, green 48.5% (expected 50% at 2.5s), holes 2px, residual 0px  PASS
+BustedEarly.png: 1280x800 RGB MAE 5.05/255 RMSE 6.97, art MAE 5.50, border max 0, green 8.1% (expected 10% at 0.5s), holes 2px, residual 0px  PASS
+Busted.png: 1280x800 RGB MAE 5.02/255 RMSE 6.56, art MAE 5.50, border max 0, green 48.3% (expected 50% at 2.5s), holes 2px, residual 0px  PASS

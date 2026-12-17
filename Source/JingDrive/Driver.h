@@ -6,8 +6,10 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/SaveGame.h"
 #include "DriveSim.h"
+#include "PowerCircleReplay.h"
 #include "DayClock.h"
 #include "Street.h"
+#include "RoadSteps.h"
 #include "CarArt.h"
 #include "TyreTracks.h"
 #include "TyreEffects.h"
@@ -18,6 +20,7 @@ class UInputAction;
 class UInputMappingContext;
 class UCameraComponent;
 class USoundWaveProcedural;
+class UJDTitleScreen;
 
 UCLASS()
 class UJDProfile : public USaveGame
@@ -71,7 +74,7 @@ private:
 enum class EJDCommand : uint8 {
     Gas, Brake, Left, Right, Wheel, EBrake, Reverse, Rear, View, Atlas, Confirm, Cancel,
     Shop, Debug, Vibrate, Up, Down, Prev, Next, Hide, Menu, MapAlt, Horn, NextLight, HoldTime,
-    TractionControl, StabilityControl, CycleAssists, AntiLockBrakes, AssistMenu, MenuConfirm, Count
+    TractionControl, StabilityControl, CycleAssists, AntiLockBrakes, AssistMenu, MenuConfirm, ReturnToMeet, Count
 };
 
 UCLASS()
@@ -81,9 +84,12 @@ class AJDPilot : public APlayerController
 public:
     void BeginPlay() override;
     void PlayerTick(float Dt) override;
+    bool InputKey(const FInputKeyEventArgs& Params) override;
+    bool AwaitingStart=false;
     jd::Input Sample() const;
     bool Held(EJDCommand Key) const;
     bool Pressed(EJDCommand Key) const;
+    void SyncHeldButtons();
     // Read the keyboard brake independently of the last active UI device.
     bool BrakeKey(bool PressEdge) const;
     bool UsingPad=false;
@@ -91,13 +97,15 @@ private:
     UPROPERTY() TObjectPtr<UInputMappingContext> Context;
     UPROPERTY() TArray<TObjectPtr<UInputAction>> Actions;
     TArray<FKey> Keys;
-    bool Previous[32]{}, Edges[32]{};
+    FKey StartButton;
+    bool Previous[int(EJDCommand::Count)]{}, Edges[int(EJDCommand::Count)]{};
     double Value(EJDCommand Key) const;
 };
 
 struct FJDVisual {
     AActor* Owner=nullptr;
     FCarArt Art;
+    uint32 SpawnSerial=0;
 };
 
 UCLASS()
@@ -122,10 +130,23 @@ public:
     bool TimeHeld=false;
     float Night=0,Lamps=0;
     double FPS=0, QuitHold=0;
-    double DamageNotice=0,RepairNotice=0,LastLoss=0,PatrolLoss=0;
-    int HitPatrol=0;
-    bool BrokePursuit=false;
+    double DamageNotice=0,RepairNotice=0;
+    bool Wrecked() const {return VehicleWrecked;}
+    bool OnTitle() const {return Title!=nullptr;}
+    bool Respawning() const {return Wrecked() || Street.heat==jd::Heat::Busted;}
+    float RespawnProgress() const;
+    struct HealthMarker {
+        FVector2f Position;
+        float Distance,Range,Health,Opacity;
+        bool Police,Rival,Disabled;
+    };
+    using HealthMarkers=TArray<HealthMarker,TInlineAllocator<32>>;
+    void VisibleHealth(HealthMarkers& Markers) const;
 private:
+    UPROPERTY(Transient) TObjectPtr<UJDTitleScreen> Title;
+    bool TitleQA=false;
+    void CheckTitle();
+    void StartMotor();
     UPROPERTY() TObjectPtr<UCameraComponent> Lens;
     UPROPERTY() TObjectPtr<USoundWaveProcedural> Motor;
     UPROPERTY() TObjectPtr<UJDProfile> Profile;
@@ -138,10 +159,14 @@ private:
     FVector2D Inspect=FVector2D::ZeroVector;
     bool KeyboardReverse=false, Horn=false;
     double HornGain=0.,OrbitAngle=0.,OrbitWeight=0.;
-    bool BrakeQA=false,SkidQA=false,DonutQA=false,BurnQA=false,DirtQA=false;
-    bool HandlingQA() const {return BrakeQA||SkidQA||DonutQA||BurnQA||DirtQA;}
+    bool BrakeQA=false,SkidQA=false,DonutQA=false,BurnQA=false,DirtQA=false,HighSpeedQA=false;
+    bool CircleQA=false,PowerSlideQA=false;
+    jd::PowerCircleReplay Circle;
+    void CircleView();
+    bool HandlingQA() const {return BrakeQA||SkidQA||DonutQA||BurnQA||DirtQA||HighSpeedQA||CircleQA;}
     bool CrashChecksPassed=false;
     double BenchTime=0.,BenchMark=0.,BenchDistance=0.,SlideDuration=0.,MaxBeta=0.;
+    double LaunchTrim=0.,LaunchPeak=0.,LaunchStep=0.,LaunchOverspeed=0.;
     void BenchInput(double Dt);
     void BenchView();
     UPROPERTY() TObjectPtr<class USceneCaptureComponentCube> StreetCamera;
@@ -151,9 +176,23 @@ private:
     struct Motion {
         double x=0,y=0,yaw=0,steer=0,pitch=0,roll=0,spin[4]{};
         bool valid=false;
+        jd::StepRide stepRide{};
+        jd::WheelSteps stepWheels{};
     } Previous;
+    jd::StepSuspension StepSuspension;
+    jd::Node StepPosition{};
+    double StepYaw=0.;
+    int StepCar=-1;
+    void AdvanceStepRide(jd::Node old,double yaw,double dt);
     struct AgentPose {jd::Node p{};double yaw=0,spin=0;bool visible=false;};
-    AgentPose Before[9]{};
+    AgentPose Before[jd::Street::localFleet]{};
+    static constexpr int ParkingSlots=12;
+    static int FleetModel(int id);
+    bool LocalTrafficQA=false,TrafficContactQA=false,BridgeTrafficQA=false;
+    double TrafficRefresh=0.,TrafficReport=0.;
+    void RefreshTraffic(double dt,jd::Node player,jd::Node velocity);
+    void ReportTraffic();
+    void CheckTrafficContact();
     double CameraSpeed=0,ArmDistance=0,RestTime=0;
     void RememberPose();
     void LightCheck();
@@ -175,12 +214,19 @@ private:
     bool CrashTest=false;
     void CollisionCheck();
     void CheckStreetProps();
+    void CheckCurb();
     void Repair();
     void ResolveTraffic(double Dt,jd::Node origin,double yaw,bool fixed);
     bool Clip=false,InputTest=false;
     void CheckInputs();
     int KeyFrame=0;
     bool LookBack=false, Eyes[2]{}, DriveTest=false, RaceTest=false, FinishedTest=false;
+    bool BridgeRaceQA=false,ServiceQA=false,WestQA=false;
+    int LoopQA=-1;
+    void CheckLoop();
+    void CheckService();
+    void CheckWest();
+    double BridgePeak=0.;
     double Clock=0, Remainder=0, Heading=-90, LookTime=0, SightTime=0, ShakeTime=0;
     double SoundTime=0, Pulse=0, Whine=0, MotorHz=58;
     double Elapsed=0, LastFrame=0, LastLog=0;
@@ -191,6 +237,11 @@ private:
     void Body(bool Rebuild);
     void Store();
     void ApplyAssists();
+    bool VehicleWrecked=false;
+    double RespawnStart=0.;
+    void PauseForRespawn();
+    void TickRespawn(double now);
+    void ReturnToMeet();
     void Handle();
     void Step(double Dt);
     void Follow(float Dt);

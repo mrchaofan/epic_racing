@@ -6,6 +6,7 @@ public class JingDrive : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         bUseUnity = false;
+        PrivateDependencyModuleNames.Add("MediaAssets");
         PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "ProceduralMeshComponent", "UMG", "Slate", "SlateCore", "AudioMixer", "Chaos", "PhysicsCore" });
     }
 }

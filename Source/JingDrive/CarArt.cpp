@@ -197,12 +197,15 @@ struct Factory
                 if(auto* lens=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/M_JDNAOptic.M_JDNAOptic")))
                     material[RoadsterLens]=MID::Create(lens,owner);
             }
+            float roadFilm=.57f;
             if(style==3){
                 static const C fleetPaint[]={{.31,.355,.405},{.048,.11,.232},{.41,.071,.024},{.063,.065,.079},
                     {.465,.431,.352},{.22,.016,.022},{.072,.207,.195},{.154,.193,.235},{.391,.413,.439},
                     {.45,.452,.461},{.12,.17,.221},{.342,.261,.046}};
                 color(material[Paint],fleetPaint[index]);
-            }
+                roadFilm=.49f+.043f*float((index*7)%5);
+            }else if(style==2 || style==4)roadFilm=.45f;
+            for(Finish id:{Paint,Navy})material[id]->SetScalarParameterValue(TEXT("RoadFilm"),roadFilm);
             surface(Roundel,.85,.12,.056,TEXT("/Game/Art/T_JDRoundel.T_JDRoundel"));
             surface(Signature,.8,.1,.056,TEXT("/Game/Art/T_JDSignature.T_JDSignature"));
         }
@@ -274,11 +277,18 @@ struct Factory
         mesh->SetCanEverAffectNavigation(false);
         mesh->SetGenerateOverlapEvents(false);
         int index=0;
+        TArray<FVector2D> dustUV;
         for(int i=0;i<Count;++i)
         {
             auto& b=source?source[i]:batch[i];
             if(b.p.IsEmpty()) continue;
-            mesh->CreateMeshSection(index,b.p,b.tris,b.n,b.uv,b.colors,b.tangents,false);
+            dustUV.Reset();
+            if((i==Paint || i==Navy) && b.colors.Num()==b.p.Num()){
+                dustUV.Reserve(b.p.Num());
+                // UV2 follows the shell across panels and independent livery charts.
+                for(const auto& p:b.p)dustUV.Emplace((p.X+.79*p.Y)/125.,(p.Z+.24*p.Y)/125.);
+            }
+            mesh->CreateMeshSection(index,b.p,b.tris,b.n,b.uv,{},dustUV,{},b.colors,b.tangents,false);
             mesh->SetMaterial(index++,material[i]);
             b=Section();
         }
@@ -767,18 +777,18 @@ static bool readMesh(const FString& path,MeshData& data)
 // so uncoloured fallback geometry (white) stays free of dirt.
 static uint8 cleanPanel(const Factory& f,const V& p)
 {
-    if(p.Z>=72.) return 255;
-    const double x=FMath::Abs(p.X), side=ease((FMath::Abs(p.Y)-f.track+25.)/28.);
-    const double end=ease((x-f.base-19.)/41.);
+    if(p.Z>=83.) return 255;
+    const double x=FMath::Abs(p.X),side=ease((FMath::Abs(p.Y)-f.track+23.)/30.);
+    const double end=ease((x-f.base-22.)/40.);
     if(side==0. && end==0.) return 255;
-    const double low=ease((56.-p.Z)/39.);
-    const double distance=std::hypot(x-f.base,p.Z-f.radius);
-    const double arch=ease((f.radius+29.-distance)/18.);
-    const double behind=(p.X>-f.base ? f.base : -f.base)-p.X-f.radius;
-    const double spray=ease((behind+12.)/25.)*ease((112.-behind)/98.)*
-                       ease((62.-p.Z-.16*behind)/34.);
-    const double deposit=side*(.36*low+.35*arch+.39*spray)+.17*end*low;
-    return uint8(FMath::RoundToInt(255.*(1.-sat(deposit*ease((72.-p.Z)/19.)))));
+    const double low=ease((63.-p.Z)/44.);
+    const double archDistance=std::sqrt(sq(x-f.base)+sq(p.Z-f.radius));
+    const double arch=ease((f.radius+32.-archDistance)/26.);
+    const double behind=(p.X>-f.base ? f.base : -f.base)-p.X-.48*f.radius;
+    const double spray=ease((behind+13.)/28.)*ease((121.-behind)/88.)*
+                       ease((69.-p.Z-.18*behind)/33.);
+    const double deposit=side*(.58*low+.32*arch+.48*spray)+end*low*(p.X<0.?.66:.47);
+    return uint8(FMath::RoundToInt(255.*(1.-sat(deposit*ease((83.-p.Z)/27.)))));
 }
 static bool detailed(Factory& f,USceneComponent*& wing,USceneComponent*& carrier,bool& hasStop,bool patrol)
 {
@@ -866,17 +876,18 @@ static bool detailed(Factory& f,USceneComponent*& wing,USceneComponent*& carrier
         // Traffic combines parts by surface. Rebase every incoming section,
         // including a second part sharing the same finish as the first.
         const int32 baseVertex=b.p.Num();
+        const bool painted=h.finish==Paint || h.finish==Navy;
         if(f.hero){
             b.p.Reserve(h.points); b.n.Reserve(h.points); b.tangents.Reserve(h.points);
-            if(h.finish==Paint || h.finish==Navy) b.colors.Reserve(h.points);
         }
+        if(painted)b.colors.Reserve(h.points);
         for(uint32 j=0;j<h.points;++j,pos+=24)
         {
             float a[6];
             FMemory::Memcpy(a,bytes.GetData()+pos,24);
             b.p.Emplace(a[0],a[1],a[2]);
             const double size=h.finish==Weave?12.:(h.finish==Tail||h.finish==Stop)?15.:33.;
-            if(f.hero && (h.finish==Paint || h.finish==Navy))
+            if(painted)
                 b.colors.Emplace(ao.IsEmpty()?255:ao[aoOffset+j],cleanPanel(f,b.p.Last()),255,255);
             if(patrol && h.finish==Paint)
                 b.uv.Add(patrolUV(name,a));
@@ -1242,6 +1253,7 @@ void FCarArt::Build(AActor* Owner,USceneComponent* Parent,int Model,int Style)
         readMesh(FPaths::ProjectContentDir()/TEXT("Art/E46Wheel.jdmesh"),wheelData);
     if(Model==0 && f.hero)
         UE_LOG(LogTemp,Display,TEXT("E46 street probe materials %d, cast wheel %d"),ProbeMaterials.Num(),int(useCastWheel));
+    HubHeight=f.radius;
     for(int i=0;i<4;++i)
     {
         double s=(i%2)?1.:-1.;
@@ -1288,7 +1300,7 @@ void FCarArt::SetStreetProbe(UTexture* Probe)
         if(auto* m=ref.Get())m->SetTextureParameterValue(TEXT("StreetProbe"),Probe);
 }
 
-void FCarArt::Pose(float Steer,float Pitch,float Roll,const double* Spin)
+void FCarArt::Pose(float Steer,float Pitch,float Roll,const double* Spin,const double* Travel)
 {
     if(!Body) return;
     // Keep the combined fender motion inside the prototype arch clearance.
@@ -1303,6 +1315,11 @@ void FCarArt::Pose(float Steer,float Pitch,float Roll,const double* Spin)
             Knuckle[i]->SetRelativeRotation(FRotator(0,FMath::RadiansToDegrees(angle),0));
         }
         if(Spin) Rotor[i]->SetRelativeRotation(FRotator(-FMath::RadiansToDegrees(Spin[i]),0,0));
+        if(Travel){
+            auto position=Knuckle[i]->GetRelativeLocation();
+            position.Z=HubHeight+Travel[i];
+            Knuckle[i]->SetRelativeLocation(position);
+        }
     }
 }
 void FCarArt::Customize(int Paint,int Rims,bool Wing)

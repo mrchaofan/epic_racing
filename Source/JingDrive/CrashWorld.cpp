@@ -14,7 +14,7 @@ struct CarMove {
     double turn=0.;
     jd::Bot* agent=nullptr;
     FCarArt* art=nullptr;
-    bool changed=false, active=false, parked=false;
+    bool changed=false, active=false, parked=false, westDeck=false;
     int index=0;
     void advance(double fraction){
         car.p=car.p+move*fraction;car.yaw+=turn*fraction;
@@ -35,17 +35,26 @@ const FPhysicsGeometry& RoadHull(int index){
     return *shape[index];
 }
 enum class SceneContact { None, Structure, StreetProp };
-SceneContact scenery(AJDDriver* driver,const CarMove& m,Contact& c){
+SceneContact scenery(AJDDriver* driver,const CarMove& m,Contact& c,FHitResult* worldHit=nullptr){
     const Body& a=m.car;
     const Node next=a.p+m.move;
     if(dot(m.move,m.move)<1.e-12 && std::abs(m.turn)<.00001)return SceneContact::None;
-    const double terrain=jd::height(a.p.x,a.p.y);
-    const double grade=(jd::height(0,a.p.y+1.4)-jd::height(0,a.p.y-1.4))/2.8;
+    const double terrain=jd::height(a.p.x,a.p.y,m.westDeck);
+    const auto grade=jd::groundGradient(a.p,m.westDeck);
     const double yaw=a.yaw+.5*m.turn;
-    const FQuat rotation=FRotator(FMath::RadiansToDegrees(std::atan(grade*std::sin(yaw))),
-        FMath::RadiansToDegrees(yaw),FMath::RadiansToDegrees(std::atan(-grade*std::cos(yaw)))).Quaternion();
-    const FVector start(a.p.x*100.,a.p.y*100.,terrain*100.+73.);
-    const FVector end(next.x*100.,next.y*100.,jd::height(next.x,next.y)*100.+73.);
+    jd::StepRide startRide{},endRide{};
+    if(!m.agent && !m.westDeck){
+        const auto& setup=driver->Car.setup;
+        startRide=jd::stepPose(setup,jd::wheelSteps(setup,a.p,a.yaw));
+        endRide=jd::stepPose(setup,jd::wheelSteps(setup,next,a.yaw+m.turn));
+    }
+    const double cosine=std::cos(yaw),sine=std::sin(yaw);
+    const double pitch=grade.x*cosine+grade.y*sine+.5*(startRide.pitch+endRide.pitch);
+    const double roll=grade.x*sine-grade.y*cosine+.5*(startRide.roll+endRide.roll);
+    const FQuat rotation=FRotator(FMath::RadiansToDegrees(std::atan(pitch)),FMath::RadiansToDegrees(yaw),
+        FMath::RadiansToDegrees(std::atan(roll))).Quaternion();
+    const FVector start(a.p.x*100.,a.p.y*100.,(terrain+startRide.heave)*100.+73.);
+    const FVector end(next.x*100.,next.y*100.,(jd::height(next.x,next.y,m.westDeck)+endRide.heave)*100.+73.);
     FHitResult hit;
     if(!FGenericPhysicsInterface::GeomSweepSingle(driver->GetWorld(),RoadHull(a.shape),rotation,hit,start,end,
         ECC_WorldStatic,FCollisionQueryParams(SCENE_QUERY_STAT(JDShape),false,driver),FCollisionResponseParams::DefaultResponseParam))return SceneContact::None;
@@ -65,6 +74,7 @@ SceneContact scenery(AJDDriver* driver,const CarMove& m,Contact& c){
     point=centre-n*reach+t*side;
     if(dot(n,a.at(point-centre))>=-.001 && !hit.bStartPenetrating)return SceneContact::None;
     c={n,point,hit.Time,hit.bStartPenetrating?std::max(.002,double(hit.PenetrationDepth)*.01):0.,0.};
+    if(worldHit)*worldHit=hit;
     return IsCityStreetProp(hit.GetComponent())?SceneContact::StreetProp:SceneContact::Structure;
 }
 }
@@ -72,29 +82,34 @@ void AJDDriver::Repair(){
     if(Car.damage.health>=100.)return;
     Car.damage.repair();
     MyArt.Art.Repair();
-    DamageNotice=0.;RepairNotice=2.5;HitPatrol=0;
+    DamageNotice=0.;RepairNotice=2.5;
     UE_LOG(LogTemp,Display,TEXT("JD service complete | health %.1f"),Car.damage.health);
 }
 
 void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
     using namespace jd::crash;
-    CarMove frame[22]{};
+    using DamageOwner=jd::Damage::Owner;
+    constexpr double playerScale=jd::Damage::impactScale(DamageOwner::Player);
+    constexpr int capacity=1+jd::Street::localFleet+ParkingSlots;
+    const int fleet=Fleet.Num(),world=1+fleet+Parked.Num();
+    CarMove frame[capacity]{};
     auto& player=frame[0];
     const jd::Node pos{Car.x,Car.y},f=forward(Car.yaw);
     const jd::Node velocity=rotate({Car.u,Car.v},f);
+    RefreshTraffic(dt,pos,velocity);
     player.car={origin,velocity,yaw,Car.r,fixed?0.:Car.setup.mass,Car.setup.yawK,Car.car};
     player.move=pos-origin;player.turn=jd::wrap(Car.yaw-yaw);
-    player.art=&MyArt.Art;player.active=true;
+    player.art=&MyArt.Art;player.active=true;player.westDeck=Street.westDeck;
     // Key police poses by physical unit, since pursuit may swap the leader.
-    for(int i=0;i<9;i++){
+    for(int i=0;i<fleet;i++){
         auto& b=Street.cars[i];
         auto& q=frame[1+(b.patrolUnit?b.patrolUnit:i)];
         q.car.p=b.p;q.car.yaw=b.yaw;q.active=b.visible;
     }
     Street.tick(dt,pos,velocity,Eyes);
-    for(int j=0;j<21;j++){
-        const bool parked=j>=9;
-        auto& b=parked?Parked[j-9]:Street.cars[j];
+    for(int j=0;j<world-1;j++){
+        const bool parked=j>=fleet;
+        auto& b=parked?Parked[j-fleet]:Street.cars[j];
         const int id=b.patrolUnit?b.patrolUnit:j;
         if(!parked && b.outOfService && !Street.wanted() && b.disabledTime>16. && jd::dist(pos,b.p)>495.){
             // Restore a unit only after the pursuit, outside the draw range.
@@ -103,8 +118,9 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
             Fleet[id].Art.Repair();
         }
         auto& q=frame[1+id];
-        const int model=parked?(j-9+2)%12:j==0?1:j<=2?9:(j*5)%12;
+        const int model=parked?(j-fleet+2)%jd::Sim::count():FleetModel(j);
         if(parked){
+            b.ageNotice(dt);
             q.car.p=b.p;q.car.yaw=b.yaw;q.active=true;
             if(b.skid>0 || b.outOfService)b.recover(dt,true);
             else if(b.damage.health<100.)b.damage.advance(dt,0.,0.,0.);
@@ -112,8 +128,8 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
         if(!q.active || !b.visible || std::abs(b.p.x-pos.x)>165. || std::abs(b.p.y-pos.y)>165.){
             q.active=false;continue;
         }
-        q.agent=&b;q.index=j;q.parked=parked;
-        q.art=parked?&Stationary[j-9].Art:&Fleet[id].Art;
+        q.agent=&b;q.index=j;q.parked=parked;q.westDeck=b.westDeck;
+        q.art=parked?&Stationary[j-fleet].Art:&Fleet[id].Art;
         q.move=b.p-q.car.p;q.turn=jd::wrap(b.yaw-q.car.yaw);
         const auto& spec=jd::Sim::spec(model);
         q.car.shape=b.patrolUnit?12:model;
@@ -123,30 +139,35 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
         q.car.k=spec.yawK;
         q.car.velocity=q.move*(1./dt);q.car.omega=q.turn/dt;
     }
+    auto separated=[](const CarMove& a,const CarMove& b){
+        return !jd::sameLevel(a.car.p,a.westDeck,b.car.p,b.westDeck);
+    };
     double remaining=dt;
     int patrolEvidence=0;
     double strongest=0.,approach=0.;
     // Resolve in order of contact, including secondary strikes into another
     // vehicle or a wall in the remaining fraction of the same fixed step.
-    bool paired[22][23]{};
-    constexpr int world=22;
+    bool paired[capacity][capacity+1]{};
     for(int pass=0;pass<8;pass++){
         int ia=-1,ib=-1;
         SceneContact worldContact=SceneContact::None;
+        FHitResult worldHit;
         Contact earliest{};earliest.time=1.00001;
-        for(int i=0;i<22;i++){
+        for(int i=0;i<world;i++){
             const auto& x=frame[i];if(!x.active)continue;
             Contact c;
             if(!paired[i][world] && (!i || x.changed || x.agent->skid>0. || x.agent->outOfService ||
                 (x.agent->patrolUnit && Street.wanted()))){
-                const auto contact=scenery(this,x,c);
+                FHitResult hit;
+                const auto contact=scenery(this,x,c,&hit);
                 if(contact!=SceneContact::None && c.time<earliest.time){
                     earliest=c;ia=i;ib=world;worldContact=contact;
+                    worldHit=hit;
                 }
             }
-            for(int k=i+1;k<22;k++){
+            for(int k=i+1;k<world;k++){
                 const auto& y=frame[k];
-                if(!y.active || paired[i][k] || (x.parked && y.parked && x.agent->skid==0. && y.agent->skid==0.))continue;
+                if(!y.active || paired[i][k] || separated(x,y) || (x.parked && y.parked && x.agent->skid==0. && y.agent->skid==0.))continue;
                 if(cast(x.car,y.car,x.move,y.move,x.turn,y.turn,c) && c.time<earliest.time){
                     earliest=c;ia=i;ib=k;
                 }
@@ -160,8 +181,17 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
         CarMove wall{};
         auto& x=frame[ia];auto& y=ib==world?wall:frame[ib];
         const bool streetProp=ib==world && worldContact==SceneContact::StreetProp;
+        const auto fixture=streetProp?CityPropContact(worldHit):FCityPropContact{};
+        if(fixture.Mass>0.){
+            y.car.mass=fixture.Mass;
+            y.car.p=earliest.point;
+        }
         const double into=std::max(0.,-dot(x.car.velocity,earliest.n));
-        const auto r=resolve(x.car,y.car,earliest,ib==world?.41:.32);
+        const auto r=resolve(x.car,y.car,earliest,fixture.Mass>0.?.25:ib==world?.41:.32);
+        const auto impulse=earliest.n*(-r.normalImpulse)+perp(earliest.n)*(-r.tangentImpulse);
+        const bool knocked=fixture.Mass>0. && r.normalImpulse>1. &&
+            KnockDownCityProp(fixture,{impulse.x,impulse.y,0.});
+        if(knocked)paired[ia][world]=false;
         auto apply=[&](CarMove& q,jd::Node spot,double dv){
             if(!q.active || !q.car.mass)return 0.;
             q.changed=true;
@@ -169,10 +199,12 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
             q.car.omega=std::clamp(q.car.omega,-7.,7.);
             q.turn=q.car.omega*remaining;
             double loss=0.;
-            if(!streetProp){
+            if(!streetProp || knocked){
                 auto& damage=q.agent?q.agent->damage:Car.damage;
-                loss=damage.impact(spot.x,spot.y,dv,q.car.mass,r.sliding);
-                if(loss>.035)q.art->Dent(spot.x,spot.y,dv);
+                const auto owner=q.agent?DamageOwner::NPC:DamageOwner::Player;
+                loss=damage.impact(spot.x,spot.y,dv,q.car.mass,r.sliding,owner);
+                // Keep dents and impact feedback at the original physical threshold.
+                if(loss>.035*jd::Damage::impactScale(owner))q.art->Dent(spot.x,spot.y,dv);
             }
             if(q.agent)q.agent->impulse(q.car.velocity,q.car.omega,dv);
             return loss;
@@ -181,7 +213,7 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
         if(ia==0 && !fixed){
             const bool cop=y.agent && y.agent->patrolUnit;
             if(cop && r.deltaB>strongest){patrolEvidence=y.index;strongest=r.deltaB;approach=into;}
-            if(r.deltaA>.55 && (Clock-LastImpact>.15 || lost>.35)){
+            if(knocked || (r.deltaA>.55 && (Clock-LastImpact>.15 || lost>.35*playerScale))){
                 ++ImpactCount;
                 LastImpact=Clock;
                 CrashPulse=std::max(CrashPulse,std::clamp(r.deltaA/14.,0.,streetProp?.28:1.));
@@ -190,18 +222,14 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
                 Grind=std::max(Grind,std::clamp(std::abs(r.sliding)/16.,0.,streetProp?.22:1.));
                 if(!streetProp){
                     const auto p=earliest.point;
-                    Impacts.Hit({p.x*100.,p.y*100.,53.+100.*jd::height(p.x,p.y)},
-                        {earliest.n.x,earliest.n.y,0.},r.deltaA,r.sliding);
+                    Impacts.Hit({p.x*100.,p.y*100.,53.+100.*jd::height(p.x,p.y,Street.westDeck)},
+                        {earliest.n.x,earliest.n.y,0.},r.deltaA,r.sliding,Street.westDeck);
                 }
                 UE_LOG(LogTemp,Display,TEXT("JD collision at %.3f | %s | %.2f %.2f | close %.2f slide %.2f | dv %.3f %.3f | loss %.2f %.2f | health %.2f | yaw %.3f"),
                     Clock,cop?TEXT("patrol"):streetProp?TEXT("fixture"):ib==world?TEXT("wall"):y.parked?TEXT("parked"):TEXT("traffic"),
                     r.spotA.x,r.spotA.y,r.closing,r.sliding,r.deltaA,r.deltaB,lost,other,Car.damage.health,x.car.omega);
             }
-            if(lost>.035 || other>.035){
-                DamageNotice=3.5;LastLoss=lost;PatrolLoss=cop?other:0.;
-                HitPatrol=cop?y.agent->patrolUnit:0;
-                BrokePursuit=cop && y.agent->outOfService;
-            }
+            if(lost>.035*playerScale || other>.035)DamageNotice=3.5;
         }
     }
     // A collision can change yaw, and a second vehicle can press the first
@@ -212,12 +240,12 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
     if(check)for(int pass=0;pass<=6;pass++){
         residual=0.;
         const bool measure=pass==6;
-        for(int i=0;i<22;i++){
+        for(int i=0;i<world;i++){
             auto& x=frame[i];
             if(!x.active)continue;
-            for(int j=i+1;j<22;j++){
+            for(int j=i+1;j<world;j++){
                 auto& y=frame[j];
-                if(!y.active || !(x.changed||y.changed))continue;
+                if(!y.active || !(x.changed||y.changed) || separated(x,y))continue;
                 Contact c;
                 if(!sweep(x.car,y.car,{},{},c) || c.depth<.00025)continue;
                 residual=std::max(residual,c.depth);
@@ -245,7 +273,10 @@ void AJDDriver::ResolveTraffic(double dt,jd::Node origin,double yaw,bool fixed){
     CompressionRun=residual>.002?CompressionRun+1:0;
     LongestCompression=std::max(LongestCompression,CompressionRun);
     for(auto& q:frame)if(q.changed){
-        if(q.agent){q.agent->p=q.car.p;q.agent->yaw=q.car.yaw;}
+        if(q.agent){
+            jd::updateDeck(q.agent->westDeck,q.agent->p,q.car.p);
+            q.agent->p=q.car.p;q.agent->yaw=q.car.yaw;
+        }
         else{
             Car.x=q.car.p.x;Car.y=q.car.p.y;Car.yaw=q.car.yaw;Car.r=q.car.omega;
             const auto v=local(q.car.velocity,forward(Car.yaw));
@@ -268,7 +299,7 @@ double AJDDriver::CameraVehicleFloor(FVector eye) const{
         const AActor* actor=visual.Owner;
         if(!actor || actor->IsHidden())return;
         const FVector delta=eye-actor->GetActorLocation();
-        if(delta.SizeSquared2D()>FMath::Square(335.))return;
+        if(delta.Z< -220. || delta.SizeSquared2D()>FMath::Square(335.))return;
         const FVector local=FRotator(0.,actor->GetActorRotation().Yaw,0.).UnrotateVector(delta);
         const auto& hull=jd::crash::hulls[model];
         const double padding=cameraRadius+cameraSkin;
@@ -277,7 +308,7 @@ double AJDDriver::CameraVehicleFloor(FVector eye) const{
         const double roof=model==12?174.:168.;
         floor=std::max(floor,actor->GetActorLocation().Z+roof+padding);
     };
-    for(int i=0;i<Fleet.Num();++i)cover(Fleet[i],i==0?1:i<=2?12:(i*5)%12);
+    for(int i=0;i<Fleet.Num();++i)cover(Fleet[i],i>0 && i<jd::Street::firstCivilian?12:FleetModel(i));
     for(int i=0;i<Stationary.Num();++i)cover(Stationary[i],(i+2)%12);
     return floor;
 }
@@ -290,7 +321,8 @@ FVector AJDDriver::CameraClearance(FVector eye,FVector centre,float dt){
         if(!b.visible)return;
         const double dx=100.*b.p.x-pivot.X,dy=100.*b.p.y-pivot.Y;
         if(std::abs(dx)>1200. || std::abs(dy)>1200.)return;
-        const FVector r(dx,dy,100.*jd::height(b.p.x,b.p.y)-pivot.Z);
+        const FVector r(dx,dy,100.*jd::height(b.p.x,b.p.y,b.westDeck)-pivot.Z);
+        if(r.Z>220.)return;
         const double t=FMath::Clamp(FVector::DotProduct(FVector(r.X,r.Y,0.),d)/std::max(1.,d.SizeSquared2D()),0.,1.);
         if(t<.17)return;
         auto delta=r-d*t;

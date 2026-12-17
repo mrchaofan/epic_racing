@@ -1,0 +1,137 @@
+# 120 Hz portable C++ / simulated inputs / dry flat road
+car                            0-100_s   100-0_m  peak_ax   min_ax  max_pitch_deg  min_pitch_deg
+BMW M3 GTR E46                  5.850    41.73     6.13   -10.43        0.57          -1.08
+Nissan Skyline GT-R R34         5.125    46.22     8.25   -10.44        1.15          -1.46
+Porsche 911 Turbo 930           5.250    45.04     6.94    -9.97        1.04          -1.69
+Mazda RX-7 FD                   6.217    45.99     5.57    -9.45        0.79          -1.48
+Toyota Supra A80                6.533    46.55     5.23    -9.43        0.86          -1.74
+Honda NSX NA1                   5.850    44.57     6.54    -9.94        0.91          -1.43
+Mazda MX-5 NA                   8.550    44.51     4.95   -10.36        0.83          -1.76
+Ford Mustang GT 1967            7.350    49.06     4.51    -9.08        0.92          -1.93
+Audi R8 V10 quattro             3.600    40.63     8.96   -10.97        0.86          -1.18
+Honda Civic Type R FK8          6.542    41.97     6.14   -12.36        0.61          -1.33
+Dodge Challenger SRT Demon      6.117    42.89     5.62   -10.47        0.89          -1.90
+Lotus Elise S2                  6.700    39.55     5.81   -11.67        0.59          -1.21
+
+input    kph  max_deg   @.1s_deg   @.5s_deg  center_1s_deg   beta_deg   yaw_deg_s   ax_m/s2  ay_m/s2
+keys      30    18.74      18.74      20.61          0.000       6.69      55.92     -0.67     8.48
+keys      80     4.49       4.49       5.70          0.000      -2.49      31.97     -0.23    10.33
+keys     140     0.79       0.79       2.25          0.000      -2.26      18.97     -0.31     8.68
+pad       30    18.74      18.74      20.61          0.000       6.69      55.92     -0.67     8.48
+pad       80     5.68       5.68       5.71          0.000      -2.90      32.46     -0.23    10.50
+pad      140     2.13       2.13       2.79          0.000      -3.06      19.76     -0.37     9.91
+
+steady circle / lift / exit      kph   radius_m  beta_deg yaw_deg_s   ax_m/s2   ay_m/s2  front_load_N
+circle 10s                     55.31     54.49     0.269     16.15     -0.03      4.33     6783.26
+lift turn .75s                 53.29     42.24     0.379     20.08     -0.79      5.23     6957.58
+exit 2s                        89.97    296.95    -0.378      4.82      4.91      2.03     5665.09
+
+slalom 4x2s min/max yaw rate -20.03 / 20.81 deg/s, peak |beta| 1.047 deg
+fixed input tick replay  24 FPS simulator  x= 101.307  y=  30.887  delta=0.000000000 m
+fixed input tick replay  30 FPS simulator  x= 101.307  y=  30.887  delta=0.000000000 m
+fixed input tick replay  60 FPS simulator  x= 101.307  y=  30.887  delta=0.000000000 m
+fixed input tick replay  90 FPS simulator  x= 101.307  y=  30.887  delta=0.000000000 m
+fixed input tick replay 120 FPS simulator  x= 101.307  y=  30.887  delta=0.000000000 m
+fixed input tick replay 144 FPS simulator  x= 101.307  y=  30.887  delta=0.000000000 m
+
+E46: first step at 100 km/h to rest, 12-24 m/s sampling window
+input   distance_m   time_s   avg_ax  mean_FL_brake_slip
+ keys      41.73    3.067    -9.30         0.996
+  pad      41.73    3.067    -9.30         0.996
+E46 fixed start, rolling wheels: 100-0 flat 41.04 m, grip x0.62 65.13 m, +8% 37.94 m, -8% 44.96 m, 140-0 flat 79.28 m
+ABS 1.00 grip D: 41.04 -> 32.00 m, locking 2.525 -> 0.000 s, release 2.267 s
+ABS 1.00 grip R: 16.06 -> 14.70 m, locking 1.517 -> 0.000 s, release 1.692 s
+ABS 0.38 grip D: 103.67 -> 79.66 m, locking 6.650 -> 0.000 s, release 5.767 s
+ABS 0.38 grip R: 37.98 -> 29.50 m, locking 3.700 -> 0.000 s, release 3.508 s
+ABS speed, distance, deceleration and pressure traces match at fixed 120 Hz across inputs, render rates and other assists
+W+S immediate pedals, 40 ms pressure rise, sustained brake after W release and same-tick vent PASS
+Moving direction selection D: 1.633 s to change direction, no service brake torque
+Moving direction selection R: 2.133 s to change direction, no service brake torque
+TC launch car  0 | first 150 ms mean 24.4% | first 500 ms peak 48.0%, step  7.1 pp, variation  57.0 pp, tread overspeed 3.06 m/s
+TC launch car  1 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
+TC launch car  2 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
+TC launch car  3 | first 150 ms mean  0.0% | first 500 ms peak 34.8%, step  2.6 pp, variation  34.8 pp, tread overspeed 2.87 m/s
+TC launch car  4 | first 150 ms mean  2.1% | first 500 ms peak 37.2%, step  3.6 pp, variation  37.2 pp, tread overspeed 2.89 m/s
+TC launch car  5 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.23 m/s
+TC launch car  6 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.11 m/s
+TC launch car  7 | first 150 ms mean 23.2% | first 500 ms peak 47.7%, step  7.8 pp, variation  59.2 pp, tread overspeed 2.79 m/s
+TC launch car  8 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.11 m/s
+TC launch car  9 | first 150 ms mean 21.5% | first 500 ms peak 55.4%, step  7.0 pp, variation  55.4 pp, tread overspeed 3.49 m/s
+TC launch car 10 | first 150 ms mean 49.0% | first 500 ms peak 78.0%, step 11.5 pp, variation  92.4 pp, tread overspeed 8.03 m/s
+TC launch car 11 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.10 m/s
+TC drive scale: speed, slip, throttle and wheel speed joins, max one-sided slope difference 1.4e-07 PASS
+TC E46 dry launch at 0.25 s: slip 1.387, reduction 43.3%
+TC car 0 grip 1.00 D: slip integral 6.896 -> 1.327, peak trim 50.3%
+TC car 0 grip 1.00 R: slip integral 11.690 -> 1.694, peak trim 54.2%
+TC car 0 grip 0.64 D: slip integral 12.303 -> 2.159, peak trim 74.7%
+TC car 0 grip 0.64 R: slip integral 17.740 -> 2.292, peak trim 73.2%
+TC car 1 grip 1.00 D: slip integral 0.190 -> 0.190, peak trim 0.0%
+TC car 1 grip 1.00 R: slip integral 6.827 -> 1.410, peak trim 44.3%
+TC car 1 grip 0.64 D: slip integral 7.495 -> 1.435, peak trim 55.5%
+TC car 1 grip 0.64 R: slip integral 12.085 -> 2.230, peak trim 64.0%
+TC car 9 grip 1.00 D: slip integral 6.820 -> 1.494, peak trim 59.6%
+TC car 9 grip 1.00 R: slip integral 4.083 -> 0.851, peak trim 41.9%
+TC car 9 grip 0.64 D: slip integral 10.636 -> 2.170, peak trim 73.2%
+TC car 9 grip 0.64 R: slip integral 8.986 -> 1.842, peak trim 66.4%
+TC matched wheel states are symmetric in D/R; opposite rolling wheels do not cut torque
+120 km/h full throttle, grip .32, car 0: uncontrolled 0.243, TC 0.082, consecutive >15% 0.000 s
+120 km/h full throttle, grip .32, car 1: uncontrolled 0.337, TC 0.080, consecutive >15% 0.000 s
+120 km/h full throttle, grip .32, car 9: uncontrolled 0.447, TC 0.084, consecutive >15% 0.000 s
+120 km/h full throttle, grip .32, car 10: uncontrolled 0.301, TC 0.083, consecutive >15% 0.000 s
+40 km/h light powered turn: peak driven-wheel slip 4.8% without torque cut
+40 km/h light powered turn: peak driven-wheel slip 4.8% without torque cut
+E46 part lift left: first gear, min rear slip 0.278, min thrust 3013 N
+E46 part lift right: first gear, min rear slip 0.278, min thrust 3013 N
+E46 part lift: straight and grip bends shift 1->2, powered slides hold 1 PASS
+ESC R left: first wheel 0, peak 414.5 N m, yaw 59.84 -> 56.90 deg/s
+ESC R right: first wheel 1, peak 414.5 N m, yaw 59.84 -> 56.90 deg/s
+ESC D left: first wheel 1, peak 696.1 N m, yaw 58.59 -> 51.89 deg/s
+ESC D right: first wheel 0, peak 696.1 N m, yaw 58.59 -> 51.89 deg/s
+E46 donut keys left  TC off  : 1053.1 consecutive degrees of powered oversteer
+E46 donut keys right TC off  : 1053.1 consecutive degrees of powered oversteer
+E46 donut pad  left  TC off  : 1053.1 consecutive degrees of powered oversteer
+E46 donut pad  right TC off  : 1053.1 consecutive degrees of powered oversteer
+E46 donut keys left  TC sport: 87.5 consecutive degrees of powered oversteer
+E46 donut keys right TC sport: 87.5 consecutive degrees of powered oversteer
+E46 donut pad  left  TC sport: 87.5 consecutive degrees of powered oversteer
+E46 donut pad  right TC sport: 87.5 consecutive degrees of powered oversteer
+
+E46, sustained analogue drift and fixed keyboard recovery, no handbrake
+keys left  slide 0.250 s  peak beta 25.81 deg  reverse yaw -0.53 deg/s  large reversals 0  exit beta -0.00 deg
+keys right  slide 0.250 s  peak beta 25.81 deg  reverse yaw -0.53 deg/s  large reversals 0  exit beta 0.00 deg
+pad left  slide 3.450 s  peak beta 21.65 deg  reverse yaw -3.58 deg/s  large reversals 1  exit beta -0.00 deg
+pad right  slide 3.450 s  peak beta 21.65 deg  reverse yaw -3.58 deg/s  large reversals 1  exit beta 0.00 deg
+E46 68/35 keys left: yaw 91.26 -> 24.28 deg/s, peak beta 29.60 deg, opposite yaw -2.84 deg/s, settled in 2.567 s
+E46 68/35 keys right: yaw 91.26 -> 24.28 deg/s, peak beta 29.60 deg, opposite yaw -2.84 deg/s, settled in 2.567 s
+E46 6 km/h free yaw decay: -6.38 deg/s opposite peak, 1.93 deg/s re-crossing
+
+Fixed rack, 0.35 s pedal step.
+car    pedal     deg    front_N   rear_N    F_Fy_N    R_Fy_N  front_slip  rear_slip  yaw_deg/s  beta_deg
+E46    cruise   4.82     6728.8   6559.4    5935.9    5430.0      3.65        2.76      26.32     -0.76
+E46    WOT      4.82     5794.3   7500.4    6195.0    3141.6      8.97       13.46      68.42     -9.15
+E46    27% B    4.82     7891.1   5388.7    6525.0    5471.7      3.71        4.15      32.15     -1.49
+E46    65% B    4.82     9012.6   4260.7    4722.5    2660.6      4.63        3.14      18.53     -1.46
+FK8    cruise   4.94     8345.8   5215.6    7220.5    4421.5      3.68        2.82      27.09     -0.34
+FK8    WOT      4.94     7238.6   6326.4    4215.5    3869.0      4.14        1.79      18.18     -0.21
+FK8    27% B    4.94     9526.4   4030.5    8288.9    4103.7      4.24        5.25      36.55     -1.69
+FK8    65% B    4.94    10852.8   2700.3    6208.9    2201.4      4.83        3.86      22.07     -1.47
+Manual rack: immediate neutral and direction, speed and sideslip envelope, both input types PASS
+Max per 120 Hz step: rack 33.461 deg, shaft 0.158 of first-gear rating, throttle 1.000, brake 1.000. Max tyre utilisation 1.00000
+
+Contact loss: delta-v 10 m/s 11.83, peak to 15 m/s +15.53, 10 m/s with capped scrape 13.96
+E46 from 80 km/h, delta-v 15 m/s at wheel. Separate 1.50 s straight run and full stop
+hit     health  wheel  toe_deg  grip  brake  steer   lateral_m  stop_m  stop_yaw_deg
+none   100.00   0.00     0.00   1.00   1.00   1.00       0.000   26.41         0.000
+FR      72.64   0.52     1.04   0.79   0.69   0.90       0.928   28.42        -14.547
+FL      72.64   0.52    -1.04   0.79   0.69   0.90      -0.928   28.42        14.547
+RR      72.58   0.52    -0.59   0.79   0.69   1.00       0.528   27.51        -9.284
+RL      72.58   0.52     0.59   0.79   0.69   1.00      -0.528   27.51         9.284
+E46 centre front hit, stationary restart
+delta_v_m/s  health   engine  cooling  torque_factor_at_100  0-100_s
+       0.0   100.00     0.00     0.00                1.000      5.850
+      10.0    88.53     0.14     0.16                0.892      5.867
+      15.0    73.46     0.32     0.37                0.742      6.350
+      20.0    52.37     0.58     0.67                0.520      6.683
+Delta-v 17 m/s, torque factor after idle, 10 s load, 10 s lift: 0.743 -> 0.648 -> 0.729
+All 12 cars at zero health, 6 s launch 21.6-74.4 km/h, full stop and repair PASS
+PASS

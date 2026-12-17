@@ -9,8 +9,8 @@ class UProceduralMeshComponent;
 // a world impulse normal and SI speeds. Advance the pool at the physics rate.
 struct FJDImpactFX {
     void Prepare(AActor* Host);
-    void Hit(FVector worldPointCm,FVector direction,double dv,double tangentialSpeed);
-    void Step(const jd::Sim& car,double dt);
+    void Hit(FVector worldPointCm,FVector direction,double dv,double tangentialSpeed,bool westDeck);
+    void Step(const jd::Sim& car,double dt,bool westDeck);
     void Draw(AActor* Host,FVector Eye);
     int32 SparkCount=0,ChipCount=0,SteamCount=0;
 private:
@@ -19,6 +19,7 @@ private:
         FVector P=FVector::ZeroVector,V=FVector::ZeroVector;
         double Age=0.,Life=1.,Width=1.,Angle=0.,Spin=0.,Opacity=1.;
         int32 Bounces=0,Tile=0;
+        bool WestDeck=false;
     };
     struct FBatch {
         TArray<FParticle> Live;

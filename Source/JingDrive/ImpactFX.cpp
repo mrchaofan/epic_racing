@@ -60,7 +60,7 @@ void FJDImpactFX::Prepare(AActor* Host){
     Mesh=component;
 }
 
-void FJDImpactFX::Hit(FVector worldPointCm,FVector direction,double dv,double tangentialSpeed){
+void FJDImpactFX::Hit(FVector worldPointCm,FVector direction,double dv,double tangentialSpeed,bool westDeck){
     if(!Mesh.IsValid() || worldPointCm.ContainsNaN() || direction.ContainsNaN() ||
        !std::isfinite(dv) || !std::isfinite(tangentialSpeed))return;
     const double normal=std::clamp(std::abs(dv),0.,40.);
@@ -89,8 +89,9 @@ void FJDImpactFX::Hit(FVector worldPointCm,FVector direction,double dv,double ta
         auto& bank=Batch[k];
         for(int i=0;i<count && bank.Live.Num()<ImpactCapacity[k];++i){
             FParticle p;
+            p.WestDeck=westDeck;
             p.P=point+n*Range(.016,.07)+tangent*Range(-.08,.08);
-            p.P.Z=std::max(p.P.Z+Range(-.12,.12),jd::height(p.P.X,p.P.Y)+.065);
+            p.P.Z=std::max(p.P.Z+Range(-.12,.12),jd::height(p.P.X,p.P.Y,p.WestDeck)+.065);
             const double spray=(hot?1.1:.48)*(1.9+std::min(8.,normal*.4));
             p.V=n*(spray*Range(.08,.54))+tangent*(spray*Range(-1.,1.)+.34*sliding);
             p.V.Z+=Range(-.65,.66)*spray+.58;
@@ -104,7 +105,7 @@ void FJDImpactFX::Hit(FVector worldPointCm,FVector direction,double dv,double ta
     }
 }
 
-void FJDImpactFX::Step(const jd::Sim& car,double dt){
+void FJDImpactFX::Step(const jd::Sim& car,double dt,bool westDeck){
     if(!Mesh.IsValid() || dt<=0.)return;
     const FVector centre(car.x,car.y,0.);
     const FVector f(std::cos(car.yaw),std::sin(car.yaw),0.),r(-f.Y,f.X,0.);
@@ -132,7 +133,7 @@ void FJDImpactFX::Step(const jd::Sim& car,double dt){
             }
             p.P+=p.V*dt;
             p.Angle+=p.Spin*dt;
-            const double floor=jd::height(p.P.X,p.P.Y)+(k==Chip?.027:.012);
+            const double floor=jd::height(p.P.X,p.P.Y,p.WestDeck)+(k==Chip?.027:.012);
             if(p.P.Z<floor){
                 p.P.Z=floor;
                 if(k!=Steam && p.V.Z<0.){
@@ -157,10 +158,11 @@ void FJDImpactFX::Step(const jd::Sim& car,double dt){
     SteamBudget-=1.;
     if(mist.Num()>=ImpactCapacity[Steam])return;
     FParticle p;
+    p.WestDeck=westDeck;
     const bool rear=d.layout!=jd::Damage::Layout::Front;
     const double longitudinal=(rear?-.52:.56)*car.setup.wheelbase;
     p.P=centre+f*(longitudinal+Range(-.15,.15))+r*Range(-.32,.32);
-    p.P.Z=jd::height(p.P.X,p.P.Y)+(rear?.93:.82)+Range(-.045,.064);
+    p.P.Z=jd::height(p.P.X,p.P.Y,p.WestDeck)+(rear?.93:.82)+Range(-.045,.064);
     p.V=CarVelocity*.75+FVector(Range(-.2,.2),Range(-.24,.24),Range(.75,1.48));
     p.Width=Range(.105,.19);
     p.Life=Range(.75,1.26);

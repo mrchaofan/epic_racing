@@ -5,6 +5,7 @@
 #include "InputMappingContext.h"
 #include "Engine/LocalPlayer.h"
 #include "Engine/World.h"
+#include "InputKeyEventArgs.h"
 #include "Misc/ConfigCacheIni.h"
 
 namespace {
@@ -33,7 +34,7 @@ const FJDPair Bindings[]={
     {TEXT("TractionControl"),EKeys::J,{}},{TEXT("StabilityControl"),EKeys::K,{}},
     {TEXT("CycleAssists"),{},EKeys::Gamepad_LeftThumbstick},
     {TEXT("AntiLockBrakes"),EKeys::L,{}},{TEXT("AssistMenu"),EKeys::F2,{}},
-    {TEXT("MenuConfirm"),EKeys::Enter,{}}
+    {TEXT("MenuConfirm"),EKeys::Enter,{}},{TEXT("ReturnToMeet"),EKeys::Home,{}}
 };
 static_assert(UE_ARRAY_COUNT(Bindings)==int(EJDCommand::Count));
 }
@@ -65,12 +66,42 @@ void AJDPilot::BeginPlay(){
     SetInputMode(FInputModeGameOnly());
     SetShowMouseCursor(false);
 }
+bool AJDPilot::InputKey(const FInputKeyEventArgs& Params){
+    // Listen at the controller boundary so even unmapped keys can start.
+    // Mouse movement, stick drift and key repeats cannot dismiss the movie.
+    if(AwaitingStart){
+        if(Params.Event==IE_Pressed && Params.Key.IsValid() && !Params.Key.IsAnalog() &&
+           Params.Key!=EKeys::MouseScrollUp && Params.Key!=EKeys::MouseScrollDown){
+            StartButton=Params.Key;
+            AwaitingStart=false;
+            UsingPad=Params.IsGamepad();
+        }
+        return true;
+    }
+    // Consume the whole press so F cannot enter a race and Escape cannot
+    // open the menu. A fresh press is valid even after a lost key-up.
+    if(StartButton.IsValid() && Params.Key==StartButton){
+        if(Params.Event==IE_Repeat)return true;
+        StartButton=FKey();
+        if(Params.Event==IE_Released)return true;
+    }
+    return Super::InputKey(Params);
+}
 double AJDPilot::Value(EJDCommand Key) const {
     const auto* Input=Cast<UEnhancedPlayerInput>(PlayerInput);
     return Input && Actions.IsValidIndex(int(Key)) ? Input->GetActionValue(Actions[int(Key)]).Get<float>():0.;
 }
 bool AJDPilot::Held(EJDCommand Key) const {return Value(Key)>.5;}
 bool AJDPilot::Pressed(EJDCommand Key) const {return Edges[int(Key)];}
+void AJDPilot::SyncHeldButtons(){
+    // PlayerTick stops during world pause but the controller still processes
+    // physical keys. Don't interpret a button held through respawn as a tap.
+    for(int i=0;i<Actions.Num();++i){
+        Edges[i]=false;
+        Previous[i]=(Keys[2*i].IsValid() && IsInputKeyDown(Keys[2*i])) ||
+                    (Keys[2*i+1].IsValid() && IsInputKeyDown(Keys[2*i+1]));
+    }
+}
 bool AJDPilot::BrakeKey(bool PressEdge) const {
     const int i=2*int(EJDCommand::Brake);
     if(!Keys.IsValidIndex(i) || !Keys[i].IsValid())return false;
@@ -93,8 +124,12 @@ jd::Input AJDPilot::Sample() const {
     Raw.reverse=Held(K::Reverse);
     Raw.throttle=Value(K::Gas);
     Raw.brake=Value(K::Brake);
-    Raw.steer=Value(K::Right)-Value(K::Left)+(UsingPad?Value(K::Wheel):0.);
+    // The last device that changed the button hints is independent of
+    // steering. Read even the smallest stick corrections before shaping.
+    const double left=Value(K::Left),right=Value(K::Right);
+    const bool digital=left>.5 || right>.5;
+    Raw.steer=digital?right-left:Value(K::Wheel);
     Raw.handbrake=Value(K::EBrake);
-    Raw.gamepad=UsingPad;
+    Raw.gamepad=!digital && Raw.steer!=0.;
     return Raw;
 }

@@ -7,7 +7,7 @@ class UProceduralMeshComponent;
 
 struct FJDTyreEffects {
     void Prepare(AActor* Host);
-    void Step(const jd::Sim& Car,double Dt,bool emit=true);
+    void Step(const jd::Sim& Car,double Dt,bool westDeck,bool emit=true);
     void Draw(AActor* Host,FVector Eye);
     int32 SmokeCount=0,DustCount=0;
 private:
@@ -16,6 +16,7 @@ private:
         FVector Position,Velocity;
         double Age=0.,Life=1.,Radius=.1,Growth=1.,Angle=0.,Spin=0.,Alpha=.2,Aspect=1.;
         int Tile=0;
+        bool WestDeck=false;
     };
     struct FSource {
         double Heat=0.,CloudBudget=0.,ChipBudget=0.;

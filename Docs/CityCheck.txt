@@ -1,11 +1,18 @@
 C++20 topology test | metre coordinates | 2D centreline lengths
-278 nodes, 379 two-way edges, 39188.4 m
+392 nodes, 496 two-way edges, 42946.8 m
 798 district: 34 links via 3 independent gates, A to cafe 1741.0 m
+East bridge: 17 links, 10 arcs, 12 tangent joins, 641.1 m including approaches, 7.8 m peak, max grade 9.6%
+North loop: 39 gates, 1106.7 m, minimum bend radius 41.8 m
+South loop: 40 gates, 1139.4 m, minimum bend radius 27.0 m
+West ramps: 875.1 m, deck at 18.0 m, max grade 12.5%, 20 grade-separated crossings
+2 elevated T junctions: 24 turn paths, minimum road-edge margin 1.1 m
 Drift pad via south gate, A to pad 581.0 m
 15 pedestrian green strips excluded from graph
-102 parcels, 53 three-way and 75 four-way junctions
-77284 reachable ordered pairs (includes self), 0 unconnected crossings
-0 parcel overlaps with 4 m centre corridor, max grade 8.0%
+102 parcels, 55 three-way and 77 four-way junctions
+153664 reachable ordered pairs (includes self), 0 unconnected crossings
+0 parcel overlaps with 4 m centre corridor, max average link grade 12.5%
+105 mountain arcs, 126 tangent joins, 2310 paved shoulder checks and 3 paved junctions
 Shortest A to B 1440.0 m, B to C 3198.6 m
 Independent routes from A to B: 1440.0 m east / 1680.0 m west
-PASS | Graph geometry only, no UE collision, driving or rendering assertions
+Sanlitun retail frontages: 4 at up to 28.6 m, commercial maximum 35.7 m; urban lane markings 3.25-3.35 m
+PASS | Authored geometry only, no UE collision, driving or rendering assertions

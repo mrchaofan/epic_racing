@@ -1,12 +1,26 @@
-overtaken patrol stays in lane without mounting the kerb PASS
+rival, patrols, local traffic and parked cars: independent HP, full loss and disablement PASS
+NPC health bars: hidden at rest, 3 s hold, 0.5 s fade, second hit refresh, expiry PASS
+return to meet resets pursuit and race while preserving credits, records and traffic PASS
+patrol holds its lane when approached from behind PASS
+local traffic within 180 m: Sanlitun 16 then 14, 798 14; both directions and 16 recycled slots PASS
 course 1: 9 gates, cancelled / retry / missed gate / finish / duplicate settlement PASS
 course 2: 77 gates, cancelled / retry / missed gate / finish / duplicate settlement PASS
 course 3: 67 gates, cancelled / retry / missed gate / finish / duplicate settlement PASS
+bridge exit: active west arm, two-way cross traffic, 196 samples without player priority PASS
+bridge deck and ramp: two-way traffic within the barriers PASS
+bridge race: civilian traffic remains active in both directions PASS
+course 4: 15 gates, navigation / retry / missed gate / finish line / rival rollout / records PASS
+course 5: layered pursuit / no arrest below / two-way ramp driving / civilian following PASS
+course 5: 39 gates x 2 laps, ramp navigation / wrong level / missed / reverse / wide / retry / records / rollout / live traffic PASS
+course 5: E46 at 120 Hz, lap split 55.94 s, total 109.50 s, peak height 18.00 m, centre-to-rail margin 4.24 m PASS
+course 6: layered pursuit / no arrest below / two-way ramp driving / civilian following PASS
+course 6: 40 gates x 2 laps, ramp navigation / wrong level / missed / reverse / wide / retry / records / rollout / live traffic PASS
+course 6: E46 at 120 Hz, lap split 60.16 s, total 117.93 s, peak height 18.00 m, centre-to-rail margin 3.42 m PASS
 798 waypoint route, arrival and clear, no extra race PASS
 Drift pad navigation via gate, arrival and return, no extra race PASS
 free and race: close contact, 100 km/h, 105 m, hidden and interrupted sightings exempt; >100 km/h for 0.4 s PASS
 per-patrol evidence and cached sight order after second patrol initiates pursuit PASS
-light contact, passive impact, deliberate hit, interrupted arrest and backup PASS
+patrol HP follows the physical unit, disabled lead interrupts arrest and calls backup PASS
 wrong way >45 km/h for 2.5 s, both directions and modes; junction, avoidance, shoulder, crossing and interruption exemptions PASS
 alert / reinforcements / finish under pursuit / search / reacquire / escape / arrest fine PASS
 AI 1: 10/10 nodes, furthest step 0.258 m

@@ -1,4 +1,4 @@
-"""Run via carart-materials.sh after the fleet and E46 base material passes."""
+"""Rebuild panel materials. Set PANEL_DUST_ONLY to leave other textures in place."""
 from pathlib import Path
 import unreal as u
 _helper=Path(u.Paths.convert_relative_path_to_full(u.Paths.project_dir()))/'Scripts/night-reflection.py'
@@ -31,10 +31,13 @@ def import_linear(name):
     return tex
 
 dust = import_linear('T_JDPanelDust')
-scuffs = import_linear('T_JDPanelScuff')
-for finish in ('Bowl','Lens','Signal'):
-    for suffix in ('','N'):
-        import_linear('T_JDOptic'+finish+suffix)
+if globals().get('PANEL_DUST_ONLY', False):
+    scuffs = load('T_JDPanelScuff')
+else:
+    scuffs = import_linear('T_JDPanelScuff')
+    for finish in ('Bowl','Lens','Signal'):
+        for suffix in ('','N'):
+            import_linear('T_JDOptic'+finish+suffix)
 
 def node(kind,x,y,**params):
     n = lib.create_material_expression(mat,getattr(u,'MaterialExpression'+kind),x,y)
@@ -85,13 +88,13 @@ for e46 in (False,True):
     # clear coat. A white vertex preserves the original finish exactly.
     attr = node('VertexColor',-2520,-950)
     ao = (attr,'R')
-    local_uv = node('TextureCoordinate',-2620,-630)
+    local_uv = node('TextureCoordinate',-2330,-630,coordinate_index=2)
     film = node('TextureSample',-2100,-620,texture=dust,sampler_type=sampler.SAMPLERTYPE_MASKS)
-    link(mul(local_uv,.264,-2360,-620),film,'UVs')
+    link(local_uv,film,'UVs')
     profile = node('OneMinus',-2240,-905)
     link((attr,'G'),profile,'')
     accumulation = mul(profile,(film,'G'),-1750,-744)
-    coverage = mul(accumulation,param('RoadFilm',.068,-1550,-1000),-1320,-774)
+    coverage = mul(accumulation,param('RoadFilm',.57,-1550,-1000),-1320,-774)
     clean = node('OneMinus',-1090,-781)
     link(coverage,clean,'')
     pigment = colour('Color',(.525,.575,.645),-2470,-234)
@@ -109,10 +112,12 @@ for e46 in (False,True):
         normal = lerp(flat,bump,param('Relief',.074,-1690,1050),-1260,755)
         out(normal,'NORMAL')
         out(ao,'AMBIENT_OCCLUSION')
-    pigment = colour('RoadColor',(.209,.172,.131),-1180,-470)
-    albedo = lerp(albedo,pigment,coverage,-640,-431)
+    road = colour('RoadColor',(.269,.211,.154),-1510,-563)
+    silt = node('Constant3Vector',-1500,-425,constant=u.LinearColor(.093,.066,.049,1.))
+    deposit = lerp(road,silt,(film,'R'),-1130,-472)
+    albedo = lerp(albedo,deposit,coverage,-640,-431)
     # UV1 follows the original body in centimetres, independent of the UV0
-    # patrol livery, dust and flake maps. A crease can cross material seams.
+    # patrol livery, road film and flake maps. A crease can cross material seams.
     marks = node('TextureSample',-1944,-1580,texture=scuffs,sampler_type=sampler.SAMPLERTYPE_MASKS)
     link(node('TextureCoordinate',-2242,-1580,coordinate_index=1),marks,'UVs')
     wear = node('OneMinus',-1870,-1200)

@@ -1,4 +1,5 @@
 #include "TyreTracks.h"
+#include "RoadSteps.h"
 #include "RoadSurface.h"
 #include "ProceduralMeshComponent.h"
 #include "GameFramework/Actor.h"
@@ -34,7 +35,7 @@ void FJDTyreTracks::Ribbon(const FTip& A,const FTip& B){
         auto P=knot.Position+knot.Half*((j&1)?1.:-1.);
         // Re-evaluate each edge across the crowned grade. Clear the road
         // paint at 23 mm and avoid projecting onto walls, wheels or the body.
-        P.Z=jd::height(P.X,P.Y)+.029;
+        P.Z=jd::height(P.X,P.Y,knot.WestDeck)+(knot.WestDeck?0.:jd::stepSupport({P.X,P.Y}))+.029;
         tile.XYZ[first+j]=P*100.;
         tile.UV[first+j]=FVector2D(j&1,knot.Distance*.64);
         tile.Tint[first+j]=FColor(255,255,255,uint8(knot.Strength*255.));
@@ -43,7 +44,7 @@ void FJDTyreTracks::Ribbon(const FTip& A,const FTip& B){
     Next=(Next+1)%(Capacity*Count);
     ++Segments;
 }
-void FJDTyreTracks::Record(const jd::Sim& c,const jd::Input& input,double dt){
+void FJDTyreTracks::Record(const jd::Sim& c,const jd::Input& input,double dt,bool westDeck){
     const double speed=std::hypot(c.u,c.v);
     if(!Rubber.IsValid())return;
     if(speed<.4){ResetContacts();return;}
@@ -71,12 +72,12 @@ void FJDTyreTracks::Record(const jd::Sim& c,const jd::Input& input,double dt){
         FVector half=(R*std::cos(steer)-F*std::sin(steer))*(c.car==6?.086:.111);
         const double distance=FVector::Dist2D(prev.Position,p);
         if(!prev.Live || distance>1.8){
-            prev={p,half,0.,0.,target>=.018};
+            prev={p,half,0.,0.,target>=.018,westDeck};
             continue;
         }
         if(distance<.17 && target>.018)continue;
         double a=target>0.?prev.Strength+(target-prev.Strength)*ramp(std::max(dt*22.,distance*2.7)):0.;
-        FTip now{p,half,prev.Distance+distance,a,target>=.018};
+        FTip now{p,half,prev.Distance+distance,a,target>=.018,westDeck};
         if(distance>.007 && (prev.Strength>.012||a>.012)){
             Ribbon(prev,now);
             Deposited[i]+=distance;

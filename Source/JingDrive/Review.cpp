@@ -41,22 +41,101 @@ void AJDDriver::RunTest(){
     Raw={};
     if(FinishedTest)return;
     if(RouteTest||PatrolTest){TestRoads();return;}
-    if(RaceTest){
-        if(Stage==0 && Clock>2){
-            Street.enter({Car.x,Car.y});++Stage;
+    if(BridgeTrafficQA){
+        // Watch one naturally spawned vehicle approach and pass on the deck.
+        Raw.brake=1.;
+        if(!Stage){
+            for(int i=jd::Street::firstCivilian;i<Street.fleetSize();++i){
+                const auto& car=Street.cars[i];
+                if(!car.visible || car.p.x<Car.x-13. || car.p.x>Car.x-10. ||
+                   std::abs(car.p.y-jd::bridgeFinish.y)>jd::bridgeHalfWidth ||
+                   car.speed*std::cos(car.yaw)<2.)continue;
+                Stage=i;
+                Shot(TEXT("BridgeTraffic"));
+                break;
+            }
+        }else{
+            const auto& car=Street.cars[Stage];
+            if(car.visible && car.p.x>Car.x+2. && std::abs(car.p.y-Car.y)<jd::bridgeHalfWidth &&
+               jd::height(car.p.x,car.p.y)>7.5){
+                UE_LOG(LogTemp,Display,TEXT("JD bridge traffic PASS | oncoming slot %d passed on deck"),Stage);
+                FinishedTest=true;
+                UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
+            }
         }
-        if(Stage==1 && Clock>3){Shot(TEXT("Countdown"));++Stage;}
+        return;
+    }
+    if(RaceTest){
+        if(BridgeRaceQA && Stage==0){
+            if(!KeyFrame){
+                Map=true;MapTarget=jd::bridgeDestination;Street.choose(MapTarget);
+                if(Clock>.85){Shot(TEXT("BridgeMap"));KeyFrame=1;}
+                return;
+            }
+            if(Map){Map=false;return;}
+            if(KeyFrame==1){
+                const double left=jd::bridgeStart.x-Car.x;
+                const double speed=std::min(12.,std::sqrt(7.*std::max(0.,left-7.)));
+                Raw.gamepad=true;
+                Raw.throttle=std::clamp((speed-Car.u)*.36,0.,1.);
+                Raw.brake=left<7. ? 1.:std::clamp((Car.u-speed)*.16,0.,.52);
+                if(left<24. && !BenchTime){Shot(TEXT("BridgeApproach"));BenchTime=Clock;}
+                if(Street.nearby==jd::bridgeMeet && std::abs(Car.u)<.1){
+                    Shot(TEXT("BridgeEntry"));KeyFrame=2;BenchTime=Clock;
+                }
+                return;
+            }
+            if(Clock-BenchTime<.7)return;
+        }
+        if(Stage==0 && Clock>2){
+            const bool entered=Street.enter({Car.x,Car.y});
+            if(BridgeRaceQA){
+                const bool pass=entered && Street.event==jd::bridgeMeet && Street.course==jd::bridgeCourse()
+                    && std::abs(Car.u)<2. && ImpactCount==0;
+                UE_LOG(LogTemp,Display,TEXT("JD bridge entry %s | %d gates"),pass?TEXT("PASS"):TEXT("FAIL"),int(Street.course.size())-1);
+            }
+            ++Stage;
+        }
+        if(Stage==1 && Street.countdown<=2.){Shot(BridgeRaceQA?TEXT("BridgeCountdown"):TEXT("Countdown"));++Stage;}
+        if(BridgeRaceQA)BridgePeak=FMath::Max(BridgePeak,jd::height(Car.x,Car.y));
         if(!Street.racing||Street.countdown>0){
             if(Street.result==jd::Result::Finished && Stage<7){
-                Raw.brake=1;
-                if(Street.report<4.35 && Stage<6){Shot(TEXT("Finish"));Stage=6;}
+                if(BridgeRaceQA){
+                    // Drive through the first junction to test the entire exit.
+                    const double laneY=jd::bridgeExit.y-1.8;
+                    const double junction=Car.x-jd::bridgeExit.x;
+                    constexpr double speed=9.;
+                    Raw.gamepad=true;
+                    Raw.throttle=std::clamp((speed-Car.u)*.36,0.,1.);
+                    Raw.brake=std::clamp((Car.u-speed)*.25,0.,.75);
+                    Raw.steer=ReviewSteer(Car,jd::wrap(std::atan2(laneY-Car.y,-10.)-Car.yaw));
+                    if(junction< -12.){
+                        const bool clear=std::abs(Car.y-laneY)<.5 && ImpactCount==0;
+                        UE_LOG(LogTemp,Display,TEXT("JD bridge exit %s | %.2f %.2f"),clear?TEXT("PASS"):TEXT("FAIL"),Car.x,Car.y);
+                        Stage=7;
+                    }
+                }else Raw.brake=1;
+                if(Street.report<4.35 && Stage<6){
+                    Shot(BridgeRaceQA?TEXT("BridgeFinish"):TEXT("Finish"));Stage=6;
+                    if(BridgeRaceQA){
+                        const bool pass=Street.checkpoint==int(Street.course.size()) && BridgePeak>7.5 &&
+                            Street.winnings>0 && Street.best[jd::bridgeMeet]==Street.timer && ImpactCount==0;
+                        UE_LOG(LogTemp,Display,TEXT("JD bridge race %s | %d gates | deck %.2f m | %.2f s | %d impacts"),
+                            pass?TEXT("PASS"):TEXT("FAIL"),Street.checkpoint-1,BridgePeak,Street.timer,ImpactCount);
+                    }
+                }
                 if(Street.heat==jd::Heat::Busted){Shot(TEXT("RaceBusted"));Stage=7;}
             }
             return;
         }
-        if(Stage==2 && Street.timer>5){Shot(TEXT("Sprint"));++Stage;}
-        if(Stage==3 && Street.timer>9){if(Street.wanted())Shot(TEXT("RacePursuit"));++Stage;}
-        if(Stage==4 && Street.timer>28){Shot(TEXT("WangjingRoad"));++Stage;}
+        if(BridgeRaceQA){
+            if(Stage==2 && BridgePeak>7.5){Shot(TEXT("BridgeSprint"));++Stage;}
+            if(Stage==3 && Car.y< -856.){Shot(TEXT("BridgeBend"));++Stage;}
+        }else{
+            if(Stage==2 && Street.timer>5){Shot(TEXT("Sprint"));++Stage;}
+            if(Stage==3 && Street.timer>9){if(Street.wanted())Shot(TEXT("RacePursuit"));++Stage;}
+            if(Stage==4 && Street.timer>28){Shot(TEXT("WangjingRoad"));++Stage;}
+        }
         jd::Node P{Car.x,Car.y};
         auto N=jd::place(Street.course[Street.checkpoint]);
         double D=jd::dist(P,N);
@@ -67,6 +146,7 @@ void AJDDriver::RunTest(){
         // sprint below the speed limit and brake earlier for each turn.
         constexpr double topSpeed=26.7;
         double Speed=Change<.28?topSpeed:std::min(topSpeed,std::sqrt(58.+8.*std::max(0.,D-17.)));
+        if(BridgeRaceQA)Speed=std::min(Speed,jd::bridgeDrivingLimit(Car.x));
         if(std::abs(Err)>.50)Speed=std::min(Speed,7.6);
         Raw.gamepad=true;
         Raw.throttle=std::clamp((Speed-Car.u)*.36,0.,1.);
@@ -121,14 +201,17 @@ void AJDDriver::CheckDrive(){
     if((RaceTest && Clock>5)||(!RaceTest && Clock>11.4)){
         Timings.Add(Elapsed);
     }
-    if((DriveTest && Clock>(RouteTest?166.:26.)) || (RaceTest && (Clock>135 || (!Street.racing && Stage>=2 && Street.report<=0 && (Stage==7 || !Street.wanted()))))){
+    const bool raceDone=!Street.racing && Stage>=2 && Street.report<=0 &&
+        (Stage==7 || (LoopQA<0 && !BridgeRaceQA && !Street.wanted()));
+    if((DriveTest && Clock>(RouteTest?166.:26.)) || (RaceTest && (Clock>(LoopQA>=0?205.:135.) || raceDone))){
         WriteReport();FinishedTest=true;
         UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
     }
 }
 void AJDDriver::WriteReport(){
     IFileManager::Get().MakeDirectory(*CaptureRoot(),true);
-    FString Base=CaptureRoot()/(CrashTest?TEXT("Crash"):NoShots?TEXT("Smooth"):RaceTest?TEXT("Sprint"):RouteTest?TEXT("ArtTour"):PatrolTest?TEXT("PatrolTest"):TEXT("Drive"));
+    FString Base=CaptureRoot()/(LoopQA==jd::northLoopMeet?TEXT("NorthLoop"):LoopQA==jd::southLoopMeet?TEXT("SouthLoop"):BridgeRaceQA?TEXT("BridgeRace"):CrashTest?TEXT("Crash"):NoShots?TEXT("Smooth"):
+        RaceTest?TEXT("Sprint"):RouteTest?TEXT("ArtTour"):PatrolTest?TEXT("PatrolTest"):TEXT("Drive"));
     FFileHelper::SaveStringToFile(Trace,*(Base+TEXT(".csv")));
     if(Timings.Num()<2)return;
     const double Total=Timings.Last()-Timings[0];
@@ -180,6 +263,16 @@ void AJDDriver::SurveyStreet(){
         {TEXT("Wall"),{493.,318.,1.4},{496.24,327.47,1.4},82},
         {TEXT("Foothills"),{495,-1487,8.9},{442,-3250,159},52},
         {TEXT("Ridge"),{540,-2785,102.2},{503,-3200,149},51},
+        {TEXT("MountainBend"),{913,-1631,72.},{782,-1640,19.},50},
+        {TEXT("RetailCourt"),{-73,-453,15.8},{-54,-435,1.1},66},
+        {TEXT("BridgePanorama"),{1400,-1070,112},{1108,-812,4},60},
+        {TEXT("WestInterchange"),{-936.,-91.,175.},{-601.,-215.,-14.},71},
+        {TEXT("HutongDeck"),{-876.,-432.,56.},{-740.,-326.,3.},61},
+        {TEXT("HutongGate"),{-782.,-310.,24.},{-813.,-357.,16.},69},
+        {TEXT("HutongTurn"),{-854.,-127.,43.},{-754.,-210.,9.},63},
+        {TEXT("HutongCrossing"),{-757.,-374.,11.},{-813.,-351.,10.},63},
+        {TEXT("HutongLane"),{-849.,-360.,2.2},{-787.,-361.,12.},77},
+        {TEXT("HutongRoofs"),{-740.,-133.,74.},{-610.,-321.,-11.},64},
     };
     Clean=true;
     if(Stage>=int(UE_ARRAY_COUNT(stops))){
@@ -204,7 +297,7 @@ void AJDDriver::SurveyStreet(){
 void AJDDriver::TestRoads(){
     const jd::Node P{Car.x,Car.y};
     if(PatrolTest){
-        if(Clock<1.35)return;
+        if(Clock<1.35){Street.credits=600;return;}
         Raw.gamepad=true;
         if(Car.y> -166 && Stage<3)Raw.throttle=std::clamp((33.-Car.u)*.52,0.,1.);
         else Raw.brake=1;
@@ -213,10 +306,23 @@ void AJDDriver::TestRoads(){
         if(Stage==2 && Street.heatTime>2.57){Shot(TEXT("Siren"));Stage=3;}
         if(Stage==3 && Street.heatTime>3.08){Stage=4;Clean=false;}
         if(Stage==4 && Street.heat==jd::Heat::Busted){
-            Stage=5;Shot(TEXT("Busted"));
+            Stage=5;BenchTime=Clock;KeyFrame=0;
             UE_LOG(LogTemp,Display,TEXT("JD speeding pursuit and stop PASS at %.2f"),Clock);
         }
-        if(Stage==5 && Street.heatTime>1.){
+        if(Stage==5 && Street.heat==jd::Heat::Busted){
+            if(!KeyFrame && RespawnProgress()>=.1f){Shot(TEXT("BustedEarly"));++KeyFrame;}
+            else if(KeyFrame==1 && RespawnProgress()>=.5f){Shot(TEXT("Busted"));++KeyFrame;}
+        }
+        if(Stage==5 && Street.heat==jd::Heat::Free){
+            const double Delay=BenchMark;
+            const bool Returned=KeyFrame==2 && Clock==BenchTime && Delay>=5. && Delay<5.3 && Street.nearby==0 && Street.credits==300 &&
+                !Street.racing && Street.destination<0 && Car.damage.health>=99.99 &&
+                jd::dist(P,jd::place(jd::meet(0)))<16. && std::hypot(Car.u,Car.v)<.1;
+            UE_LOG(LogTemp,Display,TEXT("JD busted respawn %s | %.2f s | %.2f %.2f | %d CR"),
+                Returned?TEXT("PASS"):TEXT("FAIL"),Delay,P.x,P.y,Street.credits);
+            Stage=6;BenchTime=Clock;
+        }
+        if(Stage==6 && Clock-BenchTime>.35){
             WriteReport();FinishedTest=true;
             UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
         }

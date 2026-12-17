@@ -1,0 +1,20 @@
+1280 x 720, F
+TitleEarly: best H.264 frame   0/112 (0.000s), clean RGB MAE 4.06, face RMSE 7.10, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+TitleLater: best H.264 frame  56/112 (2.333s), clean RGB MAE 4.34, face RMSE 7.19, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+TitleLoop: best H.264 frame  20/112 (0.833s), clean RGB MAE 4.38, face RMSE 7.13, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+Video motion RMS early-later 23.11, later-loop 15.80 (excluding title) PASS
+1280 x 720, gamepad X
+TitleEarly: best H.264 frame   0/112 (0.000s), clean RGB MAE 4.06, face RMSE 7.10, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+TitleLater: best H.264 frame  55/112 (2.292s), clean RGB MAE 4.36, face RMSE 7.19, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+TitleLoop: best H.264 frame  20/112 (0.833s), clean RGB MAE 4.38, face RMSE 7.13, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+Video motion RMS early-later 24.07, later-loop 16.98 (excluding title) PASS
+1280 x 720, mouse
+TitleEarly: best H.264 frame   0/112 (0.000s), clean RGB MAE 4.06, face RMSE 7.10, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+TitleLater: best H.264 frame  55/112 (2.292s), clean RGB MAE 4.36, face RMSE 7.19, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+TitleLoop: best H.264 frame  20/112 (0.833s), clean RGB MAE 4.38, face RMSE 7.13, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+Video motion RMS early-later 24.07, later-loop 16.98 (excluding title) PASS
+1280 x 800, F
+TitleEarly: best H.264 frame   0/112 (0.000s), clean RGB MAE 4.06, face RMSE 7.10, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+TitleLater: best H.264 frame  55/112 (2.292s), clean RGB MAE 4.36, face RMSE 7.19, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+TitleLoop: best H.264 frame  20/112 (0.833s), clean RGB MAE 4.38, face RMSE 7.13, logo white/lime 100%/100%, prompt white/lime 100%/100%, border 0, PASS
+Video motion RMS early-later 24.07, later-loop 16.98 (excluding title) PASS

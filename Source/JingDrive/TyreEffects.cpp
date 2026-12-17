@@ -1,6 +1,7 @@
 #include "TyreEffects.h"
 #include "TyreEmission.h"
 #include "RoadSurface.h"
+#include "RoadSteps.h"
 #include "ProceduralMeshComponent.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInterface.h"
@@ -34,7 +35,7 @@ void FJDTyreEffects::Prepare(AActor* Host)
     Mesh=component;
 }
 
-void FJDTyreEffects::Step(const jd::Sim& c,double dt,bool emit)
+void FJDTyreEffects::Step(const jd::Sim& c,double dt,bool westDeck,bool emit)
 {
     if(!Mesh.IsValid() || dt<=0.)return;
     const FVector location(c.x,c.y,0.);
@@ -64,7 +65,7 @@ void FJDTyreEffects::Step(const jd::Sim& c,double dt,bool emit)
             p.Velocity+=(flow-p.Velocity)*std::min(1.,dt*(dust?2.21:1.87));
         }
         p.Position+=p.Velocity*dt;
-        const double floor=jd::height(p.Position.X,p.Position.Y);
+        const double floor=jd::height(p.Position.X,p.Position.Y,p.WestDeck);
         if(chip && p.Position.Z<floor+.04){
             Active.RemoveAtSwap(i,1,EAllowShrinking::No);
             continue;
@@ -100,11 +101,12 @@ void FJDTyreEffects::Step(const jd::Sim& c,double dt,bool emit)
         auto spawn=[&](bool chip){
             if(Active.Num()>=Capacity)return;
             FCloud p;
+            p.WestDeck=westDeck;
             p.Tile=chip?15:loose?Random.RandRange(11,14):Random.RandRange(0,10);
             const double scuff=std::clamp((sliding.wheel-sliding.longitudinal)*.148,-3.9,3.9);
             const double wake=std::clamp(c.u*(loose?.23:.44),-10.,10.)-scuff;
             p.Position=contact+forward*random(-.12,.08)+right*(side*random(.035,.154));
-            p.Position.Z=jd::height(p.Position.X,p.Position.Y)+random(.085,.185);
+            p.Position.Z=jd::height(p.Position.X,p.Position.Y,p.WestDeck)+(westDeck?0.:jd::stepSupport({p.Position.X,p.Position.Y}))+random(.085,.185);
             p.Velocity=forward*(wake+random(-.54,.42))+
                        right*(side*random(.12,1.21)-.114*sliding.lateral);
             p.Velocity.Z=random(.48,1.24);

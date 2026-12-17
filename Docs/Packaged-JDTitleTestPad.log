@@ -1,0 +1,20 @@
+[2026.12.17-13.24.12:063][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-13.24.12:595][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-13.24.12:602][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-13.24.12:701][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-13.24.13:419][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-13.24.13:456][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.17-13.24.13:491][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.17-13.24.13:518][  0]LogTemp: Display: JD title open 1 | poster 1 | logo 1 | prompt 1
+[2026.12.17-13.24.13:518][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-13.24.14:342][ 56]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-13.24.14:342][ 56]LogTemp: Display: JD fixture controls passed
+[2026.12.17-13.24.14:344][ 56]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-13.24.14:350][ 57]LogTemp: Display: JD capture TitleEarly at 2.70 -11.00 kmh 0.0
+[2026.12.17-13.24.16:251][256]LogTemp: Display: JD capture TitleLater at 2.70 -11.00 kmh 0.0
+[2026.12.17-13.24.19:475][544]LogTemp: Display: JD capture TitleLoop at 2.70 -11.00 kmh 0.0
+[2026.12.17-13.24.19:775][563]LogTemp: Display: JD title playback PASS | loop at 1.16 | sim 0.00 | key Gamepad_FaceButton_Left
+[2026.12.17-13.24.19:775][563]LogTemp: Display: JD title close | AvfMedia | 2560 x 1440 | 1.160 s
+[2026.12.17-13.24.20:000][585]LogTemp: Display: JD capture TitleCity at 2.70 -11.00 kmh 0.0
+[2026.12.17-13.24.20:565][621]LogTemp: Display: JD title continue PASS | stage 6 | sim 0.742 | video -1.000
+[2026.12.17-13.24.21:042][622]LogExit: Exiting.

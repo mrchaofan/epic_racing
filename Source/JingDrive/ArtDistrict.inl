@@ -1,4 +1,10 @@
 // Included inside jd_city::Builder. Distances are world metres.
+// The outer skin, collision wall and planters stop at the same two ramps.
+static constexpr jd::Node eastWallSpans[]={
+    {-1130.,jd::bridgeExit.y-jd::bridgeWallHalfGap},
+    {jd::bridgeExit.y+jd::bridgeWallHalfGap,jd::bridgeEntrance.y-jd::bridgeWallHalfGap},
+    {jd::bridgeEntrance.y+jd::bridgeWallHalfGap,-705.}
+};
 void artBoundary()
 {
     // The original east wall now wraps around the factory with three gaps.
@@ -14,25 +20,26 @@ void artBoundary()
     }
     wall(869.5,-1130.,321.,1.);
     wall(869.5,-705.,321.,1.);
-    wall(1030.,-917.5,1.,425.);
+    for(const auto span:eastWallSpans)
+        wall(jd::bridgeWallX,(span.x+span.y)*.5,1.,span.y-span.x);
     for(double x=722.;x<1029.;x+=18.){
         tree(x,-1127.,1.4);tree(x,-709.,1.25);
     }
-    for(double y=-1120.;y< -710.;y+=15.)tree(1027.,y,1.38);
+    for(double y=-1120.;y< -710.;y+=15.)
+        if(jd::bridgeClearance({1027.,y})>4.)tree(1027.,y,1.38);
 }
 void artDistrict(AActor* owner)
 {
     for(int i=0;i<3;++i)for(int j=0;j<4;++j){
-        const double left=jd::artX[i]+6.,right=jd::artX[i+1]-6.;
-        const double top=jd::artY[j]+6.,bottom=jd::artY[j+1]-6.;
-        const double width=right-left,depth=bottom-top;
-        const FVector centre((left+right)*.5,(top+bottom)*.5,.125);
-        box(Main,Walk,centre.X,centre.Y,.06,width,depth,.124);
-        fronts[Paving].face(centre,FVector(width,0.,0.),FVector(0.,depth,0.),width/3.9,depth/3.9);
+        const auto paving=jd::artPavement(i,j);
+        const FVector centre(paving.x,paving.y,paving.top);
+        box(Main,Walk,paving.x,paving.y,.06,paving.width,paving.depth,.124);
+        fronts[Paving].face(centre,FVector(paving.width,0.,0.),FVector(0.,paving.depth,0.),
+                            paving.width/3.9,paving.depth/3.9);
     }
     constexpr uint32 Iron=0x303433,Oxide=0xa7442d,Rust=0x774a39,Ochre=0xcb8b34;
     const FVector east(1.,0.,0.),south(0.,1.,0.),up(0.,0.,1.);
-    Elevation brick,steel,print;
+    Elevation brick,steel,print,rings[2];
     auto rod=[&](Type layer,uint32 tint,FVector a,FVector b,double diameter){
         const auto angle=(b-a).Rotation();
         const FVector c=(a+b)*.5;
@@ -105,6 +112,17 @@ void artDistrict(AActor* owner)
             for(double k:{-.21,.19}){
                 box(Main,Iron,x+width*k,y,ht+.88,4.2,3.1,1.55);
                 for(int i=0;i<4;++i)box(Detail,Metal,x+width*k,y+.71*i-1.065,ht+1.67,4.48,.061,.08);
+            }
+            // Roof monitors retain their steel rebates and separate rain caps
+            // from the elevated park view.
+            for(double k:{-.28,0.,.28}){
+                const double px=x+width*k,py=y-depth*(sign%2 ? .23:-.22);
+                const double monitor=std::min(6.3,width*.18);
+                box(Main,Iron,px,py,ht+.31,monitor,2.88,.36);
+                steel.face({px,py,ht+.516},east*(monitor+.12),south*2.84,monitor/2.,1.4);
+                fronts[Reflect].face({px,py,ht+.523},east*(monitor*.82),south*1.87,.56,.117,.17,.129);
+                for(int i=-1;i<=1;++i)
+                    box(Detail,Metal,px+i*monitor*.21,py,ht+.571,.062,2.18,.121);
             }
         }
         for(FVector tangent:{east,-east,south,-south}){
@@ -247,9 +265,27 @@ void artDistrict(AActor* owner)
         const FVector hub(889.+j*6.2,-890.,3.94);
         mesh(Tube,Solid,Iron,hub.X,hub.Y,.41,3.2,3.2,.71);
         const FVector axis=FVector(1.,j?.53:-.43,0.).GetSafeNormal();
-        auto ring=[&](double t){return hub+axis*std::cos(t)*3.22+up*std::sin(t)*3.22;};
-        for(int k=0;k<28;++k)
-            girder(Main,j?Oxide:Ochre,ring(UE_DOUBLE_PI*k/14),ring(UE_DOUBLE_PI*(k+1)/14),1.07,.57);
+        const FVector crossAxis=up^axis;
+        auto& ring=rings[j];
+        constexpr int segments=56,profile=12;
+        for(int i=0;i<=segments;++i){
+            const double angle=2.*UE_DOUBLE_PI*i/segments;
+            const FVector radial=axis*std::cos(angle)+up*std::sin(angle);
+            const FVector tangent=-axis*std::sin(angle)+up*std::cos(angle);
+            for(int k=0;k<=profile;++k){
+                const double section=2.*UE_DOUBLE_PI*k/profile;
+                const double a=std::cos(section),b=std::sin(section);
+                const int n=ring.vertices.Num();
+                ring.vertices.Add((hub+radial*(3.22+.34*a)+crossAxis*(.52*b))*100.);
+                ring.normals.Add((radial*(a/.34)+crossAxis*(b/.52)).GetSafeNormal());
+                ring.tangents.Emplace(tangent,false);
+                ring.uv.Emplace(double(i)/segments,double(k)/profile);
+                if(i && k){
+                    constexpr int row=profile+1;
+                    ring.tris.Append({n-row-1,n-1,n-row,n-row,n-1,n});
+                }
+            }
+        }
     }
 
     // Tapering brick chimneys with metal inspection platforms and service ladders.
@@ -497,11 +533,15 @@ void artDistrict(AActor* owner)
     for(double x:{765.,817.,881.,920.,950.,991.}){
         for(double y:{-913.3,-896.59}){
             if(y== -896.59 && x==817.)continue;
-            rod(PropMain,Iron,{x,y,.11},{x,y,5.62},.133);
-            mesh(Tube,PropDetail,Iron,x,y,.445,.303,.303,.697);
-            mesh(Tube,Main,Iron,x,y,5.63,.732,.732,.18);
-            mesh(Tube,Detail,Warm,x,y,5.423,.49,.49,.291);
-            lighting.add({x,y,5.17},0xffd09b,112.f,13.1f);
+            {
+                const auto post=fixture({x,y,.097},5.62,34.);
+                rod(PropMain,Iron,{x,y,.11},{x,y,5.62},.133);
+                mesh(Tube,PropDetail,Iron,x,y,.445,.303,.303,.697);
+                mesh(Tube,Main,Iron,x,y,5.63,.732,.732,.18);
+                mesh(Tube,Detail,Warm,x,y,5.423,.49,.49,.291);
+                lighting.add({x,y,5.17},0xffd09b,112.f,13.1f);
+                fixtureLight();
+            }
             box(Main,Iron,x+3.,y,.452,2.73,.704,.289);
             for(int k=-2;k<=2;++k)box(Detail,Wood,x+3.,y+.128*k,.635,2.73,.116,.086);
         }
@@ -514,18 +554,153 @@ void artDistrict(AActor* owner)
             tree(x+(w>d?t-.5*w:0.),y+(d>w?t-.5*d:0.),.98+randRange(0.,.31));
     };
     gardenBed(883.,-1116.,253.,10.);
-    gardenBed(1017.,-916.,10.,385.);
+    for(const auto span:eastWallSpans){
+        const double first=std::max(span.x,-1108.5),last=std::min(span.y,-723.5);
+        gardenBed(1017.,(first+last)*.5,10.,last-first);
+    }
     gardenBed(875.,-721.,268.,16.);
     gardenBed(802.,-872.,49.,4.);
     gardenBed(863.,-946.,36.,5.);
     gardenBed(922.,-861.,4.,55.);
     gardenBed(763.,-857.,4.,43.);
+
+    // Use distinct concrete pads, dark perimeter courses and drainage joints
+    // around the exhibits and loading yards. The west gate sits on street
+    // grade, while the inner terraces follow the raised factory paving.
+    auto court=[&](double x,double y,double w,double d,double z){
+        fronts[Concrete].face({x,y,z},east*w,south*d,w/4.85,d/4.85);
+        for(double side:{-1.,1.}){
+            box(Detail,Brick,x,y+side*(d*.5-.24),z+.009,w,.48,.016);
+            box(Detail,Brick,x+side*(w*.5-.24),y,z+.009,.48,d-.96,.016);
+        }
+        for(int k=1;k<=int(w/4.);++k)
+            box(Detail,Roof,x-w*.5+k*3.85,y,z+.004,.023,d-.98,.008);
+    };
+    auto seatBed=[&](double x,double y,double w,double d,double z,int toward){
+        box(SolidMain,Brick,x,y,z+.218,w,d,.436);
+        box(Main,Dark,x,y,z+.44,w-.27,d-.26,.07);
+        box(Main,Stone,x,y-toward*(d*.5-.083),z+.468,w,.182,.105);
+        for(int end:{-1,1})
+            box(Main,Stone,x+end*(w*.5-.083),y,z+.468,.18,d,.105);
+        for(int i=-1;i<=1;++i)
+            box(Main,Wood,x,y+toward*(d*.5-.02+i*.113),z+.489,w-.51,.099,.09);
+        for(double a:{-.38,0.,.38})
+            box(Detail,Iron,x+w*a,y+toward*(d*.5+.1),z+.265,.083,.13,.443);
+        for(int i=0;i<=int(w);++i){
+            const double px=x+(i-int(w)*.5)*.82;
+            const double h=.31+.16*std::abs(std::sin(i*1.91+x));
+            leafSpray({px,y+.13*std::sin(i*2.7+x),z+.58+h*.42},
+                      {std::cos(i*2.77),std::sin(i*2.77),0.},1.05,.96*h+.27,.79,.49);
+            mesh(Leaves,Detail,Foliage[i%4],px,y,z+.61+h*.38,.99,.71,.13,i*153.,31.,25.);
+        }
+    };
+    {
+        const FRandomStream original=Random;
+        Random.Initialize(798217);
+        for(double side:{-1.,1.}){
+            // Leave the gate opening and the lamp/tree bases on the road edge
+            // clear. The planted pads frame the view towards the old works.
+            const double y=-905.+side*14.65;
+            court(730.,y,25.,7.5,.021);
+            seatBed(723.3,y+side*.42,7.4,2.37,.023,-int(side));
+            seatBed(736.4,y+side*.42,9.5,2.24,.023,-int(side));
+            tree(735.9,y+side*.45,.66);
+            for(double x:{720.1,739.2}){
+                mesh(Tube,Detail,Iron,x,y+side*2.69,.18,.52,.52,.32);
+                for(int slat=0;slat<4;++slat)
+                    box(Detail,Metal,x+(slat-1.5)*.075,y+side*2.69,.344,.039,.31,.018);
+            }
+        }
+        // Preserve a continuous path along the engine while breaking up
+        // the large paved apron with seating and a small interpretation stand.
+        court(795.,-894.23,53.,3.7,.139);
+        court(796.,-879.9,46.,7.3,.14);
+        seatBed(770.7,-895.04,4.2,1.68,.141,-1);
+        seatBed(799.2,-895.04,6.7,1.67,.141,-1);
+        seatBed(817.,-895.04,3.96,1.68,.141,-1);
+        seatBed(786.6,-878.98,12.4,2.61,.142,1);
+        seatBed(810.1,-878.88,11.5,2.75,.142,1);
+        tree(789.5,-878.98,.71);tree(814.1,-878.87,.66);
+        for(double x:{796.,804.2,813.1}){
+            box(SolidMain,Iron,x,-891.47,.56,1.61,.19,.86);
+            box(Main,Roof,x,-891.645,1.104,1.84,.481,.095,0.,0.,-18.);
+            poster(12,{x,-891.85,1.162},-east,1.55,.34);
+        }
+        for(int k=-1;k<=1;++k){
+            const double x=797.45+k*1.14;
+            const double z=k==0?1.09:.633;
+            box(SolidMain,Wood,x,-880.76,.42,.99,.88,.556);
+            if(k==0)box(Main,Wood,x+.043,-880.74,.884,.97,.864,.411);
+            for(double s:{-1.,1.}){
+                box(Detail,Iron,x+s*.36,-881.207,.415,.087,.019,.57);
+                box(Detail,Iron,x+s*.36,-880.76,z,.088,.89,.047);
+            }
+        }
+
+        // An open steel shelter and planting define the gallery plaza at
+        // driving height. The main gallery door and the sculpture keep their
+        // direct approaches from the crosswalk.
+        court(881.6,-891.7,69.8,11.95,.143);
+        seatBed(861.,-895.94,10.8,2.31,.144,-1);
+        seatBed(911.7,-895.91,11.1,2.19,.144,-1);
+        seatBed(912.3,-885.15,10.8,2.52,.144,1);
+        tree(915.4,-885.15,.69);
+        constexpr double pavilionX=854.8,pavilionY=-889.4,halfWidth=4.62,halfDepth=1.96;
+        for(double side:{-1.,1.}){
+            const double y=pavilionY+side*halfDepth;
+            for(double x:{pavilionX-halfWidth,pavilionX+halfWidth}){
+                box(SolidMain,Stone,x,y,.336,.394,.394,.389);
+                box(Main,Iron,x,y,1.784,.134,.134,2.968);
+                girder(Detail,Iron,{x,y,2.69},{x+(x<pavilionX?.81:-.81),y,3.159},.081,.092);
+            }
+            girder(Main,Iron,{pavilionX-halfWidth-.36,y,3.185},{pavilionX+halfWidth+.36,y,3.185},.11,.194);
+        }
+        steel.face({pavilionX,pavilionY,3.369},east*(2.*halfWidth+.81),{0.,2.*halfDepth+.52,.28},5.5,2.6);
+        for(int k=-3;k<=3;++k)
+            girder(Detail,Metal,{pavilionX+k*1.35,pavilionY-halfDepth-.26,3.199},
+                   {pavilionX+k*1.35,pavilionY+halfDepth+.26,3.487},.049,.071);
+        box(Detail,Warm,pavilionX,pavilionY,3.239,4.88,.071,.039);
+        lighting.add({pavilionX,pavilionY,3.1},0xffd0a0,42.f,7.1f,.55f);
+        for(double x:{852.9,857.1}){
+            box(SolidMain,Iron,x,pavilionY+.82,1.409,3.29,.155,2.51);
+            poster(8,{x,pavilionY+.688,1.627},-east,2.98,1.76);
+            for(double z:{.487,2.207})box(Detail,Metal,x,pavilionY+.709,z,3.3,.061,.059);
+        }
+        Random=original;
+    }
+
     for(double px:{740.,787.,879.,965.,1014.}){
-        double rise=13.+.03*(px-740.);
-        box(Skyline,Brick,px,-1168.,rise*.5,66.,40.,rise);
-        box(Skyline,Roof,px,-1168.,rise,66.8,40.8,.63);
-        for(double z=3.;z<rise;z+=4.)
-            fronts[Reflect].face({px,-1147.94,z},east*62.,-up*2.96,2.,.115,.0,.262);
+        const double rise=13.+.03*(px-740.);
+        const double width=px>940.?40.:43.;
+        const double py=-1170.-(int(px)%3)*2.7;
+        const double face=py+19.64;
+        box(Skyline,Brick,px,py,rise*.5,width,39.2,rise);
+        box(Skyline,Roof,px,py,rise,width+.73,39.8,.61);
+        clad({px,face,rise*.5},east,width,rise);
+        for(double side:{-1.,1.}){
+            const double wallX=px+side*width*.5;
+            clad({wallX+side*.036,py,rise*.5},-south*side,39.2,rise);
+            box(Skyline,Dark,wallX,py,rise+.32,.29,39.66,.58);
+            box(Skyline,Metal,px,py+side*19.67,rise+.319,width+.48,.282,.57);
+        }
+        for(int bay=-2;bay<=2;++bay){
+            const double x=px+bay*width*.186;
+            box(Skyline,Roof,x,face+.03,rise*.5,.487,.528,rise-.24);
+            box(Skyline,Dark,x,face+.044,1.72,4.75,.17,3.07);
+            steel.face({x,face+.142,1.72},east*4.57,-up*2.85,2.,1.5);
+            for(double z=5.1;z<rise-1.23;z+=3.37){
+                fronts[Reflect].face({x,face+.128,z},east*5.92,-up*1.68,.48,.115,.119,.262);
+                box(Skyline,Metal,x,face+.199,z-.858,6.15,.397,.12);
+                box(Skyline,Dark,x,face+.191,z,.097,.197,1.71);
+            }
+        }
+        box(Skyline,Stone,px-width*.27,py+7.33,rise+1.17,7.9,6.04,2.04);
+        box(Skyline,Roof,px-width*.27,py+7.33,rise+2.19,8.09,6.27,.3);
+        for(double side:{-1.,1.}){
+            const double x=px+side*width*.21;
+            box(Skyline,Iron,x,py-7.02,rise+.91,6.6,4.93,1.51);
+            mesh(Tube,Skyline,Metal,x,py-7.02,rise+1.71,2.9,2.9,.241);
+        }
     }
     auto* surfaces=NewObject<UProceduralMeshComponent>(owner);
     surfaces->SetupAttachment(owner->GetRootComponent());
@@ -542,6 +717,19 @@ void artDistrict(AActor* owner)
         }
     };
     attach(brick,TEXT("Brick"));attach(steel,TEXT("Metal"));attach(print,TEXT("Print"));
+    if(auto* surface=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Art/M_JDCar.M_JDCar"))){
+        for(int j=0;j<2;++j){
+            const auto& ring=rings[j];
+            const uint32 tint=j?Oxide:Ochre;
+            auto* material=UMaterialInstanceDynamic::Create(surface,owner);
+            material->SetVectorParameterValue(TEXT("Color"),FLinearColor::FromSRGBColor(FColor(
+                uint8(tint>>16),uint8(tint>>8),uint8(tint),255)));
+            material->SetScalarParameterValue(TEXT("Roughness"),.43f);
+            material->SetScalarParameterValue(TEXT("Metallic"),.28f);
+            surfaces->CreateMeshSection(part,ring.vertices,ring.tris,ring.normals,ring.uv,{},ring.tangents,false);
+            surfaces->SetMaterial(part++,material);
+        }
+    }
     owner->AddInstanceComponent(surfaces);
     surfaces->RegisterComponent();
 }
