@@ -1,6 +1,6 @@
 # 虚构号牌
 
-12 款民用车和两辆巡逻车采用无地区标识的虚构号牌，全部使用拉丁字母与阿拉伯数字。玩家、对手、社会车辆和停车位中的同款车共用同一张号牌。两辆巡逻车各有独立编号。样张按车库和巡逻车顺序排列，展示各车后牌的安装比例。
+12 款民用车和三辆巡逻车采用无地区标识的虚构号牌，全部使用拉丁字母与阿拉伯数字。玩家、对手、社会车辆和停车位中的同款车共用同一张号牌。三辆巡逻车编号互异，西城巡逻车与民用 Civic 共用 DF K809。样张按车库和巡逻车顺序排列，共用的贴图只列一次，展示各车后牌的安装比例。
 
 ![十四款号牌平面样张](Plates.png)
 
@@ -22,6 +22,7 @@
 | 11 | Lotus Elise S2 | FL 111S | [T_JDPlate11](../Data/CarArt/T_JDPlate11.png) |
 | 巡逻 1 | Honda Civic | PT 0268 | [T_JDPatrolPlate1](../Data/Patrol/T_JDPatrolPlate1.png) |
 | 巡逻 2 | Honda Civic | PT 0516 | [T_JDPatrolPlate2](../Data/Patrol/T_JDPatrolPlate2.png) |
+| 巡逻 3 | Honda Civic | DF K809 | [T_JDPlate09](../Data/CarArt/T_JDPlate09.png) |
 
 ## 装配与材质
 

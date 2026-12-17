@@ -1,43 +1,44 @@
-[2026.12.17-11.54.24:808][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
-[2026.12.17-11.54.25:355][  0]LogTemp: Display: JD city lighting: 4172 fixture sites, 18 material channels, 20 local light slots
-[2026.12.17-11.54.25:361][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.17-11.54.25:469][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.17-11.54.25:998][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-11.54.25:998][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.17-11.54.27:121][ 28]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.17-11.54.27:121][ 28]LogTemp: Display: JD fixture controls passed
-[2026.12.17-11.54.27:126][ 28]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
-[2026.12.17-11.54.28:468][122]LogTemp: Display: JD camera clearance PASS | gate sweep 1 | retract 304.5 cm | parked car needs 50.0 cm | rise 50.0 cm
-[2026.12.17-11.54.33:743][560]LogTemp: Display: JD capture Approach at 161.19 418.00 kmh 89.4
-[2026.12.17-11.54.34:396][604]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=15.05 sections=21 moved=126546 peak=20.41cm light=0.00/0.00/1.00/1.00 | game thread 68.54 ms
-[2026.12.17-11.54.34:411][604]LogTemp: Display: JD dent hull=12 xy=(-0.22,1.00) dv=13.19 sections=3 moved=7403 peak=8.26cm light=1.00/1.00/1.00/1.00 | game thread 7.18 ms
-[2026.12.17-11.54.34:411][604]LogTemp: Display: JD collision at 7.458 | patrol | 1.00 0.00 | close 27.09 slide -0.00 | dv 15.049 13.192 | loss 8.82 21.39 | health 91.18 | yaw 0.465
-[2026.12.17-11.54.34:426][607]LogTemp: Display: JD capture Collision at 176.04 417.88 kmh 39.6
-[2026.12.17-11.54.35:119][666]LogTemp: Display: JD capture DamageHUD at 179.87 417.15 kmh 8.1
-[2026.12.17-11.54.37:391][842]LogTemp: Display: JD capture Dent at 180.24 417.06 kmh 0.0
-[2026.12.17-11.54.37:391][842]LogTemp: Display: JD crash audit | player 91.18 | patrol 78.61 | power 0.933 | cooling 0.124 | spin 0.67 | chips 11 | sparks 33 | steam 0
-[2026.12.17-11.54.38:005][887]LogTemp: Display: JD repair hull=0 restored=21 | game thread 26.16 ms
-[2026.12.17-11.54.38:007][887]LogTemp: Display: JD service complete | health 100.0
-[2026.12.17-11.54.38:886][991]LogTemp: Display: JD capture Repaired at 180.24 417.06 kmh 0.0
-[2026.12.17-11.54.39:180][  0]LogTemp: Display: JD crash patrol health notice PASS | age 4.31 s | patrol 78.61 HP
-[2026.12.17-11.54.39:180][  0]LogTemp: Display: JD capture DamageHUDExpired at 180.24 417.06 kmh 0.0
-[2026.12.17-11.54.44:344][421]LogTemp: Display: JD dent hull=0 xy=(1.00,-0.00) dv=24.46 sections=21 moved=129231 peak=25.03cm light=0.00/0.00/1.00/1.00 | game thread 50.74 ms
-[2026.12.17-11.54.44:347][421]LogTemp: Display: JD collision at 16.742 | wall | 1.00 -0.00 | close 22.93 slide -0.00 | dv 24.465 0.000 | loss 23.61 0.00 | health 76.39 | yaw -0.000
-[2026.12.17-11.54.44:970][485]LogTemp: Display: JD capture Barrier at 126.00 330.78 kmh 0.0
-[2026.12.17-11.54.45:812][538]LogTemp: Display: JD post-solve max 0.000 mm | >2mm longest 0 ticks
-[2026.12.17-11.54.45:812][538]LogTemp: Display: JD crash PASS | stage 10 | wall Y 330.779 | health 76.39 | impacts 2
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 224.1 ms index 1364 | elapsed 19.196 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 113.9 ms index 1257 | elapsed 17.786 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 169.5 ms index 931 | elapsed 14.152 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 224.0 ms index 879 | elapsed 13.406 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 239.2 ms index 870 | elapsed 13.126 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 213.9 ms index 721 | elapsed 11.607 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 345.6 ms index 621 | elapsed 10.373 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 183.4 ms index 545 | elapsed 9.304 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 182.5 ms index 486 | elapsed 8.610 s
-[2026.12.17-11.54.45:813][538]LogTemp: Display: JD slow frame 192.2 ms index 439 | elapsed 7.937 s
-[2026.12.17-11.54.45:814][538]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 17.34 real s | 1416 frames | avg 81.64 FPS | p99 47.72 ms | worst 345.61 ms | >50ms 15 | process physical 4967.6 MiB | peak 4967.7 MiB
-QA generated inputs | sim 18.16 s | x 126.00 y 330.78 | impacts 2 | heat 0 | passed 0/0 | result 0 | reward 0
-JD frame budget | >33.33ms 25 (1.766%) | P95 16.70 ms | P99.9 224.06 ms | vehicle 76.4 HP
+[2026.12.17-14.16.12:609][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-14.16.13:159][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-14.16.13:173][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-14.16.13:347][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-14.16.14:312][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.16.14:368][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.17-14.16.14:423][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.17-14.16.14:423][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-14.16.15:407][ 22]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-14.16.15:407][ 22]LogTemp: Display: JD fixture controls passed
+[2026.12.17-14.16.15:411][ 22]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-14.16.16:794][ 90]LogTemp: Display: JD camera clearance PASS | gate sweep 1 | retract 304.5 cm | parked car needs 50.0 cm | rise 50.0 cm
+[2026.12.17-14.16.22:068][386]LogTemp: Display: JD capture Approach at 161.19 418.00 kmh 89.4
+[2026.12.17-14.16.22:782][409]LogTemp: Display: JD dent hull=0 xy=(1.00,0.00) dv=15.05 sections=21 moved=126546 peak=20.41cm light=0.00/0.00/1.00/1.00 | game thread 79.61 ms
+[2026.12.17-14.16.22:853][409]LogTemp: Display: JD dent hull=12 xy=(-0.22,1.00) dv=13.19 sections=3 moved=7403 peak=8.26cm light=1.00/1.00/1.00/1.00 | game thread 68.17 ms
+[2026.12.17-14.16.22:857][409]LogTemp: Display: JD collision at 7.467 | patrol | 1.00 0.00 | close 27.09 slide -0.00 | dv 15.049 13.192 | loss 8.82 21.39 | health 91.18 | yaw 0.465
+[2026.12.17-14.16.22:897][411]LogTemp: Display: JD capture Collision at 176.68 417.81 kmh 36.2
+[2026.12.17-14.16.23:837][435]LogTemp: Display: JD capture DamageHUD at 180.13 417.07 kmh 6.2
+[2026.12.17-14.16.26:156][521]LogTemp: Display: JD capture Dent at 180.35 417.04 kmh 0.0
+[2026.12.17-14.16.26:156][521]LogTemp: Display: JD crash audit | player 91.18 | patrol 78.61 | power 0.933 | cooling 0.124 | spin 0.67 | chips 11 | sparks 33 | steam 0
+[2026.12.17-14.16.26:849][542]LogTemp: Display: JD repair hull=0 restored=21 | game thread 59.90 ms
+[2026.12.17-14.16.26:850][542]LogTemp: Display: JD service complete | health 100.0
+[2026.12.17-14.16.27:690][587]LogTemp: Display: JD capture Repaired at 180.35 417.04 kmh 0.0
+[2026.12.17-14.16.28:012][594]LogTemp: Display: JD crash patrol health notice PASS | age 4.32 s | patrol 78.61 HP
+[2026.12.17-14.16.28:012][594]LogTemp: Display: JD capture DamageHUDExpired at 180.35 417.04 kmh 0.0
+[2026.12.17-14.16.33:147][879]LogTemp: Display: JD dent hull=0 xy=(1.00,-0.00) dv=24.46 sections=21 moved=129231 peak=25.03cm light=0.00/0.00/1.00/1.00 | game thread 56.38 ms
+[2026.12.17-14.16.33:148][879]LogTemp: Display: JD collision at 16.775 | wall | 1.00 -0.00 | close 22.93 slide -0.00 | dv 24.465 0.000 | loss 23.61 0.00 | health 76.39 | yaw -0.000
+[2026.12.17-14.16.33:773][915]LogTemp: Display: JD capture Barrier at 126.00 330.78 kmh 0.0
+[2026.12.17-14.16.34:706][957]LogTemp: Display: JD post-solve max 0.000 mm | >2mm longest 0 ticks
+[2026.12.17-14.16.34:706][957]LogTemp: Display: JD crash PASS | stage 10 | wall Y 330.779 | health 76.39 | impacts 2
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 304.0 ms index 826 | elapsed 19.653 s
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 248.1 ms index 505 | elapsed 13.837 s
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 253.1 ms index 498 | elapsed 13.519 s
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 259.0 ms index 432 | elapsed 11.992 s
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 386.3 ms index 382 | elapsed 10.765 s
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 247.8 ms index 346 | elapsed 9.662 s
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 414.4 ms index 322 | elapsed 8.888 s
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 178.2 ms index 320 | elapsed 8.457 s
+[2026.12.17-14.16.34:707][957]LogTemp: Display: JD slow frame 217.5 ms index 297 | elapsed 7.862 s
+[2026.12.17-14.16.34:708][957]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 17.91 real s | 867 frames | avg 48.40 FPS | p99 97.73 ms | worst 414.39 ms | >50ms 25 | process physical 5165.7 MiB | peak 5166.0 MiB
+QA generated inputs | sim 18.20 s | x 126.00 y 330.78 | impacts 2 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 42 (4.844%) | P95 32.93 ms | P99.9 386.32 ms | vehicle 76.4 HP
 JD post-solve max 0.000 mm | >2mm longest 0 ticks
-[2026.12.17-11.54.46:427][539]LogExit: Exiting.
+[2026.12.17-14.16.35:364][958]LogExit: Exiting.

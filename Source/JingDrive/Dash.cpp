@@ -463,7 +463,7 @@ struct Surface {
             label(q.X+dx+width*.5f,q.Y,placeName(chosen),14,Lime,.5f,TEXT("Regular"),width-10);
         }
         ++layer;
-        for(int i=0;i<=2;i++) {
+        for(int i=0;i<jd::Street::firstCivilian;i++) {
             const auto& bot=street.cars[i];
             if(!bot.visible || (i>0 && (!street.wanted()|| i>street.policeCount)))continue;
             Pt q=project(bot.p);

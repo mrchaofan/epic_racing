@@ -62,6 +62,33 @@ struct SteeringInput {
         const double moving=blend((longitudinalSpeed*longitudinalSpeed-6.*6.)/(10.5*10.5-6.*6.));
         const double desired=std::lerp(base,std::hypot(base,reach)+.018*slide,moving);
         const double limit=desired<=maxRack-.01?desired:maxRack-positive(maxRack-desired,.01);
+        // Sample the absolute travel angle slightly behind the centre of
+        // mass. The response is symmetric, including direct reversals.
+        const double rotation=frontLateralSpeed-lateralSpeed;
+        const double bodySlip=std::abs(std::atan2(lateralSpeed-.45*rotation,forward));
+        if(gamepad){
+            // A fixed fraction of the front-axle envelope alone leaves
+            // the tyres progressively more crossed as sideslip builds.
+            const double active=moving*blend((bodySlip-.07)/.12)*
+                (1.-blend((speedSquared-25.*25.)/(35.*35.-25.*25.)));
+            // Tight, slower turns accept more slip before the response
+            // becomes more direct. Both shoulders meet at slope 12.6.
+            const double centre=std::lerp(.38,.25,blend((speedSquared-15.*15.)/(21.*21.-15.*15.)));
+            const double span=bodySlip<centre?.48:.90;
+            const double gain=active*span*std::tanh(12.6*(bodySlip-centre)/span);
+            // Odd and strictly increasing for |gain| < 1. Preserve both
+            // full locks and neutral. The driver alone supplies the sign.
+            stick+=gain*stick*(1.-std::abs(stick));
+        }else{
+            // A brief key press used to spend the whole slide at full
+            // lock. Give short presses a usable range in tight bends.
+            // A held key or fast yaw restores full steering authority.
+            const double cornerSpeed=blend((speedSquared-8.*8.)/(12.*12.-8.*8.))*
+                (1.-blend((speedSquared-16.*16.)/(22.*22.-16.*16.)));
+            const double settled=1.-blend((std::abs(rotation)-.20)/.95);
+            const double reduction=.41-.18*std::tanh(14.*(bodySlip-.38));
+            stick*=1.-tap*slide*cornerSpeed*settled*reduction;
+        }
         return {stick*limit,limit};
     }
 };

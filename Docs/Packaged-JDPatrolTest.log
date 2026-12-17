@@ -1,33 +1,34 @@
-[2026.12.17-13.29.34:491][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
-[2026.12.17-13.29.35:020][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
-[2026.12.17-13.29.35:028][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.17-13.29.35:128][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.17-13.29.35:620][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.29.35:655][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
-[2026.12.17-13.29.35:690][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
-[2026.12.17-13.29.35:691][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.17-13.29.36:507][ 30]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.17-13.29.36:507][ 30]LogTemp: Display: JD fixture controls passed
-[2026.12.17-13.29.36:509][ 30]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
-[2026.12.17-13.29.44:519][501]LogTemp: Display: JD capture Pursuit at 0.00 -122.91 kmh 115.7
-[2026.12.17-13.29.46:235][598]LogTemp: Display: JD capture Siren at 0.00 -176.70 kmh 105.4
-[2026.12.17-13.29.47:057][640]LogTemp: Display: JD dent hull=0 xy=(0.98,0.42) dv=6.79 sections=21 moved=83524 peak=8.74cm light=1.00/0.72/1.00/1.00 | game thread 21.67 ms
-[2026.12.17-13.29.47:064][640]LogTemp: Display: JD dent hull=12 xy=(-0.97,-0.45) dv=5.95 sections=7 moved=7563 peak=7.40cm light=1.00/1.00/1.00/1.00 | game thread 5.15 ms
-[2026.12.17-13.29.47:064][640]LogTemp: Display: JD collision at 10.967 | patrol | 0.98 0.42 | close 11.50 slide 3.07 | dv 6.790 5.952 | loss 1.74 4.09 | health 98.26 | yaw 0.367
-[2026.12.17-13.29.51:553][909]LogTemp: Display: JD respawn Busted | world paused 1 | sim 15.483
-[2026.12.17-13.29.51:569][910]LogTemp: Display: JD speeding pursuit and stop PASS at 15.48
-[2026.12.17-13.29.52:069][940]LogTemp: Display: JD capture BustedEarly at -0.90 -209.17 kmh 0.0
-[2026.12.17-13.29.54:069][ 54]LogTemp: Display: JD capture Busted at -0.90 -209.17 kmh 0.0
-[2026.12.17-13.29.56:569][198]LogTemp: Display: JD respawn resume | world paused 1 | real 5.016 s | sim 15.483
-[2026.12.17-13.29.56:582][198]LogTemp: Display: JD repair hull=0 restored=21 | game thread 13.26 ms
-[2026.12.17-13.29.56:583][198]LogTemp: Display: JD return to meet | busted | 2.70 -11.00 | 100.0 HP | 300 CR
-[2026.12.17-13.29.56:583][198]LogTemp: Display: JD capture BustedRespawn at 2.70 -11.00 kmh 0.0
-[2026.12.17-13.29.56:724][199]LogTemp: Display: JD busted respawn PASS | 5.02 s | 2.70 -11.00 | 300 CR
-[2026.12.17-13.29.56:988][218]LogTemp: Display: JD slow frame 155.0 ms index 532 | elapsed 21.033 s
-[2026.12.17-13.29.56:989][218]LogTemp: Display: JD slow frame 167.5 ms index 388 | elapsed 18.546 s
-[2026.12.17-13.29.56:989][218]LogTemp: Display: JD slow frame 168.1 ms index 274 | elapsed 16.546 s
-[2026.12.17-13.29.56:989][218]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 9.50 real s | 550 frames | avg 57.89 FPS | p99 19.19 ms | worst 168.06 ms | >50ms 3 | process physical 5169.5 MiB | peak 5193.5 MiB
-QA generated inputs | sim 15.85 s | x 2.70 y -11.00 | impacts 1 | heat 0 | passed 0/0 | result 0 | reward 0
-JD frame budget | >33.33ms 5 (0.909%) | P95 17.01 ms | P99.9 167.50 ms | vehicle 100.0 HP
+[2026.12.17-14.15.09:125][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-14.15.09:689][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-14.15.09:701][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-14.15.09:831][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-14.15.10:634][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.15.10:686][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.17-14.15.10:738][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.17-14.15.10:739][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-14.15.11:658][ 22]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-14.15.11:658][ 22]LogTemp: Display: JD fixture controls passed
+[2026.12.17-14.15.11:662][ 22]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-14.15.19:822][497]LogTemp: Display: JD capture Pursuit at 0.00 -122.91 kmh 115.7
+[2026.12.17-14.15.21:605][592]LogTemp: Display: JD capture Siren at 0.00 -176.70 kmh 105.4
+[2026.12.17-14.15.22:505][633]LogTemp: Display: JD dent hull=0 xy=(0.98,0.42) dv=6.83 sections=21 moved=83649 peak=8.81cm light=1.00/0.70/1.00/1.00 | game thread 57.64 ms
+[2026.12.17-14.15.22:519][633]LogTemp: Display: JD dent hull=12 xy=(-0.97,-0.45) dv=5.99 sections=7 moved=7582 peak=7.46cm light=1.00/1.00/1.00/1.00 | game thread 14.03 ms
+[2026.12.17-14.15.22:519][633]LogTemp: Display: JD collision at 10.950 | patrol | 0.98 0.42 | close 11.58 slide 3.09 | dv 6.833 5.990 | loss 1.76 4.15 | health 98.24 | yaw 0.369
+[2026.12.17-14.15.26:957][889]LogTemp: Display: JD respawn Busted | world paused 1 | sim 15.467
+[2026.12.17-14.15.26:990][890]LogTemp: Display: JD speeding pursuit and stop PASS at 15.47
+[2026.12.17-14.15.27:457][919]LogTemp: Display: JD capture BustedEarly at -0.90 -209.06 kmh 0.0
+[2026.12.17-14.15.29:473][ 28]LogTemp: Display: JD capture Busted at -0.90 -209.06 kmh 0.0
+[2026.12.17-14.15.31:964][156]LogTemp: Display: JD respawn resume | world paused 1 | real 5.007 s | sim 15.467
+[2026.12.17-14.15.31:987][156]LogTemp: Display: JD repair hull=0 restored=21 | game thread 22.75 ms
+[2026.12.17-14.15.31:988][156]LogTemp: Display: JD return to meet | busted | 2.70 -11.00 | 100.0 HP | 300 CR
+[2026.12.17-14.15.31:988][156]LogTemp: Display: JD capture BustedRespawn at 2.70 -11.00 kmh 0.0
+[2026.12.17-14.15.32:207][157]LogTemp: Display: JD busted respawn PASS | 5.01 s | 2.70 -11.00 | 300 CR
+[2026.12.17-14.15.32:502][174]LogTemp: Display: JD slow frame 242.4 ms index 505 | elapsed 21.468 s
+[2026.12.17-14.15.32:502][174]LogTemp: Display: JD slow frame 258.5 ms index 377 | elapsed 18.992 s
+[2026.12.17-14.15.32:502][174]LogTemp: Display: JD slow frame 268.1 ms index 268 | elapsed 16.986 s
+[2026.12.17-14.15.32:502][174]LogTemp: Display: JD slow frame 115.3 ms index 108 | elapsed 14.054 s
+[2026.12.17-14.15.32:515][174]LogTemp: Display: JD report UE 5.9 -game | 1280 x 720 | 9.59 real s | 521 frames | avg 54.30 FPS | p99 63.48 ms | worst 268.12 ms | >50ms 8 | process physical 5081.5 MiB | peak 5203.8 MiB
+QA generated inputs | sim 15.87 s | x 2.70 y -11.00 | impacts 1 | heat 0 | passed 0/0 | result 0 | reward 0
+JD frame budget | >33.33ms 10 (1.919%) | P95 21.40 ms | P99.9 258.50 ms | vehicle 100.0 HP
 JD post-solve max 0.000 mm | >2mm longest 0 ticks
-[2026.12.17-13.29.57:484][219]LogExit: Exiting.
+[2026.12.17-14.15.33:429][175]LogExit: Exiting.

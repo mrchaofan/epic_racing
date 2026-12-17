@@ -1,14 +1,16 @@
-[2026.12.17-11.52.31:483][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
-[2026.12.17-11.52.31:990][  0]LogTemp: Display: JD city lighting: 4172 fixture sites, 18 material channels, 20 local light slots
-[2026.12.17-11.52.31:995][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.17-11.52.32:094][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.17-11.52.32:829][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-11.52.32:830][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.17-11.52.32:966][  1]LogTemp: Display: JD traffic | player 1200.0 -906.6 | within 180m 7 | on-camera 4 | oncoming 2 | same direction 2 | highest slot 12
-[2026.12.17-11.52.33:676][ 29]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.17-11.52.33:677][ 29]LogTemp: Display: JD fixture controls passed
-[2026.12.17-11.52.33:683][ 29]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
-[2026.12.17-11.52.36:641][194]LogTemp: Display: JD capture BridgeTraffic at 1200.00 -906.65 kmh 0.0
-[2026.12.17-11.52.37:358][225]LogTemp: Display: JD traffic | player 1200.0 -906.6 | within 180m 5 | on-camera 3 | oncoming 2 | same direction 1 | highest slot 12
-[2026.12.17-11.52.38:140][271]LogTemp: Display: JD bridge traffic PASS | oncoming slot 4 passed on deck
-[2026.12.17-11.52.38:646][272]LogExit: Exiting.
+[2026.12.17-14.16.41:272][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-14.16.41:931][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-14.16.41:944][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-14.16.42:105][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-14.16.43:304][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.16.43:345][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.17-14.16.43:384][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.17-14.16.43:385][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-14.16.43:573][  1]LogTemp: Display: JD traffic | player 1200.0 -906.6 | within 180m 7 | on-camera 4 | oncoming 2 | same direction 2 | highest slot 13
+[2026.12.17-14.16.44:259][ 23]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-14.16.44:260][ 23]LogTemp: Display: JD fixture controls passed
+[2026.12.17-14.16.44:264][ 23]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-14.16.47:155][180]LogTemp: Display: JD capture BridgeTraffic at 1200.00 -906.65 kmh 0.0
+[2026.12.17-14.16.47:972][223]LogTemp: Display: JD traffic | player 1200.0 -906.6 | within 180m 5 | on-camera 3 | oncoming 2 | same direction 1 | highest slot 13
+[2026.12.17-14.16.48:572][259]LogTemp: Display: JD bridge traffic PASS | oncoming slot 5 passed on deck
+[2026.12.17-14.16.49:121][260]LogExit: Exiting.

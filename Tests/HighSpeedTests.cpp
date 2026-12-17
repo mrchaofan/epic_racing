@@ -42,6 +42,26 @@ void checkTurnResponse(){
         });
     }
     for(double side:{-1.,1.}){
+        // Hold the direction of travel fixed across each speed join,
+        // including the low-speed keyboard and sustained-slide ranges.
+        for(double speed:{8.,12.,15.,16.,21.,22.,25.,35.}){
+            for(bool pad:{false,true})check(speed,[&](double v){
+                return SteeringInput::sample(.96*v,.28*v,.28*v-.7,side*(pad?.70:1.),pad,1.).rack;
+            });
+        }
+        for(double rotation:{.20,1.15})check(side*rotation,[&](double x){
+            return SteeringInput::sample(14.,4.5,4.5+x,side,false,1.).rack;
+        });
+        for(double speed:{13.,23.})for(double angle:{.07,.19,speed<15.?.38:.25}){
+            check(side*angle,[&](double a){
+                const double v=std::hypot(speed,1.5)*std::tan(a);
+                return SteeringInput::sample(speed,v,v,side*.70,true).rack;
+            });
+        }
+        for(double t:{.16,.22})check(t,[&](double duration){
+            SteeringInput::Keys key{int(side),duration-dt};
+            return SteeringInput::sample(13.,-4.5,-3.9,side,false,key.update(side,false,dt)).rack;
+        });
         for(double stick:{.085,.085+.915*.012,.35,.6})check(side*stick,[](double x){
             return SteeringInput::sample(29.,0.,0.,x,true).rack;
         });
@@ -54,6 +74,21 @@ void checkTurnResponse(){
             const double v=std::tan(a*forward/29.)*forward;
             return SteeringInput::sample(29.,0.,v,side,false,.6).rack;
         });
+    }
+    // No dead spots or steering reversals at intermediate stick travel.
+    for(double u:{11.,14.,18.,23.,30.,45.})for(double v:{-9.,-5.,-2.,0.,3.,6.,10.}){
+        double last=0.;
+        for(int i=9;i<=100;++i){
+            const double axis=i/100.;
+            const auto a=SteeringInput::sample(u,v,v+.6,axis,true);
+            const auto b=SteeringInput::sample(u,v,v+.6,-axis,true);
+            assert(a.rack>last && a.rack==-b.rack && a.rack<=a.limit);
+            if(i==100)assert(a.rack==a.limit);
+            last=a.rack;
+        }
+        const auto tap=SteeringInput::sample(u,v,v+.6,1.,false,1.);
+        const auto held=SteeringInput::sample(u,v,v+.6,1.,false,0.);
+        assert(tap.rack>0. && tap.rack<=held.rack && held.rack==held.limit);
     }
     std::printf("Steering angle: max one-sided slope difference at speed, stick, hold and slip joins %.2g PASS\n",worst);
     for(bool pad:{false,true}){

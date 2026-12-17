@@ -25,6 +25,15 @@ std::vector<int> pathFrom(Node p,bool deck,int dest){
         path.erase(path.begin());
     return path;
 }
+const std::vector<int>& patrolRoute(int unit){
+    // One closed circuit per physical unit, even after swapping chase positions.
+    static const std::array<std::vector<int>,Street::patrols> routes{
+        connect({nearest(0,-114),nearest(0,-520),nearest(158,-520),nearest(158,-114),nearest(0,-114)}),
+        connect({nearest(340,-740),nearest(340,-1250),nearest(495,-1250),nearest(495,-740),nearest(340,-740)}),
+        connect({nearest(-440,132),nearest(-440,-740),nearest(-260,-740),nearest(-260,132),nearest(-440,132)})
+    };
+    return routes[unit-1];
+}
 std::vector<int> sprint(int start){
     if(start==bridgeMeet)return bridgeCourse();
     if(start==0)return connect({meet(0),nearest(0,-220),nearest(158,-220),nearest(158,-905),nearest(340,-905),meet(1)});
@@ -112,15 +121,15 @@ void Bot::drive(double dt,double limit,double lane,double caution,Node obstacle,
 Street::Street(){
     cars[0].visible=false;
     for(int i=scriptedFleet;i<localFleet;++i)cars[i].visible=false;
-    cars[1].patrolUnit=1;
-    cars[2].patrolUnit=2;
-    cars[1].assign(connect({nearest(0,-114),nearest(0,-520),nearest(158,-520),nearest(158,-114),nearest(0,-114)}),true);
-    cars[2].assign(connect({nearest(340,-740),nearest(340,-1250),nearest(495,-1250),nearest(495,-740),nearest(340,-740)}),true);
+    for(int unit=1;unit<=patrols;++unit){
+        cars[unit].patrolUnit=unit;
+        cars[unit].assign(patrolRoute(unit),true);
+    }
     const double xs[]={-440.,158.,-120.,340.,495.,-850.};
     const double ys[]={-520.,132.,-360.,-1100.,-1250.,-220.};
     for(int i=0;i<6;i++){
         double x=xs[i],y=ys[i],x2=x+(i==5?159:180),y2=y+(i==1?-352:280);
-        cars[i+3].assign(connect({nearest(x,y,false),nearest(x,y2,false),nearest(x2,y2,false),
+        cars[i+firstCivilian].assign(connect({nearest(x,y,false),nearest(x,y2,false),nearest(x2,y2,false),
                                   nearest(x2,y,false),nearest(x,y,false)}),true);
     }
 }
@@ -193,8 +202,7 @@ void Street::returnToMeet(Node p){
     countdown=timer=report=0.;
     result=Result::NoneYet;
     choose(-1);
-    if(wanted())for(int i=1;i<=policeCount;++i)
-        cars[i].assign(pathFrom(cars[i].p,cars[i].westDeck,meet(i-1)));
+    if(wanted())resumePatrols();
     heat=Heat::Free;
     heatTime=hidden=arrest=replan=0.;
     policeCount=1;
@@ -264,12 +272,38 @@ bool Street::againstTraffic(Node p,Node velocity,double speed) const{
     }
     return false;
 }
+void Street::selectPatrol(int slot,int from,Sight& sight){
+    if(slot==from)return;
+    std::swap(cars[slot],cars[from]);
+    std::swap(sight[slot-1],sight[from-1]);
+    std::swap(observed[slot-1],observed[from-1]);
+}
+void Street::dispatchBackup(Sight& sight){
+    int backup=0;
+    double closest=1e9;
+    for(int i=2;i<=patrols;++i){
+        if(!cars[i].able())continue;
+        const double d=dist(cars[i].p,lastSeen);
+        if(d<closest){closest=d;backup=i;}
+    }
+    if(!backup)return;
+    selectPatrol(2,backup,sight);
+    policeCount=maxChase;
+    replan=0.;
+}
+void Street::resumePatrols(){
+    for(int i=1;i<=policeCount;++i){
+        auto& unit=cars[i];
+        unit.assign(pathFrom(unit.p,unit.westDeck,patrolRoute(unit.patrolUnit).front()));
+    }
+    policeCount=1;
+}
 // A light touch or a patrol running into the player is not a traffic offence.
 // A substantial player-initiated hit is a separate source of pursuit evidence.
-void Street::policeImpact(int index,double deltaV,double approach,bool (&sight)[2]){
-    if(index<1 || index>2 || deltaV<2.2)return;
+void Street::policeImpact(int index,double deltaV,double approach,Sight& sight){
+    if(index<1 || index>patrols || deltaV<2.2)return;
     if(heat==Heat::Free && approach>8. && deltaV>=5.2){
-        if(index==2){std::swap(cars[1],cars[2]);std::swap(sight[0],sight[1]);}
+        selectPatrol(1,index,sight);
         // The contact itself gives a search origin even before the next
         // sight update, including when the impact occurred on an overpass.
         lastSeen=cars[1].p;lastSeenDeck=cars[1].westDeck;
@@ -277,10 +311,10 @@ void Street::policeImpact(int index,double deltaV,double approach,bool (&sight)[
     }
     if(wanted()){
         arrest=std::max(0.,arrest-.22*deltaV);
-        if(cars[1].outOfService)policeCount=2;
+        if(cars[1].outOfService && policeCount<maxChase)dispatchBackup(sight);
     }
 }
-void Street::pursuit(double dt,Node p,Node velocity,bool (&sight)[2]){
+void Street::pursuit(double dt,Node p,Node velocity,Sight& sight){
     const double speed=std::hypot(velocity.x,velocity.y);
     heatTime+=dt;replan-=dt;
     if(heat==Heat::Escaped || heat==Heat::Busted){
@@ -292,7 +326,7 @@ void Street::pursuit(double dt,Node p,Node velocity,bool (&sight)[2]){
     if(heat==Heat::Free){
         const bool speeding=speed>100./3.6+1e-9;
         const bool wrongWay=againstTraffic(p,velocity,speed);
-        for(int i=0;i<2;i++){
+        for(int i=0;i<patrols;i++){
             const Bot& patrol=cars[1+i];
             const bool watching=patrol.able() && sight[i] && dist(patrol.p,p)<105. &&
                                 sameLevel(p,westDeck,patrol.p,patrol.westDeck);
@@ -300,10 +334,7 @@ void Street::pursuit(double dt,Node p,Node velocity,bool (&sight)[2]){
             sample.speeding=watching && speeding ? sample.speeding+dt:0.;
             sample.wrongWay=watching && wrongWay ? sample.wrongWay+dt:0.;
             if(sample.speeding+1e-9<.4 && sample.wrongWay+1e-9<2.5)continue;
-            if(i==1){
-                std::swap(cars[1],cars[2]);
-                std::swap(sight[0],sight[1]);
-            }
+            selectPatrol(1,i+1,sight);
             observed={};
             heat=Heat::Alert;heatTime=0;replan=0;policeCount=1;
             break;
@@ -318,7 +349,7 @@ void Street::pursuit(double dt,Node p,Node velocity,bool (&sight)[2]){
     }
     if(seen){lastSeen=p;lastSeenDeck=westDeck;hidden=0;}else hidden+=dt;
     if(heat==Heat::Alert && heatTime>.9)heat=Heat::Pursuit;
-    if(heatTime>12)policeCount=2;
+    if(policeCount<maxChase && (heatTime>12. || cars[1].outOfService))dispatchBackup(sight);
     if(hidden>2.5)heat=Heat::Search;
     if(heat==Heat::Search && seen)heat=Heat::Pursuit;
     if(hidden>11){heat=Heat::Escaped;heatTime=arrest=0;}
@@ -327,12 +358,7 @@ void Street::pursuit(double dt,Node p,Node velocity,bool (&sight)[2]){
         heat=Heat::Busted;heatTime=arrest=0;finish(Result::Caught);
         credits=std::max(0,credits-300);dirty=true;
     }
-    if(!wanted()){
-        for(int i=1;i<=policeCount;i++){
-            cars[i].assign(pathFrom(cars[i].p,cars[i].westDeck,meet(i-1)));
-        }
-        policeCount=1;
-    }
+    if(!wanted())resumePatrols();
 }
 void Street::advanceCircuit(Node player){
     const auto& rival=cars[0];
@@ -379,7 +405,7 @@ void Street::advanceCircuit(Node player){
         rank=(rival.p.x-player.x)*(b.x-a.x)+(rival.p.y-player.y)*(b.y-a.y)>0.?2:1;
     }
 }
-void Street::tick(double dt,Node p,Node velocity,bool (&sight)[2]){
+void Street::tick(double dt,Node p,Node velocity,Sight& sight){
     for(auto& car:cars)car.ageNotice(dt);
     const auto obstacle=[&](const Bot& car){return sameLevel(p,westDeck,car.p,car.westDeck)?p:car.p;};
     classify(p); report=std::max(0.,report-dt);
@@ -417,7 +443,7 @@ void Street::tick(double dt,Node p,Node velocity,bool (&sight)[2]){
     }
     pursuit(dt,p,velocity,sight);
     for(int i=1;i<(localTraffic?firstCivilian:scriptedFleet);++i){
-        auto& car=cars[i];bool cop=i<=2, chase=cop && i<=policeCount && wanted();
+        auto& car=cars[i];bool cop=i<firstCivilian, chase=cop && i<=policeCount && wanted();
         if(!car.visible || car.recover(dt))continue;
         if(chase){
             // Hold the lane when the target is approaching from behind.
@@ -469,9 +495,10 @@ void Street::tick(double dt,Node p,Node velocity,bool (&sight)[2]){
         }else{
             if(car.ended()){
                 if(car.path.size()>1 && car.path.front()==car.path.back())car.next=1;
+                else if(cop)car.assign(patrolRoute(car.patrolUnit));
                 else car.assign(connect({nearest(car.p.x,car.p.y,car.westDeck),meet((i+1)%3),meet(i%3)}));
             }
-            car.drive(dt,cop?10.:8.+i*.46,1.65,3.8,obstacle(car),true);
+            car.drive(dt,cop?10.:8.+(i-firstCivilian+3)*.46,1.65,3.8,obstacle(car),true);
         }
     }
     if(localTraffic)driveTraffic(dt,p,velocity);

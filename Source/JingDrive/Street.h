@@ -58,7 +58,10 @@ struct Outfit {
     bool wing=true;
 };
 struct Street {
-    static constexpr int firstCivilian=3, scriptedFleet=9, localFleet=19;
+    static constexpr int patrols=3, maxChase=2;
+    static constexpr int firstCivilian=1+patrols, scriptedFleet=firstCivilian+6, localFleet=firstCivilian+16;
+    using Sight=std::array<bool,patrols>;
+    static int civilianModel(int slot){return ((slot-firstCivilian+3)*5)%12;}
     static constexpr double drawDistance=480.;
     Street();
     bool racing=false,dirty=false,westDeck=false;
@@ -71,7 +74,7 @@ struct Street {
     Result result=Result::NoneYet;
     std::vector<int> course,nav;
     Node lastSeen{};
-    // Rival, two patrols, then civilian slots. Scripted replays use six of those slots.
+    // Rival, district patrols, then civilian slots. Scripted replays use six of those slots.
     std::array<Bot,localFleet> cars;
     void enableTraffic();
     int fleetSize() const {return localTraffic?localFleet:scriptedFleet;}
@@ -89,9 +92,9 @@ struct Street {
     void choose(int point);
     void chooseService(int index);
     // World-space velocity in m/s. Sight is the live cache in patrol order.
-    void tick(double dt,Node p,Node velocity,bool (&sight)[2]);
-    void policeImpact(int index,double deltaV,double approach,bool (&sight)[2]);
-    void pursuit(double dt,Node p,Node velocity,bool (&sight)[2]);
+    void tick(double dt,Node p,Node velocity,Sight& sight);
+    void policeImpact(int index,double deltaV,double approach,Sight& sight);
+    void pursuit(double dt,Node p,Node velocity,Sight& sight);
     void finish(Result outcome);
     void classify(Node p);
     void updateRoute(Node p);
@@ -110,7 +113,10 @@ private:
     int nextTrafficLane(int lane,Node player);
     void driveTraffic(double dt,Node player,Node playerVelocity);
     struct Observation {double speeding=0,wrongWay=0;};
-    std::array<Observation,2> observed{};
+    std::array<Observation,patrols> observed{};
+    void selectPatrol(int slot,int from,Sight& sight);
+    void dispatchBackup(Sight& sight);
+    void resumePatrols();
     bool againstTraffic(Node p,Node velocity,double speed) const;
 };
 }

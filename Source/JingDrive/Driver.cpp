@@ -165,7 +165,7 @@ void AJDDriver::BeginPlay(){
         UE_LOG(LogTemp,Display,TEXT("JD bridge replay | civilian traffic off | rival and collisions enabled"));
     }
     for(int i=0;i<Street.fleetSize();i++)
-        Fleet.Add(MakeBody(GetWorld(),FleetModel(i),i==0?1:i==1?2:i==2?4:3));
+        Fleet.Add(MakeBody(GetWorld(),FleetModel(i),i==0?1:i==1?2:i<jd::Street::firstCivilian?i+2:3));
     for(int m=0;m<3;++m){
         auto Site=jd::place(jd::meet(m));
         for(int Side:{-1,1})for(int Row:{-1,1}){
@@ -205,7 +205,7 @@ void AJDDriver::StartMotor(){
 int AJDDriver::FleetModel(int id){
     if(id==0)return 1;
     if(id<jd::Street::firstCivilian)return 9;
-    return (id*5)%jd::Sim::count();
+    return jd::Street::civilianModel(id);
 }
 
 void AJDDriver::RefreshTraffic(double dt,jd::Node player,jd::Node velocity){
@@ -383,7 +383,7 @@ void AJDDriver::ReturnToMeet(){
     StepSuspension={};
     Previous.valid=false;
     SightTime=TrafficRefresh=0.;
-    Eyes[0]=Eyes[1]=false;
+    Eyes={};
     ProbeReset=true;
     Vehicles();
     Follow(0.f);
@@ -542,7 +542,7 @@ void AJDDriver::Step(double Dt){
     SightTime-=Dt;
     if(SightTime<=0){
         SightTime=.1;
-        for(int i=0;i<2;i++){
+        for(int i=0;i<jd::Street::patrols;i++){
             jd::Node Patrol=Street.cars[i+1].p;
             Eyes[i]=jd::dist(P,Patrol)<180. && jd::sameLevel(P,Street.westDeck,Patrol,Street.cars[i+1].westDeck) && !GetWorld()->LineTraceTestByChannel(
                 RoadPoint(P,115,Street.westDeck),RoadPoint(Patrol,115,Street.cars[i+1].westDeck),ECC_Visibility);

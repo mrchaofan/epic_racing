@@ -204,7 +204,7 @@ struct Factory
                     {.45,.452,.461},{.12,.17,.221},{.342,.261,.046}};
                 color(material[Paint],fleetPaint[index]);
                 roadFilm=.49f+.043f*float((index*7)%5);
-            }else if(style==2 || style==4)roadFilm=.45f;
+            }else if(style==2 || style==4 || style==5)roadFilm=.45f;
             for(Finish id:{Paint,Navy})material[id]->SetScalarParameterValue(TEXT("RoadFilm"),roadFilm);
             surface(Roundel,.85,.12,.056,TEXT("/Game/Art/T_JDRoundel.T_JDRoundel"));
             surface(Signature,.8,.1,.056,TEXT("/Game/Art/T_JDSignature.T_JDSignature"));
@@ -1180,7 +1180,7 @@ void FCarArt::Build(AActor* Owner,USceneComponent* Parent,int Model,int Style)
     shell->SetRelativeScale3D(scale);
     Shell shape(f);
     bool hasStop=false;
-    const bool patrol=Model==9 && (Style==2||Style==4);
+    const bool patrol=Model==9 && (Style==2||Style==4||Style==5);
     HullId=patrol?12:Model;
     bool imported=detailed(f,Spoiler,LampCarrier,hasStop,patrol);
     if(LampCarrier){
@@ -1199,7 +1199,7 @@ void FCarArt::Build(AActor* Owner,USceneComponent* Parent,int Model,int Style)
     if(patrol)
     {
         const double z=imported?145.15:shape.height+3.;
-        if(imported)patrolFinishes(f,Style==4);
+        if(imported)patrolFinishes(f,Style);
         patrolBar(f,z);
         if(!imported)for(double s:{-1.,1.})
             f[Navy].grid(Y*s,20,4,[&](double u,double v){return shape.side(-90.+180.*u,42.+14.*v,s,1.23);});

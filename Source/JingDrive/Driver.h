@@ -220,7 +220,8 @@ private:
     bool Clip=false,InputTest=false;
     void CheckInputs();
     int KeyFrame=0;
-    bool LookBack=false, Eyes[2]{}, DriveTest=false, RaceTest=false, FinishedTest=false;
+    jd::Street::Sight Eyes{};
+    bool LookBack=false, DriveTest=false, RaceTest=false, FinishedTest=false;
     bool BridgeRaceQA=false,ServiceQA=false,WestQA=false;
     int LoopQA=-1;
     void CheckLoop();

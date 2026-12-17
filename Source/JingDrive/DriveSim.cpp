@@ -271,7 +271,12 @@ void Sim::stepControls(Controls in,double dt){
             const double straight=1.-smooth((std::abs(normY)-.35)/.75);
             const double combined=std::hypot(slip[i],.115*normY);
             const double sliding=std::lerp(1.,smooth((combined-.12)/.38),smooth((std::abs(along)-2.5)/3.));
-            limit*=std::lerp(1.,std::lerp(1.+.10*straight,.82,sliding),service);
+            // Dry tyre peak under braking. Taper the extra bite between
+            // 16 and 27 m/s at the contact patch. Combined slip, lockup
+            // and the walking-speed fade still use the same grip budget.
+            const double dry=smooth((surfaceGrip-.64)/.36);
+            const double peak=.10+.055*dry*(1.-smooth((std::abs(along)-16.)/11.));
+            limit*=std::lerp(1.,std::lerp(1.+peak*straight,.82,sliding),service);
             // At walking pace the patch unloads progressively as the hubs
             // stop. Widen the longitudinal slip denominator at that end only.
             const double creep=106.*std::hypot(along,.002)*(1.-smooth(std::abs(along)/2.6));

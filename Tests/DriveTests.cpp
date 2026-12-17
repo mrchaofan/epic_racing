@@ -671,12 +671,14 @@ void manualSteering(){
             sliding.steer=rack;
             sliding.v=-.35*sliding.u;
             const double front=sliding.v;
-            const auto want=jd::SteeringInput::sample(sliding.u,sliding.v,front,turn,pad);
+            // The first fixed step is a tap, including a change of sign.
+            const double tap=pad || turn==0.?0.:1.;
+            const auto want=jd::SteeringInput::sample(sliding.u,sliding.v,front,turn,pad,tap);
             sliding.step({.8,0.,turn,0.,speed<0.,pad},dt);
             assert(sliding.steer==want.rack && sliding.steerLimit==want.limit);
             if(turn==0.)assert(sliding.steer==0.);
             else assert(sliding.steer*turn>0. && std::abs(sliding.steer)<=.584);
-            const auto mirror=jd::SteeringInput::sample(speed/3.6,front,front,-turn,pad);
+            const auto mirror=jd::SteeringInput::sample(speed/3.6,front,front,-turn,pad,tap);
             assert(want.rack==-mirror.rack && want.limit==mirror.limit);
             if(std::abs(speed)>=54. && turn!=0.)assert(std::abs(sliding.steer)>std::abs(plain.rack));
         }

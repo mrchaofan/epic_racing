@@ -1,149 +1,149 @@
-[2026.12.17-13.23.35:746][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
-[2026.12.17-13.23.36:320][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
-[2026.12.17-13.23.36:327][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.17-13.23.36:424][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.17-13.23.36:921][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.36:957][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
-[2026.12.17-13.23.36:992][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
-[2026.12.17-13.23.36:993][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.17-13.23.37:794][ 59]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.17-13.23.37:794][ 59]LogTemp: Display: JD fixture controls passed
-[2026.12.17-13.23.37:796][ 59]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
-[2026.12.17-13.23.38:266][107]LogTemp: Display: JD input PASS | map keyboard
-[2026.12.17-13.23.38:266][107]LogTemp: Display: JD input PASS | default TC and ABS on, ESC off
-[2026.12.17-13.23.38:332][114]LogTemp: Display: JD input PASS | pad close
-[2026.12.17-13.23.38:413][121]LogTemp: Display: JD input PASS | race sign-up
-[2026.12.17-13.23.39:473][214]LogTemp: Display: JD input PASS | abort
-[2026.12.17-13.23.39:721][235]LogTemp: Display: JD input PASS | garage preview
-[2026.12.17-13.23.39:797][242]LogTemp: Display: JD input PASS | undo
-[2026.12.17-13.23.40:493][298]LogTemp: Display: JD input PASS | paint/rim/wing save & reload
-[2026.12.17-13.23.40:614][308]LogTemp: Display: JD input PASS | gas & right keyboard
-[2026.12.17-13.23.40:808][325]LogTemp: Display: JD input PASS | analog RT & LX
-[2026.12.17-13.23.41:525][389]LogTemp: Display: JD input PASS | moving forward before brake press
-[2026.12.17-13.23.42:328][454]LogTemp: Display: JD input PASS | hold S brakes to rest without automatic reverse
-[2026.12.17-13.23.42:556][475]LogTemp: Display: JD input PASS | release and press S for full reverse throttle
-[2026.12.17-13.23.42:768][493]LogTemp: Display: JD input PASS | W exits reverse
-[2026.12.17-13.23.43:194][533]LogTemp: Display: JD input PASS | left body camera without steering
-[2026.12.17-13.23.43:195][533]LogTemp: Display: JD capture LookLeft at -0.02 -0.89 kmh -0.6
-[2026.12.17-13.23.43:734][569]LogTemp: Display: JD input PASS | diagonal body camera
-[2026.12.17-13.23.43:735][569]LogTemp: Display: JD capture LookDiagonal at -0.02 -0.83 kmh -0.5
-[2026.12.17-13.23.44:208][601]LogTemp: Display: JD input PASS | up inspects without toggling telemetry
-[2026.12.17-13.23.44:324][613]LogTemp: Display: JD input PASS | M opens map
-[2026.12.17-13.23.44:412][620]LogTemp: Display: JD input PASS | map arrows navigate without orbit
-[2026.12.17-13.23.44:530][633]LogTemp: Display: JD input PASS | H horn
-[2026.12.17-13.23.44:612][642]LogTemp: Display: JD input PASS | C cycles chase camera
-[2026.12.17-13.23.44:691][650]LogTemp: Display: JD input PASS | space handbrake
-[2026.12.17-13.23.44:958][673]LogTemp: Display: JD input PASS | small right stick with keyboard pedals
-[2026.12.17-13.23.45:061][682]LogTemp: Display: JD input PASS | small left stick with keyboard pedals
-[2026.12.17-13.23.45:314][691]LogTemp: Display: JD input PASS | stick centre dead zone
-[2026.12.17-13.23.45:440][702]LogTemp: Display: JD input PASS | keyboard overrides opposing stick
-[2026.12.17-13.23.45:506][710]LogTemp: Display: JD input PASS | stick takes over after key release
-[2026.12.17-13.23.45:598][721]LogTemp: Display: JD input PASS | released steering returns to zero
-[2026.12.17-13.23.46:302][794]LogTemp: Display: JD input PASS | W+S applies throttle and both brake circuits
-[2026.12.17-13.23.46:441][805]LogTemp: Display: JD input PASS | releasing W keeps S braking
-[2026.12.17-13.23.46:588][818]LogTemp: Display: JD input PASS | LT stays brake during keyboard orbit
-[2026.12.17-13.23.46:656][825]LogTemp: Display: JD input PASS | LB selects reverse without throttle
-[2026.12.17-13.23.46:708][831]LogTemp: Display: JD input PASS | LB+RT applies analog reverse throttle
-[2026.12.17-13.23.46:716][832]LogTemp: Display: JD input PASS | T toggles telemetry
-[2026.12.17-13.23.46:840][843]LogTemp: Display: JD input PASS | J toggles TC independently
-[2026.12.17-13.23.46:965][853]LogTemp: Display: JD input PASS | K toggles ESC independently and saves both settings
-[2026.12.17-13.23.47:113][865]LogTemp: Display: JD input PASS | TC and ESC enabled together
-[2026.12.17-13.23.47:113][865]LogTemp: Display: JD capture DriverAssists at -0.02 -0.66 kmh -0.6
-[2026.12.17-13.23.47:355][873]LogTemp: Display: JD input PASS | LS cycles from both to off
-[2026.12.17-13.23.47:439][883]LogTemp: Display: JD input PASS | LS cycles from off to TC only
-[2026.12.17-13.23.47:542][893]LogTemp: Display: JD input PASS | return to manual for fleet launches
-[2026.12.17-13.23.47:661][900]LogTemp: Display: JD input PASS | L toggles ABS independently
-[2026.12.17-13.23.47:735][908]LogTemp: Display: JD input PASS | Escape opens pause menu
-[2026.12.17-13.23.47:780][913]LogTemp: Display: JD input PASS | pause menu freezes driving clock
-[2026.12.17-13.23.47:849][920]LogTemp: Display: JD input PASS | Escape closes menu and resumes
-[2026.12.17-13.23.47:933][928]LogTemp: Display: JD input PASS | F2 opens menu at ABS
-[2026.12.17-13.23.48:002][935]LogTemp: Display: JD input PASS | menu toggles and saves ABS
-[2026.12.17-13.23.48:002][935]LogTemp: Display: JD capture PauseMenu at -0.02 -0.57 kmh -0.5
-[2026.12.17-13.23.48:226][943]LogTemp: Display: JD input PASS | pad B returns to driving
-[2026.12.17-13.23.48:309][953]LogTemp: Display: JD input PASS | pad Menu opens pause menu
-[2026.12.17-13.23.48:370][960]LogTemp: Display: JD input PASS | menu continue resumes driving
-[2026.12.17-13.23.48:530][968]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.17-13.23.48:577][968]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.48:649][977]LogTemp: Display: JD capture Fleet00 at 0.00 -0.09 kmh 3.4
-[2026.12.17-13.23.48:854][988]LogTemp: Display: JD capture Front00 at 0.00 -0.36 kmh 6.7
-[2026.12.17-13.23.49:090][  0]LogTemp: Display: JD capture Side00 at 0.00 -0.83 kmh 10.3
-[2026.12.17-13.23.49:241][  2]LogTemp: Display: JD input PASS | launch 00 BMW M3 GTR E46 | speed 12.67 km/h
-[2026.12.17-13.23.49:260][  4]LogTemp: Display: JD low beams car 1, masked 1, projector 0, 5200 cd
-[2026.12.17-13.23.49:274][  4]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.49:337][ 13]LogTemp: Display: JD capture Fleet01 at 0.00 -0.01 kmh 1.1
-[2026.12.17-13.23.49:555][ 24]LogTemp: Display: JD capture Front01 at 0.00 -0.18 kmh 5.1
-[2026.12.17-13.23.49:767][ 36]LogTemp: Display: JD capture Side01 at 0.00 -0.58 kmh 9.7
-[2026.12.17-13.23.49:899][ 38]LogTemp: Display: JD input PASS | launch 01 Nissan Skyline GT-R R34 | speed 13.01 km/h
-[2026.12.17-13.23.49:911][ 40]LogTemp: Display: JD low beams car 2, masked 1, projector 0, 4100 cd
-[2026.12.17-13.23.49:920][ 40]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.49:978][ 49]LogTemp: Display: JD capture Fleet02 at 0.00 -0.01 kmh 0.7
-[2026.12.17-13.23.50:176][ 60]LogTemp: Display: JD capture Front02 at 0.00 -0.12 kmh 3.8
-[2026.12.17-13.23.50:386][ 72]LogTemp: Display: JD capture Side02 at 0.00 -0.44 kmh 7.5
-[2026.12.17-13.23.50:517][ 74]LogTemp: Display: JD input PASS | launch 02 Porsche 911 Turbo 930 | speed 10.20 km/h
-[2026.12.17-13.23.50:528][ 76]LogTemp: Display: JD low beams car 3, masked 1, projector 0, 4100 cd
-[2026.12.17-13.23.50:537][ 76]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.50:596][ 85]LogTemp: Display: JD capture Fleet03 at 0.00 -0.01 kmh 0.9
-[2026.12.17-13.23.50:796][ 96]LogTemp: Display: JD capture Front03 at 0.00 -0.14 kmh 4.1
-[2026.12.17-13.23.51:006][108]LogTemp: Display: JD capture Side03 at 0.00 -0.46 kmh 7.4
-[2026.12.17-13.23.51:138][110]LogTemp: Display: JD input PASS | launch 03 Mazda RX-7 FD | speed 9.52 km/h
-[2026.12.17-13.23.51:153][112]LogTemp: Display: JD low beams car 4, masked 1, projector 0, 4100 cd
-[2026.12.17-13.23.51:162][112]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.51:219][121]LogTemp: Display: JD capture Fleet04 at 0.00 -0.01 kmh 1.0
-[2026.12.17-13.23.51:419][132]LogTemp: Display: JD capture Front04 at 0.00 -0.14 kmh 3.9
-[2026.12.17-13.23.51:629][144]LogTemp: Display: JD capture Side04 at 0.00 -0.45 kmh 7.1
-[2026.12.17-13.23.51:762][146]LogTemp: Display: JD input PASS | launch 04 Toyota Supra A80 | speed 9.17 km/h
-[2026.12.17-13.23.51:775][148]LogTemp: Display: JD low beams car 5, masked 1, projector 0, 4100 cd
-[2026.12.17-13.23.51:784][148]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.51:841][157]LogTemp: Display: JD capture Fleet05 at 0.00 -0.01 kmh 1.2
-[2026.12.17-13.23.52:043][168]LogTemp: Display: JD capture Front05 at 0.00 -0.18 kmh 5.2
-[2026.12.17-13.23.52:261][180]LogTemp: Display: JD capture Side05 at 0.00 -0.62 kmh 9.9
-[2026.12.17-13.23.52:390][182]LogTemp: Display: JD input PASS | launch 05 Honda NSX NA1 | speed 12.86 km/h
-[2026.12.17-13.23.52:411][184]LogTemp: Display: JD low beams car 6, masked 1, projector 0, 4100 cd
-[2026.12.17-13.23.52:421][184]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.52:478][193]LogTemp: Display: JD capture Fleet06 at 0.00 -0.01 kmh 1.0
-[2026.12.17-13.23.52:678][204]LogTemp: Display: JD capture Front06 at 0.00 -0.14 kmh 3.9
-[2026.12.17-13.23.52:890][216]LogTemp: Display: JD capture Side06 at 0.00 -0.45 kmh 7.1
-[2026.12.17-13.23.53:023][218]LogTemp: Display: JD input PASS | launch 06 Mazda MX-5 NA | speed 9.26 km/h
-[2026.12.17-13.23.53:135][232]LogTemp: Display: JD capture MiataLens at 0.00 -1.02 kmh 9.5
-[2026.12.17-13.23.53:480][260]LogTemp: Display: JD capture MiataBrake at 0.00 -1.74 kmh 3.9
-[2026.12.17-13.23.54:013][311]LogTemp: Display: JD capture MiataReverse at 0.00 -1.75 kmh -1.5
-[2026.12.17-13.23.54:170][316]LogTemp: Display: JD NA reverse gear -1
-[2026.12.17-13.23.54:216][320]LogTemp: Display: JD low beams car 7, masked 1, projector 0, 4100 cd
-[2026.12.17-13.23.54:226][320]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.54:282][329]LogTemp: Display: JD capture Fleet07 at 0.00 -0.01 kmh 0.9
-[2026.12.17-13.23.54:482][340]LogTemp: Display: JD capture Front07 at 0.00 -0.12 kmh 3.4
-[2026.12.17-13.23.54:693][352]LogTemp: Display: JD capture Side07 at 0.00 -0.40 kmh 6.3
-[2026.12.17-13.23.54:829][354]LogTemp: Display: JD input PASS | launch 07 Ford Mustang GT 1967 | speed 8.20 km/h
-[2026.12.17-13.23.54:847][356]LogTemp: Display: JD low beams car 8, masked 1, projector 0, 5200 cd
-[2026.12.17-13.23.54:856][356]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.54:913][365]LogTemp: Display: JD capture Fleet08 at 0.00 -0.01 kmh 1.5
-[2026.12.17-13.23.55:116][376]LogTemp: Display: JD capture Front08 at 0.00 -0.23 kmh 6.6
-[2026.12.17-13.23.55:325][388]LogTemp: Display: JD capture Side08 at 0.00 -0.75 kmh 11.9
-[2026.12.17-13.23.55:459][390]LogTemp: Display: JD input PASS | launch 08 Audi R8 V10 quattro | speed 15.52 km/h
-[2026.12.17-13.23.55:540][392]LogTemp: Display: JD low beams car 9, masked 1, projector 0, 5200 cd
-[2026.12.17-13.23.55:548][392]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.55:610][401]LogTemp: Display: JD capture Fleet09 at 0.00 -0.05 kmh 2.3
-[2026.12.17-13.23.55:809][412]LogTemp: Display: JD capture Front09 at 0.00 -0.24 kmh 5.2
-[2026.12.17-13.23.56:020][424]LogTemp: Display: JD capture Side09 at 0.00 -0.63 kmh 8.5
-[2026.12.17-13.23.56:154][426]LogTemp: Display: JD input PASS | launch 09 Honda Civic Type R FK8 | speed 10.72 km/h
-[2026.12.17-13.23.56:166][428]LogTemp: Display: JD low beams car 10, masked 1, projector 0, 5200 cd
-[2026.12.17-13.23.56:175][428]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.56:234][437]LogTemp: Display: JD capture Fleet10 at 0.00 -0.01 kmh 1.0
-[2026.12.17-13.23.56:437][448]LogTemp: Display: JD capture Front10 at 0.00 -0.15 kmh 4.1
-[2026.12.17-13.23.56:649][460]LogTemp: Display: JD capture Side10 at 0.00 -0.46 kmh 7.4
-[2026.12.17-13.23.56:782][462]LogTemp: Display: JD input PASS | launch 10 Dodge Challenger SRT Demon | speed 9.63 km/h
-[2026.12.17-13.23.56:843][464]LogTemp: Display: JD low beams car 11, masked 1, projector 0, 4100 cd
-[2026.12.17-13.23.56:852][464]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.23.56:911][473]LogTemp: Display: JD capture Fleet11 at 0.00 -0.03 kmh 1.8
-[2026.12.17-13.23.57:112][484]LogTemp: Display: JD capture Front11 at 0.00 -0.21 kmh 5.4
-[2026.12.17-13.23.57:321][496]LogTemp: Display: JD capture Side11 at 0.00 -0.63 kmh 9.3
-[2026.12.17-13.23.57:454][498]LogTemp: Display: JD input PASS | launch 11 Lotus Elise S2 | speed 11.88 km/h
-[2026.12.17-13.23.57:500][505]LogTemp: Display: JD input PASS | Escape keeps the application open
-[2026.12.17-13.23.57:567][513]LogTemp: Display: JD input PASS | menu exit is selectable
-[2026.12.17-13.23.57:650][523]LogTemp: Display: JD return to meet | menu | 2.70 -11.00 | 100.0 HP | 0 CR
-[2026.12.17-13.23.57:683][527]LogTemp: Display: JD input PASS | menu return selection teleports to the meet
-[2026.12.17-13.23.57:817][543]LogTemp: Display: JD return to meet | menu | 2.70 -11.00 | 100.0 HP | 0 CR
-[2026.12.17-13.23.57:850][547]LogTemp: Display: JD input PASS | Home returns directly from pause menu
-[2026.12.17-13.23.57:984][563]LogTemp: Display: JD input PASS | menu exit selected
-[2026.12.17-13.23.57:984][563]LogTemp: Display: JD input COMPLETE
-[2026.12.17-13.23.58:517][564]LogExit: Exiting.
+[2026.12.17-14.17.20:293][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-14.17.20:794][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-14.17.20:801][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-14.17.20:898][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-14.17.21:409][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.21:445][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.17-14.17.21:480][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.17-14.17.21:480][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-14.17.22:307][ 63]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-14.17.22:307][ 63]LogTemp: Display: JD fixture controls passed
+[2026.12.17-14.17.22:309][ 63]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-14.17.22:734][111]LogTemp: Display: JD input PASS | map keyboard
+[2026.12.17-14.17.22:734][111]LogTemp: Display: JD input PASS | default TC and ABS on, ESC off
+[2026.12.17-14.17.22:809][118]LogTemp: Display: JD input PASS | pad close
+[2026.12.17-14.17.22:890][125]LogTemp: Display: JD input PASS | race sign-up
+[2026.12.17-14.17.23:948][225]LogTemp: Display: JD input PASS | abort
+[2026.12.17-14.17.24:252][246]LogTemp: Display: JD input PASS | garage preview
+[2026.12.17-14.17.24:354][253]LogTemp: Display: JD input PASS | undo
+[2026.12.17-14.17.24:999][309]LogTemp: Display: JD input PASS | paint/rim/wing save & reload
+[2026.12.17-14.17.25:098][319]LogTemp: Display: JD input PASS | gas & right keyboard
+[2026.12.17-14.17.25:262][336]LogTemp: Display: JD input PASS | analog RT & LX
+[2026.12.17-14.17.25:900][400]LogTemp: Display: JD input PASS | moving forward before brake press
+[2026.12.17-14.17.26:561][465]LogTemp: Display: JD input PASS | hold S brakes to rest without automatic reverse
+[2026.12.17-14.17.26:755][486]LogTemp: Display: JD input PASS | release and press S for full reverse throttle
+[2026.12.17-14.17.26:948][504]LogTemp: Display: JD input PASS | W exits reverse
+[2026.12.17-14.17.27:494][544]LogTemp: Display: JD input PASS | left body camera without steering
+[2026.12.17-14.17.27:494][544]LogTemp: Display: JD capture LookLeft at -0.01 -0.63 kmh -0.2
+[2026.12.17-14.17.27:917][580]LogTemp: Display: JD input PASS | diagonal body camera
+[2026.12.17-14.17.27:917][580]LogTemp: Display: JD capture LookDiagonal at -0.01 -0.60 kmh -0.2
+[2026.12.17-14.17.28:300][612]LogTemp: Display: JD input PASS | up inspects without toggling telemetry
+[2026.12.17-14.17.28:399][624]LogTemp: Display: JD input PASS | M opens map
+[2026.12.17-14.17.28:458][631]LogTemp: Display: JD input PASS | map arrows navigate without orbit
+[2026.12.17-14.17.28:573][644]LogTemp: Display: JD input PASS | H horn
+[2026.12.17-14.17.28:669][653]LogTemp: Display: JD input PASS | C cycles chase camera
+[2026.12.17-14.17.28:763][661]LogTemp: Display: JD input PASS | space handbrake
+[2026.12.17-14.17.29:000][684]LogTemp: Display: JD input PASS | small right stick with keyboard pedals
+[2026.12.17-14.17.29:085][693]LogTemp: Display: JD input PASS | small left stick with keyboard pedals
+[2026.12.17-14.17.29:169][702]LogTemp: Display: JD input PASS | stick centre dead zone
+[2026.12.17-14.17.29:269][713]LogTemp: Display: JD input PASS | keyboard overrides opposing stick
+[2026.12.17-14.17.29:343][721]LogTemp: Display: JD input PASS | stick takes over after key release
+[2026.12.17-14.17.29:447][732]LogTemp: Display: JD input PASS | released steering returns to zero
+[2026.12.17-14.17.30:241][805]LogTemp: Display: JD input PASS | W+S applies throttle and both brake circuits
+[2026.12.17-14.17.30:374][816]LogTemp: Display: JD input PASS | releasing W keeps S braking
+[2026.12.17-14.17.30:530][829]LogTemp: Display: JD input PASS | LT stays brake during keyboard orbit
+[2026.12.17-14.17.30:600][836]LogTemp: Display: JD input PASS | LB selects reverse without throttle
+[2026.12.17-14.17.30:658][842]LogTemp: Display: JD input PASS | LB+RT applies analog reverse throttle
+[2026.12.17-14.17.30:669][843]LogTemp: Display: JD input PASS | T toggles telemetry
+[2026.12.17-14.17.30:793][854]LogTemp: Display: JD input PASS | J toggles TC independently
+[2026.12.17-14.17.30:906][864]LogTemp: Display: JD input PASS | K toggles ESC independently and saves both settings
+[2026.12.17-14.17.31:044][876]LogTemp: Display: JD input PASS | TC and ESC enabled together
+[2026.12.17-14.17.31:044][876]LogTemp: Display: JD capture DriverAssists at -0.01 -0.50 kmh -0.7
+[2026.12.17-14.17.31:241][884]LogTemp: Display: JD input PASS | LS cycles from both to off
+[2026.12.17-14.17.31:325][894]LogTemp: Display: JD input PASS | LS cycles from off to TC only
+[2026.12.17-14.17.31:408][904]LogTemp: Display: JD input PASS | return to manual for fleet launches
+[2026.12.17-14.17.31:466][911]LogTemp: Display: JD input PASS | L toggles ABS independently
+[2026.12.17-14.17.31:532][919]LogTemp: Display: JD input PASS | Escape opens pause menu
+[2026.12.17-14.17.31:577][924]LogTemp: Display: JD input PASS | pause menu freezes driving clock
+[2026.12.17-14.17.31:646][931]LogTemp: Display: JD input PASS | Escape closes menu and resumes
+[2026.12.17-14.17.31:737][939]LogTemp: Display: JD input PASS | F2 opens menu at ABS
+[2026.12.17-14.17.31:815][946]LogTemp: Display: JD input PASS | menu toggles and saves ABS
+[2026.12.17-14.17.31:815][946]LogTemp: Display: JD capture PauseMenu at -0.01 -0.41 kmh -0.6
+[2026.12.17-14.17.32:012][954]LogTemp: Display: JD input PASS | pad B returns to driving
+[2026.12.17-14.17.32:095][964]LogTemp: Display: JD input PASS | pad Menu opens pause menu
+[2026.12.17-14.17.32:154][971]LogTemp: Display: JD input PASS | menu continue resumes driving
+[2026.12.17-14.17.32:282][979]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-14.17.32:310][979]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.32:372][988]LogTemp: Display: JD capture Fleet00 at 0.00 -0.05 kmh 2.5
+[2026.12.17-14.17.32:574][999]LogTemp: Display: JD capture Front00 at 0.00 -0.28 kmh 6.0
+[2026.12.17-14.17.32:785][ 11]LogTemp: Display: JD capture Side00 at 0.00 -0.72 kmh 9.6
+[2026.12.17-14.17.32:918][ 13]LogTemp: Display: JD input PASS | launch 00 BMW M3 GTR E46 | speed 11.93 km/h
+[2026.12.17-14.17.32:932][ 15]LogTemp: Display: JD low beams car 1, masked 1, projector 0, 5200 cd
+[2026.12.17-14.17.32:942][ 15]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.33:000][ 24]LogTemp: Display: JD capture Fleet01 at 0.00 -0.01 kmh 0.9
+[2026.12.17-14.17.33:271][ 35]LogTemp: Display: JD capture Front01 at 0.00 -0.18 kmh 5.1
+[2026.12.17-14.17.33:494][ 47]LogTemp: Display: JD capture Side01 at 0.00 -0.60 kmh 9.9
+[2026.12.17-14.17.33:626][ 49]LogTemp: Display: JD input PASS | launch 01 Nissan Skyline GT-R R34 | speed 13.22 km/h
+[2026.12.17-14.17.33:637][ 51]LogTemp: Display: JD low beams car 2, masked 1, projector 0, 4100 cd
+[2026.12.17-14.17.33:646][ 51]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.33:705][ 60]LogTemp: Display: JD capture Fleet02 at 0.00 -0.01 kmh 0.7
+[2026.12.17-14.17.33:954][ 71]LogTemp: Display: JD capture Front02 at 0.00 -0.13 kmh 3.9
+[2026.12.17-14.17.34:175][ 83]LogTemp: Display: JD capture Side02 at 0.00 -0.46 kmh 7.7
+[2026.12.17-14.17.34:306][ 85]LogTemp: Display: JD input PASS | launch 02 Porsche 911 Turbo 930 | speed 10.37 km/h
+[2026.12.17-14.17.34:315][ 87]LogTemp: Display: JD low beams car 3, masked 1, projector 0, 4100 cd
+[2026.12.17-14.17.34:324][ 87]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.34:386][ 96]LogTemp: Display: JD capture Fleet03 at 0.00 -0.01 kmh 0.9
+[2026.12.17-14.17.34:593][107]LogTemp: Display: JD capture Front03 at 0.00 -0.15 kmh 4.2
+[2026.12.17-14.17.34:804][119]LogTemp: Display: JD capture Side03 at 0.00 -0.46 kmh 7.4
+[2026.12.17-14.17.34:938][121]LogTemp: Display: JD input PASS | launch 03 Mazda RX-7 FD | speed 9.52 km/h
+[2026.12.17-14.17.34:953][123]LogTemp: Display: JD low beams car 4, masked 1, projector 0, 4100 cd
+[2026.12.17-14.17.34:962][123]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.35:019][132]LogTemp: Display: JD capture Fleet04 at 0.00 -0.01 kmh 0.9
+[2026.12.17-14.17.35:217][143]LogTemp: Display: JD capture Front04 at 0.00 -0.14 kmh 3.9
+[2026.12.17-14.17.35:428][155]LogTemp: Display: JD capture Side04 at 0.00 -0.45 kmh 7.1
+[2026.12.17-14.17.35:561][157]LogTemp: Display: JD input PASS | launch 04 Toyota Supra A80 | speed 9.17 km/h
+[2026.12.17-14.17.35:573][159]LogTemp: Display: JD low beams car 5, masked 1, projector 0, 4100 cd
+[2026.12.17-14.17.35:583][159]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.35:641][168]LogTemp: Display: JD capture Fleet05 at 0.00 -0.01 kmh 1.0
+[2026.12.17-14.17.35:842][179]LogTemp: Display: JD capture Front05 at 0.00 -0.18 kmh 5.2
+[2026.12.17-14.17.36:051][191]LogTemp: Display: JD capture Side05 at 0.00 -0.60 kmh 9.7
+[2026.12.17-14.17.36:184][193]LogTemp: Display: JD input PASS | launch 05 Honda NSX NA1 | speed 12.67 km/h
+[2026.12.17-14.17.36:203][195]LogTemp: Display: JD low beams car 6, masked 1, projector 0, 4100 cd
+[2026.12.17-14.17.36:211][195]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.36:269][204]LogTemp: Display: JD capture Fleet06 at 0.00 -0.01 kmh 0.8
+[2026.12.17-14.17.36:468][215]LogTemp: Display: JD capture Front06 at 0.00 -0.14 kmh 3.9
+[2026.12.17-14.17.36:682][227]LogTemp: Display: JD capture Side06 at 0.00 -0.45 kmh 7.1
+[2026.12.17-14.17.36:815][229]LogTemp: Display: JD input PASS | launch 06 Mazda MX-5 NA | speed 9.26 km/h
+[2026.12.17-14.17.36:920][243]LogTemp: Display: JD capture MiataLens at 0.00 -1.00 kmh 9.5
+[2026.12.17-14.17.37:286][271]LogTemp: Display: JD capture MiataBrake at 0.00 -1.71 kmh 3.6
+[2026.12.17-14.17.37:940][322]LogTemp: Display: JD capture MiataReverse at 0.00 -1.70 kmh -1.5
+[2026.12.17-14.17.38:197][327]LogTemp: Display: JD NA reverse gear -1
+[2026.12.17-14.17.38:235][331]LogTemp: Display: JD low beams car 7, masked 1, projector 0, 4100 cd
+[2026.12.17-14.17.38:245][331]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.38:305][340]LogTemp: Display: JD capture Fleet07 at 0.00 -0.01 kmh 0.9
+[2026.12.17-14.17.38:583][351]LogTemp: Display: JD capture Front07 at 0.00 -0.13 kmh 3.6
+[2026.12.17-14.17.38:819][363]LogTemp: Display: JD capture Side07 at 0.00 -0.44 kmh 6.7
+[2026.12.17-14.17.38:952][365]LogTemp: Display: JD input PASS | launch 07 Ford Mustang GT 1967 | speed 8.54 km/h
+[2026.12.17-14.17.38:971][367]LogTemp: Display: JD low beams car 8, masked 1, projector 0, 5200 cd
+[2026.12.17-14.17.38:980][367]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.39:037][376]LogTemp: Display: JD capture Fleet08 at 0.00 -0.01 kmh 1.5
+[2026.12.17-14.17.39:242][387]LogTemp: Display: JD capture Front08 at 0.00 -0.23 kmh 6.6
+[2026.12.17-14.17.39:493][399]LogTemp: Display: JD capture Side08 at 0.00 -0.75 kmh 11.9
+[2026.12.17-14.17.39:647][401]LogTemp: Display: JD input PASS | launch 08 Audi R8 V10 quattro | speed 15.52 km/h
+[2026.12.17-14.17.39:734][403]LogTemp: Display: JD low beams car 9, masked 1, projector 0, 5200 cd
+[2026.12.17-14.17.39:743][403]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.39:803][412]LogTemp: Display: JD capture Fleet09 at 0.00 -0.05 kmh 2.4
+[2026.12.17-14.17.40:006][423]LogTemp: Display: JD capture Front09 at 0.00 -0.25 kmh 5.4
+[2026.12.17-14.17.40:216][435]LogTemp: Display: JD capture Side09 at 0.00 -0.65 kmh 8.7
+[2026.12.17-14.17.40:353][437]LogTemp: Display: JD input PASS | launch 09 Honda Civic Type R FK8 | speed 10.85 km/h
+[2026.12.17-14.17.40:369][439]LogTemp: Display: JD low beams car 10, masked 1, projector 0, 5200 cd
+[2026.12.17-14.17.40:380][439]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.40:480][448]LogTemp: Display: JD capture Fleet10 at 0.00 -0.03 kmh 1.6
+[2026.12.17-14.17.40:757][459]LogTemp: Display: JD capture Front10 at 0.00 -0.22 kmh 5.2
+[2026.12.17-14.17.40:966][471]LogTemp: Display: JD capture Side10 at 0.00 -0.61 kmh 8.5
+[2026.12.17-14.17.41:102][473]LogTemp: Display: JD input PASS | launch 10 Dodge Challenger SRT Demon | speed 10.71 km/h
+[2026.12.17-14.17.41:159][475]LogTemp: Display: JD low beams car 11, masked 1, projector 0, 4100 cd
+[2026.12.17-14.17.41:168][475]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.17.41:226][484]LogTemp: Display: JD capture Fleet11 at 0.00 -0.03 kmh 1.8
+[2026.12.17-14.17.41:425][495]LogTemp: Display: JD capture Front11 at 0.00 -0.21 kmh 5.4
+[2026.12.17-14.17.41:638][507]LogTemp: Display: JD capture Side11 at 0.00 -0.63 kmh 9.3
+[2026.12.17-14.17.41:768][509]LogTemp: Display: JD input PASS | launch 11 Lotus Elise S2 | speed 11.88 km/h
+[2026.12.17-14.17.41:814][516]LogTemp: Display: JD input PASS | Escape keeps the application open
+[2026.12.17-14.17.41:881][524]LogTemp: Display: JD input PASS | menu exit is selectable
+[2026.12.17-14.17.41:965][534]LogTemp: Display: JD return to meet | menu | 2.70 -11.00 | 100.0 HP | 0 CR
+[2026.12.17-14.17.41:998][538]LogTemp: Display: JD input PASS | menu return selection teleports to the meet
+[2026.12.17-14.17.42:130][554]LogTemp: Display: JD return to meet | menu | 2.70 -11.00 | 100.0 HP | 0 CR
+[2026.12.17-14.17.42:164][558]LogTemp: Display: JD input PASS | Home returns directly from pause menu
+[2026.12.17-14.17.42:301][574]LogTemp: Display: JD input PASS | menu exit selected
+[2026.12.17-14.17.42:301][574]LogTemp: Display: JD input COMPLETE
+[2026.12.17-14.17.42:789][575]LogExit: Exiting.

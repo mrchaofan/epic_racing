@@ -73,10 +73,10 @@ if grep -Ei "JingDrive procedural fallback|Failed to compile Material|Failed to 
   exit 1
 fi
 # The traffic validation loads the active pool. The default replays load the six fixed commuters.
-expected_cars=20
-if [[ "$mode" == JDTitleTest || "$mode" == JDTrafficCheck || "$mode" == JDBridgeTrafficTest || " ${flags[*]} $* " == *' -JDLocalTraffic '* ]]; then expected_cars=30; fi
+expected_cars=21
+if [[ "$mode" == JDTitleTest || "$mode" == JDTrafficCheck || "$mode" == JDBridgeTrafficTest || " ${flags[*]} $* " == *' -JDLocalTraffic '* ]]; then expected_cars=31; fi
 test "$(grep -c 'material sections, batched body' "$log")" -eq "$expected_cars"
-test "$(grep -cE 'Art/Patrol\.jdmesh, [0-9]+ material sections, batched body' "$log")" -eq 2
+test "$(grep -cE 'Art/Patrol\.jdmesh, [0-9]+ material sections, batched body' "$log")" -eq 3
 function collect_verified_captures(){
     for shot in "$@"; do
         test -s "$src/$shot" && test "$src/$shot" -nt "$stamp" || { echo "Missing new capture $shot"; exit 1; }
@@ -189,7 +189,7 @@ case "$mode" in
         collect_verified_captures "$prefix"{Map,Entry,Bend,Deck,Lap,Finish}.png "${prefix}Loop".{csv,txt} ;;
     JDBridgeRaceTest)
         grep -q 'JD elevated bridge visuals:' "$log"
-        if [[ "$expected_cars" == 20 ]]; then grep -q 'JD bridge replay | civilian traffic off' "$log"; fi
+        if [[ "$expected_cars" == 21 ]]; then grep -q 'JD bridge replay | civilian traffic off' "$log"; fi
         grep -q 'JD bridge entry PASS' "$log"
         grep -q 'JD bridge race PASS' "$log"
         grep -q 'JD bridge exit PASS' "$log"
@@ -206,7 +206,7 @@ case "$mode" in
         grep -q 'JD busted respawn PASS' "$log"
         collect_verified_captures {Pursuit,Siren,BustedEarly,Busted,BustedRespawn}.png PatrolTest.{csv,txt} ;;
     JDTrafficCheck)
-        grep -q 'JD traffic contact PASS | slot 18' "$log" ;;
+        grep -q 'JD traffic contact PASS | slot 19' "$log" ;;
     JDSurvey)
         collect_verified_captures {Street,Headlight,TailLight,Registration,Rim,Patrol,Wangjing,Campus,Soho,North,South,CityEdge,ArtPark,Cafe,Factory,Train,PatrolSide,Arts,Wall,Foothills,Ridge,MountainBend,RetailCourt,BridgePanorama,WestInterchange,HutongDeck,HutongGate,HutongTurn,HutongCrossing,HutongLane,HutongRoofs}.png ;;
     JDTest)

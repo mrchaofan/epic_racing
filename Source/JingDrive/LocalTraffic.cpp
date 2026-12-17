@@ -264,7 +264,7 @@ void Street::driveTraffic(double dt,Node player,Node playerVelocity){
         double clearance=1.;
         // The close-range guard uses the same outlines as the impact solver,
         // including while cars pass diagonally through a junction.
-        const auto hull=[](int id){return id==0?1:id<=2?12:(id*5)%12;};
+        const auto hull=[](int id){return id==0?1:id<firstCivilian?12:civilianModel(id);};
         const crash::Body body{car.p,{},car.yaw,0.,0.,1.,hull(i)};
         for(int j=0;j<localFleet;++j){
             const auto& other=cars[j];

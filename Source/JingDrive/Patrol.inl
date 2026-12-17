@@ -9,7 +9,7 @@ static FVector2D patrolUV(const FString& part,const float* point)
     return FVector2D(256.+x,320.-z)/512.;
 }
 
-static void patrolFinishes(Factory& f,bool second)
+static void patrolFinishes(Factory& f,int style)
 {
     auto apply=[&](Finish slot,const TCHAR* name,C tint,float metal,float rough,float reflection){
         MID* m=f.material[slot];
@@ -24,7 +24,7 @@ static void patrolFinishes(Factory& f,bool second)
         }
     };
     apply(Paint,TEXT("Body"),{.93,.94,.95},.13f,.29f,.12f);
-    apply(Plate,second?TEXT("Plate2"):TEXT("Plate1"),{.85,.85,.84},.05f,.36f,.04f);
+    apply(Plate,style==5?nullptr:style==4?TEXT("Plate2"):TEXT("Plate1"),{.85,.85,.84},.05f,.36f,.04f);
     apply(Window,nullptr,{.012,.026,.034},.39f,.13f,.25f);
     apply(Rim,nullptr,{.37,.40,.43},.63f,.28f,.14f);
     apply(Lamp,TEXT("Lamp"),{.76,.84,.93},.21f,.17f,.11f);

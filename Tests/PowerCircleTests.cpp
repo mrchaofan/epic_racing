@@ -52,23 +52,30 @@ bool run(const Scenario& scenario,bool drift){
 // A second, keyboard-only route. Accelerate along the tangent to the
 // western 24 m yellow circle, tap into the bend, then pulse opposite
 // lock as needed. No analogue steering, throttle modulation or braking.
-bool keyCircle(double side){
+bool keyCircle(double side,int interval,int entryLength=36,int jitter=0){
     constexpr double radius=24.,dt=1./120.;
     constexpr jd::Node centre{jd::driftPad.x-radius,jd::driftPad.y};
     jd::Sim car;
     car.reset(centre.x-18.,centre.y-side*25.3,0.);
     car.absEnabled=true;
     jd::Input keys{1.};
-    int entry=-1,pulses=0;
+    int entry=-1,pulses=0,next=-1,reads=0;
     double previous=0.,laps=0.,error=0.,minSlide=180.,maxSlide=0.,slow=1000.,fast=0.;
     bool valid=true;
     for(int step=0;step<3600 && laps<2.;++step){
-        if(entry<0 && car.u>=44./3.6)entry=step;
-        if(entry>=0 && (step-entry)%12==0){
-            // Reassess every 100 ms. The first press lasts 300 ms.
+        if(entry<0 && car.u>=44./3.6){
+            entry=step;
+            keys.steer=side;
+            next=entry+entryLength;
+        }
+        if(step==next){
+            // Reassess at human input intervals, including late and early taps.
+            constexpr int offset[]={1,-1,0,1,0,-1,-1,1};
+            next+=interval+jitter*offset[reads++%8];
             const double yawTarget=.60+2.8*(.40+side*car.beta);
-            keys.steer=step-entry<36?side:side*car.r>yawTarget?-side:0.;
-            if(keys.steer==-side)++pulses;
+            const bool wasPressed=keys.steer==-side;
+            keys.steer=side*car.r>yawTarget?-side:0.;
+            if(keys.steer==-side && !wasPressed)++pulses;
         }
         car.step(keys,dt);
         const double x=car.x-centre.x,y=car.y-centre.y;
@@ -89,8 +96,8 @@ bool keyCircle(double side){
         previous=angle;
     }
     const bool pass=valid && laps>=2. && error<2. && minSlide>12. && maxSlide<27. && pulses>5;
-    std::printf("Keys %s 24 m circle, W held, 100 ms opposite taps: %d pulses, %.3f laps, max radial error %.2f m, %.2f-%.2f km/h, sideslip %.2f-%.2f deg %s\n",
-        side>0.?"CW":"CCW",pulses,laps,error,slow,fast,minSlide,maxSlide,pass?"PASS":"FAIL");
+    std::printf("Keys %s 24 m circle, W held, turn %d, tap %d +/- %d ticks: %d pulses, %.3f laps, max radial error %.2f m, %.2f-%.2f km/h, sideslip %.2f-%.2f deg %s\n",
+        side>0.?"CW":"CCW",entryLength,interval,jitter,pulses,laps,error,slow,fast,minSlide,maxSlide,pass?"PASS":"FAIL");
     return pass;
 }
 
@@ -112,7 +119,13 @@ int main(){
     for(bool drift:{true,false})for(const auto& scenario:cases)failed+=!run(scenario,drift);
     failed+=!run({"TC on",0.,1.,0.,0.,0,1,true},false);
     std::puts("Keyboard: E46 from rest, ABS on, TC and ESC off. Score two laps after 4 s, including neutral intervals.");
-    for(double side:{-1.,1.})failed+=!keyCircle(side);
+    std::puts("Turn and tap times in ticks (12 ticks = 100 ms). Jitter changes both the input and observation timing.");
+    for(double side:{-1.,1.}){
+        // Include the original 100 ms pulse train through 192 ms.
+        for(int taps=12;taps<=23;++taps)failed+=!keyCircle(side,taps);
+        for(int entry:{36,42})for(int taps:{14,16,18})
+            failed+=!keyCircle(side,taps,entry,3);
+    }
     std::printf("%d failures\n",failed);
     return failed?1:0;
 }

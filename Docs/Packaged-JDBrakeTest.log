@@ -1,17 +1,17 @@
-[2026.12.17-13.26.14:898][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
-[2026.12.17-13.26.15:427][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
-[2026.12.17-13.26.15:434][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.17-13.26.15:530][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.17-13.26.16:020][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-13.26.16:055][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
-[2026.12.17-13.26.16:090][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
-[2026.12.17-13.26.16:090][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.17-13.26.16:901][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.17-13.26.16:901][ 35]LogTemp: Display: JD fixture controls passed
-[2026.12.17-13.26.16:903][ 35]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
-[2026.12.17-13.26.23:632][435]LogTemp: Display: JD 0-100 5.858s | brake entry 100.090 km/h
-[2026.12.17-13.26.26:082][582]LogTemp: Display: JD 100-0 32.51 m 2.450s
-[2026.12.17-13.26.26:566][611]LogTemp: Display: JD capture BrakeMarks at 0.00 -116.10 kmh 0.0
-[2026.12.17-13.26.27:249][645]LogTemp: Display: JD handling ABS | release 2.050 s, locked steps above 3 m/s 0
-[2026.12.17-13.26.27:249][645]LogTemp: Display: JD handling BrakeMarks PASS | tyre m 31.7/31.7/85.6/85.6 | smoke 318 dust 0 | slide 2.050s beta 0.0 deg | impacts 0
-[2026.12.17-13.26.27:736][646]LogExit: Exiting.
+[2026.12.17-14.14.52:425][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.17-14.14.53:058][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.17-14.14.53:069][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.17-14.14.53:190][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.17-14.14.53:899][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.17-14.14.53:942][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.17-14.14.53:996][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.17-14.14.53:996][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.17-14.14.54:906][ 22]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.17-14.14.54:906][ 22]LogTemp: Display: JD fixture controls passed
+[2026.12.17-14.14.54:910][ 22]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.17-14.15.01:923][430]LogTemp: Display: JD 0-100 5.858s | brake entry 100.090 km/h
+[2026.12.17-14.15.04:306][573]LogTemp: Display: JD 100-0 31.67 m 2.383s
+[2026.12.17-14.15.04:788][602]LogTemp: Display: JD capture BrakeMarks at 0.00 -115.26 kmh 0.0
+[2026.12.17-14.15.05:505][636]LogTemp: Display: JD handling ABS | release 1.983 s, locked steps above 3 m/s 0
+[2026.12.17-14.15.05:506][636]LogTemp: Display: JD handling BrakeMarks PASS | tyre m 30.9/30.9/84.8/84.8 | smoke 318 dust 0 | slide 1.983s beta 0.0 deg | impacts 0
+[2026.12.17-14.15.06:081][637]LogExit: Exiting.

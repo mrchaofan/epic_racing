@@ -8,7 +8,7 @@ E46 100 km/h 70% stick, 500 ms: heading change 6.95 deg, slip angle -1.48 deg
 220 km/h   first step: key 0.332 deg   35% stick 0.112 deg
 8 deg slide, 45 deg/s yaw: 50 ms of opposite lock reduces |yaw rate| by at least 12.71 deg/s vs neutral
 80 km/h, 21 deg slide, yaw 50 deg/s: first lock 19.68 deg, yaw at 100 ms 16.24 vs 52.40 neutral
-E46 40..200 km/h, 8..27 deg slides: 96 catches, minimum yaw reduction 34.06 deg/s vs neutral PASS
+E46 40..200 km/h, 8..27 deg slides: 96 catches, minimum yaw reduction 29.73 deg/s vs neutral PASS
 10 alternating inputs, 0/25/50 ms gaps, 0/25/100% throttle. Then release steering for 2 s.
 Keys: 50/83.33/100/125/150 ms. Stick: 100/150/200 ms at 15% or 35%.
 Worst absolute values per column. beta in deg, yaw rate in deg/s, times since release.

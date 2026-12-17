@@ -5,7 +5,61 @@
 #include <cassert>
 #include <cstdio>
 using namespace jd;
-bool clear[]={true,true}, blind[]={false,false};
+Street::Sight clear{true,true,true}, blind{};
+void districtPatrolTests(){
+    constexpr double dt=1./120.;
+    Street city;
+    std::array<int,Street::patrols> home{};
+    for(int i=1;i<=Street::patrols;++i){
+        const auto& car=city.cars[i];
+        assert(car.visible && car.patrolUnit==i && car.path.size()>2 && car.path.front()==car.path.back());
+        home[i-1]=car.path.front();
+    }
+    const auto& west=city.cars[3];
+    const Node depot=west.p;
+    assert(std::find(west.path.begin(),west.path.end(),nearest(-440,-740,false))!=west.path.end());
+    city.enableTraffic();
+    for(int step=0;step<120*300 && !west.ended();++step){
+        const Node previous=west.p;
+        city.tick(dt,place(meet(0)),{},blind);
+        assert(!west.westDeck && dist(previous,west.p)<.084);
+    }
+    assert(west.ended() && dist(depot,west.p)<2.4);
+    for(int step=0;step<120*4;++step)city.tick(dt,place(meet(0)),{},blind);
+    assert(west.visible && !west.westDeck && dist(west.p,depot)>10.);
+    const Node player{west.p.x,west.p.y-30.};
+    city.cars[3].damage.health=81.;
+    Street::Sight sight{false,false,true};
+    for(int i=0;i<47;++i)city.pursuit(dt,player,{0.,-30.},sight);
+    assert(!city.wanted());
+    city.pursuit(dt,player,{0.,-30.},sight);
+    assert(city.heat==Heat::Alert && city.policeCount==1 && sight[0] && !sight[2]);
+    assert(city.cars[1].patrolUnit==3 && city.cars[1].damage.health==81.);
+    // The former lead is closer than the second district unit. Only it should join.
+    city.cars[3].p={player.x,player.y+70.};
+    sight[2]=true;
+    for(int i=0;i<120*12-1;++i)city.pursuit(dt,player,{0.,-12.},sight);
+    assert(city.policeCount==1);
+    for(int i=0;i<120*30;++i)city.pursuit(dt,player,{0.,-12.},sight);
+    assert(city.heat==Heat::Pursuit && city.policeCount==2 && sight[1] && !sight[2]);
+    assert(city.cars[2].patrolUnit==1 && city.cars[3].patrolUnit==2);
+    const auto before=city.cars;
+    city.returnToMeet(place(meet(0)));
+    for(int i=1;i<=Street::patrols;++i){
+        const auto& car=city.cars[i];
+        assert(dist(before[i].p,car.p)==0. && !car.path.empty() && car.path.back()==home[car.patrolUnit-1]);
+    }
+    assert(city.cars[3].path==before[3].path);
+    Street contact;
+    contact.cars[2].p=depot;
+    contact.cars[2].outOfService=true;
+    contact.cars[3].outOfService=true;
+    sight={false,false,true};
+    contact.policeImpact(3,5.2,8.1,sight);
+    assert(contact.heat==Heat::Alert && sight[0] && contact.cars[1].patrolUnit==3);
+    assert(contact.policeCount==2 && contact.cars[2].patrolUnit==1 && contact.cars[2].able());
+    std::puts("3 district patrols: west route / lead and sight / nearest able backup / 2-car limit / return to district PASS");
+}
 void levelTests(int event,Node ramp){
     constexpr double dt=1./120.;
     const Node start=place(meet(event));
@@ -262,7 +316,7 @@ int main(){
     {
         Street pass;
         pass.cars[1].p={1.55,-95.};pass.cars[1].yaw=-1.57079632679;pass.cars[1].speed=10.;
-        bool eyes[2]={true,false};
+        Street::Sight eyes={true,false};
         double lane=0.;
         for(int k=0;k<460;k++){
             pass.tick(dt,{0.,-32.*dt*k},{0.,-32.},eyes);
@@ -302,7 +356,7 @@ int main(){
                 assert(car.visible && dist(player,car.p)>=52. && car.p.y<driftGate.y);
             }
         };
-        bool eyes[2]{};
+        Street::Sight eyes{};
         int roadIncoming=0,roadAhead=0;
         for(int step=0;step<2400;++step){
             Node p{0.,-7.5*dt*step};
@@ -538,7 +592,7 @@ int main(){
     {
         Street patrols;
         patrols.cars[1].p={45.,0.};patrols.cars[2].p={-21.,0.};
-        bool sight[2]={true,false};
+        Street::Sight sight={true,false};
         for(int i=0;i<40;++i)patrols.pursuit(dt,start,{30.,0.},sight);
         sight[0]=false;sight[1]=true;
         for(int i=0;i<47;++i)patrols.pursuit(dt,start,{30.,0.},sight);
@@ -551,9 +605,10 @@ int main(){
         assert(patrols.hidden==0. && patrols.closestPolice<21.);
     }
     std::puts("per-patrol evidence and cached sight order after second patrol initiates pursuit PASS");
+    districtPatrolTests();
     {
         Street trial;
-        bool sight[2]={false,true};
+        Street::Sight sight={false,true};
         trial.policeImpact(1,2.1,12.,sight);
         trial.policeImpact(1,6.,0.,sight);
         assert(trial.heat==Heat::Free);
@@ -594,7 +649,7 @@ int main(){
     {
         auto exempt=[&](Node p,Node v,bool avoidance=false){
             Street trial;trial.cars[1].p={p.x,p.y+40.};
-            if(avoidance)trial.cars[3].p={155.,p.y+8.};
+            if(avoidance)trial.cars[Street::firstCivilian].p={155.,p.y+8.};
             for(int i=0;i<360;++i)trial.pursuit(dt,p,v,clear);
             assert(!trial.wanted());
         };
