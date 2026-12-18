@@ -1,6 +1,8 @@
-# 皇城竞速 · Capital Racing · Mac 本地运行包
+# 皇城竞速 · Capital Racing · macOS · Apple Silicon
 
-打开 `Release/Mac/Capital Racing.app`。开场视频循环播放，看到 **PRESS ANY BUTTON TO CONTINUE** 后，按任意键盘键、手柄按钮或单击鼠标进入。视频随即关闭。
+在搭载 Apple 芯片的 Mac 上使用 macOS 14 或更新版本。打开磁盘映像，把 **Capital Racing** 拖入「应用程序」后启动。此版本采用本地签名，未经 Apple 公证，系统可能会提示无法验证开发者。
+
+开场视频循环播放，看到 **PRESS ANY BUTTON TO CONTINUE** 后，按任意键盘键、手柄按钮或单击鼠标进入。视频随即关闭。
 
 出车在三里屯集结区，朝北。按 **F** 参加冲刺，按 **G** 进车库，或直接开走。按 **M**，用方向键选「798 艺术区 · 刺猬咖啡」或「漂移练习场」，再按 **F** 设置导航。
 
@@ -35,7 +37,7 @@
 | 放弃当前比赛 | 按住 X 一秒 | 按住 B 一秒 |
 | TC、ESC、ABS | J、K、L | 在暂停菜单切换，按左摇杆循环 TC 和 ESC |
 | 昼夜快进、暂停或恢复时钟 | N、P | 未预设 |
-| 遥测、震动、隐藏界面 | T、V、F9 | 未预设 |
+| 震动、隐藏界面 | V、F9 | 未预设 |
 | 暂停和继续 | Esc | Menu |
 | 返回三里屯集结中心 | 暂停菜单内按 Home | 暂停菜单 → 返回集结中心 |
 | 打开菜单并选中 ABS | F2 | 未预设 |
@@ -55,4 +57,4 @@
 
 车辆撞毁或被捕后，游戏暂停并显示 **WRECKED** 或 **BUSTED**。进度条走满 5 秒后，车辆在三里屯集结中心满血重生，当前比赛、追缉和导航结束。撞毁免费，被捕最多扣 300 CR。
 
-按 T 可查看 TC 限扭比例与单轮制动、ESC 额外制动的轮位和扭矩，以及 ABS 逐轮卸压。更多资料见[工程说明](../README.md)和[实测报告](../Docs/Validation.md)。
+[工程说明](https://github.com/mrchaofan/epic_racing) · [车辆模型署名](https://github.com/mrchaofan/epic_racing/blob/main/References/Vehicles/Credits.md)

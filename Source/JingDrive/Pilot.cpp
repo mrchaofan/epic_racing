@@ -23,7 +23,11 @@ const FJDPair Bindings[]={
     {TEXT("Confirm"),EKeys::F,EKeys::Gamepad_FaceButton_Left},
     {TEXT("Cancel"),EKeys::X,EKeys::Gamepad_FaceButton_Right},
     {TEXT("Garage"),EKeys::G,EKeys::Gamepad_RightShoulder},
+#if UE_BUILD_SHIPPING
+    {}, // Keep command indices stable without a telemetry binding.
+#else
     {TEXT("Debug"),EKeys::T,{}},
+#endif
     {TEXT("Vibration"),EKeys::V,{}},{TEXT("Up"),EKeys::Up,EKeys::Gamepad_DPad_Up},
     {TEXT("Down"),EKeys::Down,EKeys::Gamepad_DPad_Down},
     {TEXT("Previous"),EKeys::Left,EKeys::Gamepad_DPad_Left},
@@ -46,6 +50,11 @@ void AJDPilot::BeginPlay(){
         auto* Action=NewObject<UInputAction>(this);
         Action->ValueType=EInputActionValueType::Axis1D;
         Actions.Add(Action);
+        if(!Row.Label){
+            // Ignore even a saved key remap for a command omitted from this build.
+            Keys.AddDefaulted(2);
+            continue;
+        }
         for(int i=0;i<2;i++){
             FKey Key=i?Row.Pad:Row.Key;
             FString Text;

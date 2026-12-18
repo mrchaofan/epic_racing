@@ -74,7 +74,7 @@ void FCarArt::Dent(double localX,double localY,double deltaV)
     const FBox bounds(centre-extent,centre+extent);
     const bool front=crush.x>0.;
     const int32 lampOffset=front?0:2;
-    const bool forceSerial=FParse::Param(FCommandLine::Get(),TEXT("JDSerialDent"));
+    const bool forceSerial=!UE_BUILD_SHIPPING && FParse::Param(FCommandLine::Get(),TEXT("JDSerialDent"));
     constexpr int32 verticesPerRange=4096;
     struct FRangeResult {
         int32 points=0;

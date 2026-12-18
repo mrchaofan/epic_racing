@@ -1,4 +1,6 @@
 #include "Driver.h"
+
+#if !UE_BUILD_SHIPPING
 #include "City.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/World.h"
@@ -176,3 +178,5 @@ void AJDDriver::CollisionCheck(){
         UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
     }
 }
+
+#endif // !UE_BUILD_SHIPPING

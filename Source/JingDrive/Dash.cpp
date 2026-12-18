@@ -20,7 +20,6 @@ using Pt=FVector2f;
 using Ink=FLinearColor;
 using Draw=FSlateDrawElement;
 constexpr float Pi=3.14159265f;
-constexpr float Deg=Pi/180.f;
 constexpr auto FX=ESlateDrawEffect::None;
 const Ink Paper=Ink::FromSRGBColor(FColor(248,248,249)),
     Quiet=Ink::FromSRGBColor(FColor(171,184,191)),
@@ -822,7 +821,9 @@ struct Surface {
         key(x,top+400,TEXT("F"),TEXT("X")); checkIcon(Pt(x+43,top+400),Lime);
         key(x+104,top+400,TEXT("X"),TEXT("B")); backIcon(Pt(x+147,top+400),Paper);
     }
+#if !UE_BUILD_SHIPPING
     void telemetry() {
+        constexpr float Deg=Pi/180.f;
         const float x=55.f,y=street.nearby>=0 || driver.QuitHold>0?144.f:66.f;
         box(x-18,y-23,368,392,alpha(InkBlack,.91f),true);
         ++layer;
@@ -872,6 +873,7 @@ struct Surface {
         const FString wheelBrake=*esc>.01?FString::Printf(TEXT("%s  %.0f N·m"),wheel[esc-car.escBrakeNm],*esc):FString(TEXT("0 N·m"));
         row(TEXT("ESC 单轮制动"),car.escEnabled?wheelBrake:FString(TEXT("关闭")),348);
     }
+#endif
     FString clockText() const {
         int minutes=int(driver.LocalHour*60.)%1440;
         return FString::Printf(TEXT("%02d:%02d"),minutes/60,minutes%60);
@@ -900,7 +902,9 @@ struct Surface {
                 box(rightEdge()-17,y+13,2,10,Quiet);
             }
         }
+#if !UE_BUILD_SHIPPING
         if(driver.Telemetry){++layer; telemetry();}
+#endif
     }
 };
 }

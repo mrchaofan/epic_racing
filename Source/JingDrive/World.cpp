@@ -78,10 +78,12 @@ void AJDMode::StartPlay(){
     Bounce->SetIntensity(.42f);Bounce->SetLightColor(FLinearColor(.77,.88,1.));
     Bounce->RegisterComponent();
     float launch=14.35f,period=24.f;
+#if !UE_BUILD_SHIPPING
     FParse::Value(FCommandLine::Get(),TEXT("JDHour="),launch);
     FParse::Value(FCommandLine::Get(),TEXT("JDDayMinutes="),period);
-    Day.hours=launch;Day.rate=.4/FMath::Clamp(period,1.f,1440.f);
     Day.frozen=FParse::Param(FCommandLine::Get(),TEXT("JDLockTime"));
+#endif
+    Day.hours=launch;Day.rate=.4/FMath::Clamp(period,1.f,1440.f);
     AdvanceDay(0.);
     UE_LOG(LogTemp,Display,TEXT("JD solar clock %.2f | night %.3f | sky %d | parameters %d"),Day.local(),Day.light().night,int(IsValid(Firmament)),int(IsValid(Parameters)));
     Super::StartPlay();

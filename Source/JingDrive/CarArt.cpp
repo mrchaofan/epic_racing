@@ -742,7 +742,8 @@ static bool readMesh(const FString& path,MeshData& data)
 {
     auto& bytes=data.bytes;
     uint32& sections=data.sections;
-    if(FParse::Param(FCommandLine::Get(),TEXT("JDProcedural"))||!FPaths::FileExists(path)) return false;
+    if(!UE_BUILD_SHIPPING && FParse::Param(FCommandLine::Get(),TEXT("JDProcedural")))return false;
+    if(!FPaths::FileExists(path))return false;
     if(!FFileHelper::LoadFileToArray(bytes,*path) || bytes.Num()<8 || FMemory::Memcmp(bytes.GetData(),"JD01",4)) return false;
 
     FMemory::Memcpy(&sections,bytes.GetData()+4,4);

@@ -7,8 +7,10 @@
 #include "GameFramework/SaveGame.h"
 #include "DriveSim.h"
 #include "KeyboardDrive.h"
+#if !UE_BUILD_SHIPPING
 #include "KeyCircleReplay.h"
 #include "PowerCircleReplay.h"
+#endif
 #include "DayClock.h"
 #include "Street.h"
 #include "RoadSteps.h"
@@ -127,14 +129,18 @@ public:
     jd::Street Street;
     jd::Outfit Look;
     bool WingCompatible=true;
-    bool Map=false, Garage=false, Telemetry=false, Pad=false, Clean=false, Rumbling=true;
+    bool Map=false, Garage=false, Pad=false, Clean=false, Rumbling=true;
     bool GameMenu=false;
     int GameMenuRow=0;
     int CameraMode=0, MenuRow=0, MapTarget=1;
     double TimeNotice=0,AssistNotice=0,LocalHour=14.35;
     bool TimeHeld=false;
     float Night=0,Lamps=0;
-    double FPS=0, QuitHold=0;
+    double QuitHold=0;
+#if !UE_BUILD_SHIPPING
+    bool Telemetry=false;
+    double FPS=0;
+#endif
     double DamageNotice=0,RepairNotice=0;
     bool Wrecked() const {return VehicleWrecked;}
     bool OnTitle() const {return Title!=nullptr;}
@@ -149,8 +155,14 @@ public:
     void VisibleHealth(HealthMarkers& Markers) const;
 private:
     UPROPERTY(Transient) TObjectPtr<UJDTitleScreen> Title;
-    bool TitleQA=false;
+#if UE_BUILD_SHIPPING
+    static constexpr bool TitleQA=false, InputTest=false, DriveTest=false, RaceTest=false;
+    static constexpr bool Survey=false, TrafficContactQA=false;
+#else
+    bool TitleQA=false, InputTest=false, DriveTest=false, RaceTest=false;
+    bool Survey=false, TrafficContactQA=false;
     void CheckTitle();
+#endif
     void StartMotor();
     UPROPERTY() TObjectPtr<UCameraComponent> Lens;
     UPROPERTY() TObjectPtr<USoundWaveProcedural> Motor;
@@ -164,6 +176,7 @@ private:
     FVector2D Inspect=FVector2D::ZeroVector;
     bool Horn=false;
     double HornGain=0.,OrbitAngle=0.,OrbitWeight=0.;
+#if !UE_BUILD_SHIPPING
     bool BrakeQA=false,SkidQA=false,DonutQA=false,BurnQA=false,DirtQA=false,HighSpeedQA=false,CornerQA=false;
     bool CircleQA=false,PowerSlideQA=false,KeyCircleQA=false;
     jd::KeyCircleReplay KeyCircle;
@@ -175,10 +188,11 @@ private:
     double LaunchTrim=0.,LaunchMean=0.,LaunchPeak=0.,LaunchStep=0.,LaunchOverspeed=0.;
     void BenchInput(double Dt);
     void BenchView();
+#endif
     UPROPERTY() TObjectPtr<class USceneCaptureComponentCube> StreetCamera;
     UPROPERTY() TObjectPtr<class UTextureRenderTargetCube> StreetTarget;
     UPROPERTY() TObjectPtr<AJDMode> Environment;
-    bool LightQA=false,NoShots=false;
+
     struct Motion {
         double x=0,y=0,yaw=0,steer=0,pitch=0,roll=0,spin[4]{};
         bool valid=false;
@@ -194,19 +208,12 @@ private:
     AgentPose Before[jd::Street::localFleet]{};
     static constexpr int ParkingSlots=12;
     static int FleetModel(int id);
-    bool LocalTrafficQA=false,TrafficContactQA=false,BridgeTrafficQA=false;
-    double TrafficRefresh=0.,TrafficReport=0.;
+    double TrafficRefresh=0.;
     void RefreshTraffic(double dt,jd::Node player,jd::Node velocity);
-    void ReportTraffic();
-    void CheckTrafficContact();
     double CameraSpeed=0,ArmDistance=0,RestTime=0;
     void RememberPose();
-    void LightCheck();
-    bool ProbeReset=true,Survey=false,RouteTest=false,PatrolTest=false;
-    std::vector<int> Tour;
-    void TestRoads();
+    bool ProbeReset=true;
     void ReflectStreet();
-    void SurveyStreet();
     jd::Outfit SavedLook;
     TArray<jd::Bot> Parked;
     TArray<FJDVisual> Stationary;
@@ -216,31 +223,46 @@ private:
     int CompressionRun=0,LongestCompression=0;
     double CameraVehicleFloor(FVector eye) const;
     FVector CameraClearance(FVector eye,FVector centre,float dt);
+    void Repair();
+    void ResolveTraffic(double Dt,jd::Node origin,double yaw,bool fixed);
+    jd::Street::Sight Eyes{};
+    bool LookBack=false;
+    int ViewOverride=-1, ImpactCount=0;
+#if !UE_BUILD_SHIPPING
+    bool CrashTest=false, Clip=false, FinishedTest=false;
+    bool LightQA=false, NoShots=false, RouteTest=false, PatrolTest=false;
+    bool LocalTrafficQA=false, BridgeTrafficQA=false;
+    double TrafficReport=0.;
+    std::vector<int> Tour;
+    void ReportTraffic();
+    void CheckTrafficContact();
+    void LightCheck();
+    void TestRoads();
+    void SurveyStreet();
     bool CheckCameraClearance();
-    bool CrashTest=false;
     void CollisionCheck();
     void CheckStreetProps();
     void CheckCurb();
-    void Repair();
-    void ResolveTraffic(double Dt,jd::Node origin,double yaw,bool fixed);
-    bool Clip=false,InputTest=false;
     void CheckInputs();
     int KeyFrame=0;
-    jd::Street::Sight Eyes{};
-    bool LookBack=false, DriveTest=false, RaceTest=false, FinishedTest=false;
     bool BridgeRaceQA=false,ServiceQA=false,WestQA=false;
     int LoopQA=-1;
     void CheckLoop();
     void CheckService();
     void CheckWest();
     double BridgePeak=0.;
-    double Clock=0, Remainder=0, Heading=-90, LookTime=0, SightTime=0, ShakeTime=0;
-    double SoundTime=0, Pulse=0, Whine=0, MotorHz=58;
+    int Stage=0;
     double Elapsed=0, LastFrame=0, LastLog=0;
-    int Stage=0, ViewOverride=-1, ImpactCount=0;
-    uint32 Noise=123456;
     TArray<double> Timings;
     FString Trace;
+    void CheckDrive();
+    void RunTest();
+    void Shot(const FString& Label);
+    void WriteReport();
+#endif
+    double Clock=0, Remainder=0, Heading=-90, LookTime=0, SightTime=0, ShakeTime=0;
+    double SoundTime=0, Pulse=0, Whine=0, MotorHz=58;
+    uint32 Noise=123456;
     void Body(bool Rebuild);
     void Store();
     void ApplyAssists();
@@ -254,8 +276,4 @@ private:
     void Follow(float Dt);
     void Mix();
     void Vehicles();
-    void CheckDrive();
-    void RunTest();
-    void Shot(const FString& Label);
-    void WriteReport();
 };

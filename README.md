@@ -1,6 +1,6 @@
 # 皇城竞速 · Capital Racing
 
-单人北京开放路网驾驶原型，UE 5.9.0，Apple Silicon Mac 本地 Development 构建。12 辆可驾驶车辆、6 处赛事入口、4 场冲刺、2 场双圈立交赛和约 42.95 公里双向道路。已验证部分和未通过项见 [实测报告](Docs/Validation.md)。
+单人北京开放路网驾驶原型，UE 5.9.0，支持搭载 Apple 芯片的 Mac。12 辆可驾驶车辆、6 处赛事入口、4 场冲刺、2 场双圈立交赛和约 42.95 公里双向道路。已验证部分和未通过项见 [实测报告](Docs/Validation.md)。
 
 [键位速查](Captures/Sanlitun/Controls.jpg) · [三里屯前后对照](Captures/Sanlitun/BeforeAfter.jpg) · [制动及滑移](Captures/Sanlitun/Driving.jpg) · [望京、798 和边界](Captures/Sanlitun/Places.jpg) · [样板说明](Docs/Sanlitun.md)
 
@@ -12,7 +12,9 @@
 
 ## 启动和试驾
 
-双击根目录的 **启动 皇城竞速.command** 以 1280 × 720 窗口打开独立包，或直接打开 `Release/Mac/Capital Racing.app`。这是本地签名的开发版本，未作对外发行公证。可独立运行，无需启动 Epic 或 Blender。
+从 [GitHub Releases](https://github.com/mrchaofan/epic_racing/releases/latest) 下载 macOS arm64 磁盘映像，将 **Capital Racing** 拖入「应用程序」。需要 macOS 14 或更新版本，无需安装引擎。应用采用本地签名，未经 Apple 公证，系统可能会提示无法验证开发者。详见[运行说明](Release/Run.md)。
+
+在本地工程中双击 **启动 皇城竞速.command** 可以 1280 × 720 窗口运行。脚本依次查找正式版、开发版和编辑器。
 
 [开场画面](Docs/Title.jpg)循环播放视频时，按任意键盘键、手柄按钮或单击鼠标进入。画面下方显示 **PRESS ANY BUTTON TO CONTINUE**。进入城市后视频关闭，刚才的按键只用于继续。
 
@@ -46,7 +48,7 @@
 | 撤销或返回 | X | B |
 | 放弃当前比赛 | 按住 X 一秒 | 按住 B 一秒 |
 | 昼夜快进、暂停或恢复时钟 | N、P | 未预设 |
-| 遥测、震动、隐藏界面 | T、V、F9 | 未预设 |
+| 震动、隐藏界面 | V、F9 | 未预设 |
 | 暂停和继续 | Esc | Menu |
 | 打开菜单并选中 ABS | F2 | 未预设 |
 | 返回三里屯 | 暂停菜单内按 Home | 暂停菜单 → 返回集结中心 |
@@ -54,7 +56,7 @@
 
 ## 在同一个弯练漂移和走线
 
-在三里屯按 **G** 选 E46。按 **M** 选「漂移练习场」，按 **F** 导航。先沿外侧白色虚线跑一圈，熟悉半径，再练动力漂移。按 **T** 可看油门、舵角和轮胎滑移。
+在三里屯按 **G** 选 E46。按 **M** 选「漂移练习场」，按 **F** 导航。先沿外侧白色虚线跑一圈，熟悉半径，再练动力漂移。开发版可按 **T** 查看油门、舵角和轮胎滑移。
 
 - **抓地走线**　保持 TC 开启，入弯前松油，沿半径 54 米的白圈以约 72 km/h 入弯，再轻给油稳住车速。入弯过快仍会超出轮胎抓地极限。
 - **手柄漂移**　关掉 TC 和 ESC，沿白圈在二挡约 70 km/h 入弯，油门约 45%。车尾甩开后把摇杆推向反方向约七成，稳定后将油门慢慢收至约三分之一。车尾开始回正时跟着减小反打。如果已经升到三挡，起漂需要再多给些油。
@@ -95,6 +97,17 @@
 需要本机 UE 5.9.0、Xcode 和 Metal。默认引擎目录为 `/Users/Shared/Epic Games/UE_5.9`。可用 UE_ROOT 覆盖。打开 [工程](JingDrive.uproject) 时 Entry 是空白启动图，城市由 JDMode 的 StartPlay 构造，需要点 Play。
 
 macOS 与 Windows 应用图标使用同一张[原图](Build/ApplicationIcon.png)。运行 `python3 Scripts/app-icons.py` 可生成 Mac 的 Xcode 图标目录和 ICNS，以及 Unreal Windows 构建所读的 [Application.ico](Build/Windows/Application.ico)。Mac 图标在 1024 像素透明画布中使用 824 像素的圆角内容区，霓虹图案填满该区域。
+
+在项目根目录运行以下命令，构建 Apple Silicon 正式版并生成压缩磁盘映像与 SHA-256 校验文件。版本号取自 [DefaultGame.ini](Config/DefaultGame.ini) 的 `ProjectVersion`。
+
+```bash
+./Scripts/build.sh
+./Scripts/package.sh --shipping
+```
+
+正式版位于 `Release/Shipping/Mac/Capital Racing.app`，磁盘映像位于 `Release/Shipping/`。导出时移除本地符号、Intel 架构和调试权限，并自动运行 `Scripts/check-shipping.sh` 检查资源、签名和测试入口。Shipping 不包含遥测面板和自动测试回放。
+
+开发与回归测试使用以下命令，开发包会单独导出到 `Release/Mac/Capital Racing.app`。
 
 ```bash
 ./Scripts/build.sh

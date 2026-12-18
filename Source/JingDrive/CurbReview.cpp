@@ -1,4 +1,6 @@
 #include "Driver.h"
+
+#if !UE_BUILD_SHIPPING
 #include "Kismet/KismetSystemLibrary.h"
 
 void AJDDriver::CheckCurb(){
@@ -54,3 +56,5 @@ void AJDDriver::CheckCurb(){
         UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
     }
 }
+
+#endif // !UE_BUILD_SHIPPING

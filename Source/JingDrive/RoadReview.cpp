@@ -1,4 +1,6 @@
 #include "Driver.h"
+
+#if !UE_BUILD_SHIPPING
 #include "ServiceZones.h"
 #include "Engine/World.h"
 #include "Engine/GameViewportClient.h"
@@ -227,3 +229,5 @@ void AJDDriver::CheckWest(){
     Raw.throttle=std::clamp((speed-Car.u)*.48,0.,1.);
     Raw.brake=std::clamp((Car.u-speed)*.28,0.,.75);
 }
+
+#endif // !UE_BUILD_SHIPPING

@@ -1,5 +1,7 @@
-#include "Camera/CameraComponent.h"
 #include "Driver.h"
+
+#if !UE_BUILD_SHIPPING
+#include "Camera/CameraComponent.h"
 #include "SteeringInput.h"
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
@@ -366,3 +368,5 @@ void AJDDriver::TestRoads(){
         ++Stage;
     }
 }
+
+#endif // !UE_BUILD_SHIPPING

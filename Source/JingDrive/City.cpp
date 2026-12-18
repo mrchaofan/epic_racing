@@ -1634,6 +1634,7 @@ void BuildCity(AActor* Owner) {
     jd_city::PropRigs.Add(MoveTemp(city.props));
     jd_city::NightRigs.RemoveAll([Owner](const auto& rig){return !rig.district.IsValid() || rig.district.Get()==Owner;});
     jd_city::NightRigs.Add(MoveTemp(city.lighting));
+#if !UE_BUILD_SHIPPING
     if (FParse::Param(FCommandLine::Get(),TEXT("JDRoadCheck"))) {
         // Wait for asynchronous ISM physics state creation. An empty Chaos
         // scene must never be counted as a successful clearance test.
@@ -1725,4 +1726,5 @@ void BuildCity(AActor* Owner) {
                        int(jd::roads().size())-blocked,blocked);
             }),.7f,false);
     }
+#endif
 }

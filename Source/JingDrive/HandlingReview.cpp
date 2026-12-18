@@ -1,4 +1,6 @@
 #include "Driver.h"
+
+#if !UE_BUILD_SHIPPING
 #include "Camera/CameraComponent.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include <cmath>
@@ -263,3 +265,5 @@ void AJDDriver::CircleView(){
     FinishedTest=true;
     UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
 }
+
+#endif // !UE_BUILD_SHIPPING

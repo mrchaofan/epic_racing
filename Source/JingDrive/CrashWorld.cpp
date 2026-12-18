@@ -357,6 +357,7 @@ FVector AJDDriver::CameraClearance(FVector eye,FVector centre,float dt){
     return eye;
 }
 
+#if !UE_BUILD_SHIPPING
 bool AJDDriver::CheckCameraClearance(){
     const double lift=ChaseLift;
     ChaseLift=0.;
@@ -385,3 +386,4 @@ bool AJDDriver::CheckCameraClearance(){
         pass?TEXT("PASS"):TEXT("FAIL"),int(wallControl),wallEye.Y-beyond.Y,needed,carEye.Z-near.Z);
     return pass;
 }
+#endif

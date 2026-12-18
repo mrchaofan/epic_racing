@@ -1,4 +1,6 @@
 #include "Driver.h"
+
+#if !UE_BUILD_SHIPPING
 #include "TitleScreen.h"
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
@@ -397,3 +399,5 @@ void AJDDriver::CheckTitle(){
         UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
     }
 }
+
+#endif // !UE_BUILD_SHIPPING
