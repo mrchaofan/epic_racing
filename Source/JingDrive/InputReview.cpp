@@ -193,9 +193,11 @@ void AJDDriver::CheckInputs(){
     Key(700,EKeys::J);
     if(KeyFrame==705)Claim(!Car.tc.enabled && !Car.escEnabled,TEXT("return to manual for fleet launches"));
     Key(707,EKeys::L);
+    Key(702,EKeys::D,18);
     if(KeyFrame==712)Claim(!Car.absEnabled,TEXT("L toggles ABS independently"));
     Key(713,EKeys::J);
-    if(KeyFrame==715)Claim(Raw.keyboardThrottle && Car.gear>0 && Car.gasKey.pressed && Car.throttle>0.,TEXT("W held before pause"));
+    if(KeyFrame==715)Claim(Raw.keyboardThrottle && Car.gear>0 && Car.gasKey.pressed && Car.throttle>0. &&
+        Car.steeringKeys.held>.16,TEXT("W and sustained D held before pause"));
     Key(715,EKeys::Escape);
     if(KeyFrame==720){
         BenchTime=Clock;
@@ -203,7 +205,8 @@ void AJDDriver::CheckInputs(){
     }
     if(KeyFrame==725){
         Claim(GameMenu && Clock==BenchTime,TEXT("pause menu freezes driving clock"));
-        Claim(GameMenu && Car.gasKey.travel==0. && Raw.throttle==0.,TEXT("pause clears keyboard pedal travel"));
+        Claim(GameMenu && Car.gasKey.travel==0. && Raw.throttle==0. && Car.steeringKeys.held==0. &&
+            Car.steeringKeys.last==0,TEXT("pause clears keyboard pedal travel and steering history"));
     }
     Key(727,EKeys::Escape);
     if(KeyFrame==732){

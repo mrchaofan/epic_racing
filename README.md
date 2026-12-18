@@ -24,7 +24,7 @@
 - **油门**　前进时按 W，油门立即上升，按住约 0.2 秒到满油。松开后立即回落，连续点按能维持部分动力。松开 W 同时踩刹车或拉手刹，会立即清掉余量。手柄 RT 保留原始行程。
 - **刹车和倒车**　松开 W，按住 S 刹停后自动倒车。倒车时松开 S，按住 W 会逐渐刹停再前进。两种换向都无需重新按键。仪表的 R 代表倒挡。全力制动时主缸约 40 毫秒建压。E46 在干地开启 ABS 从 100 km/h 等速滚动刹停，距离约 31.2 米。
 - **同时踩踏板**　W 和 S 可以同时使用。发动机输出驱动力，前后轮制动器同时施加制动力。
-- **驾驶辅助**　TC 与 ABS 默认开启，ESC 默认关闭。TC 通过限扭和单轮制动抑制驱动轮空转。开着 TC 带油过慢弯时，驱动轮仍能轻微打滑。想稳住走线，入弯前松油，出弯再加速。按 J、K、L 分别切换 TC、ESC、ABS。按下手柄左摇杆可以循环 TC 和 ESC 的组合。仪表绿灯表示已开启，黄灯表示正在介入。[起步限扭对比](Docs/Traction-launch.png) · [制动曲线与实车对比](Docs/Braking-data.md)
+- **驾驶辅助**　TC 与 ABS 默认开启，ESC 默认关闭。TC 通过限扭和单轮制动抑制驱动轮空转。开着 TC 带油过中低速弯时，驱动轮允许小幅打滑，后驱车的车尾会更容易向外滑。想稳住走线，入弯前松油，回正方向时再逐渐加速。按 J、K、L 分别切换 TC、ESC、ABS。按下手柄左摇杆可以循环 TC 和 ESC 的组合。仪表绿灯表示已开启，黄灯表示正在介入。[带油转弯对比](Docs/PoweredBends.png) · [起步限扭对比](Docs/Traction-launch.png) · [制动曲线与实车对比](Docs/Braking-data.md)
 - **暂停菜单**　按 Esc 或手柄 Menu 打开，选择「继续游戏」恢复，或在菜单内选择「退出游戏」。方向键或十字键移动选项，F、Enter 或手柄 X 确认。F2 打开菜单并选中 ABS。
 - **返回集结中心**　在暂停菜单内选「返回集结中心」或直接按 Home，回到三里屯。当前比赛、导航和追缉会结束，车身与机械损伤修复，保留积分、改装及个人纪录。
 - **甜甜圈**　用 E46 关闭 TC 和 ESC，在空地从静止按住 W+A 或 W+D 即可。[练习场实机图](Captures/Packaged/Donut.png)
@@ -107,6 +107,7 @@ macOS 与 Windows 应用图标使用同一张[原图](Build/ApplicationIcon.png)
 
 ```bash
 ./Scripts/test-drive.sh
+./Scripts/test-parking.sh
 ./Scripts/test-keyboard-drive.sh
 ./Scripts/test-high-speed.sh
 ./Scripts/test-corner.sh

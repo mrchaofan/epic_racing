@@ -1,11 +1,14 @@
-[2026.12.16-13.18.41:740][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
-[2026.12.16-13.18.41:744][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.16-13.18.41:845][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.16-13.18.42:311][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.16-13.18.42:311][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.16-13.18.43:098][ 39]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.16-13.18.43:099][ 39]LogTemp: Display: JD fixture controls passed
-[2026.12.16-13.18.43:099][ 39]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
-[2026.12.16-13.18.46:915][268]LogTemp: Display: JD capture Dirt at 646.00 -2693.36 kmh 31.9
-[2026.12.16-13.18.47:765][313]LogTemp: Display: JD handling Dirt PASS | tyre m 0.0/0.0/0.0/0.0 | smoke 0 dust 420 | slide 0.000s beta 0.0 deg | impacts 0
-[2026.12.16-13.18.48:020][314]LogExit: Exiting.
+[2026.12.18-04.23.36:607][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.18-04.23.37:251][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.18-04.23.37:259][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.18-04.23.37:366][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.18-04.23.37:877][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.18-04.23.37:912][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.18-04.23.37:948][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.18-04.23.37:948][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.18-04.23.38:754][ 62]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.18-04.23.38:754][ 62]LogTemp: Display: JD fixture controls passed
+[2026.12.18-04.23.38:757][ 62]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.18-04.23.42:644][527]LogTemp: Display: JD capture Dirt at 646.00 -2693.36 kmh 31.9
+[2026.12.18-04.23.43:504][610]LogTemp: Display: JD handling Dirt PASS | tyre m 0.0/0.0/0.0/0.0 | smoke 0 dust 418 | slide 0.000s beta 0.0 deg | impacts 0
+[2026.12.18-04.23.43:872][611]LogExit: Exiting.

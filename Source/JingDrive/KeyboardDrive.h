@@ -2,18 +2,33 @@
 #include "DriveSim.h"
 
 namespace jd {
-// Translate a single held direction key at the fixed input rate. The
+// Translate held direction keys at the fixed input rate. The
 // gearbox is the latch. Neither a spin nor rollback changes the request.
 struct KeyboardDrive {
     int direction=0;
-    double braking=0.,settled=0.;
+    double braking=0.,settled=0.,directBrake=0.;
     ThrottleInput reverseGas;
 
     void select(const Input& raw,bool brakeKey){
-        const bool forward=raw.keyboardThrottle && raw.throttle>.5 && raw.brake==0.;
-        const bool backward=brakeKey && raw.brake>.5 && raw.throttle==0.;
-        const int next=raw.reverse?0:int(forward)-int(backward);
-        if(next!=direction){*this={};direction=next;}
+        const bool w=raw.keyboardThrottle && raw.throttle>.5;
+        const bool s=brakeKey && raw.brake>.5;
+        // Driver keeps the current gear for W+S. In R, S is still
+        // moving the reverse pedal. LB always clears keyboardThrottle.
+        const bool reversePair=raw.reverse && w && s;
+        const bool forward=!raw.reverse && w && !s;
+        const bool backward=reversePair || (!raw.reverse && s && raw.throttle==0.);
+        const int next=int(forward)-int(backward);
+        if(next!=direction){
+            // Releasing S from W+S in R must not vent the brakes and
+            // restart the entire W pressure ramp while still backing up.
+            const bool keepPressure=direction<0 && directBrake>0. && forward;
+            *this={};
+            direction=next;
+            if(keepPressure)braking=.10;
+        }
+        // A left trigger used alongside W remains a direct brake,
+        // including during the stop before selecting forward.
+        directBrake=forward || reversePair ? raw.brake : 0.;
     }
 
     void apply(Input& input,const Sim& car,double dt){
@@ -31,14 +46,14 @@ struct KeyboardDrive {
                 // S is a direct service brake. W in R progressively
                 // depresses the same pedal. Ease off once stationary.
                 const double pressure=reverse?1.:SteeringInput::blend(braking/.10);
-                input.brake=pressure*(1.-SteeringInput::blend((settled-.025)/.05));
+                input.brake=std::max(directBrake,pressure*(1.-SteeringInput::blend((settled-.025)/.05)));
                 input.throttle=0.;
                 input.reverse=car.gear<0;
                 input.keyboardThrottle=false;
                 return;
             }
         }
-        input.brake=0.;
+        input.brake=directBrake;
         input.reverse=reverse;
         input.keyboardThrottle=!reverse;
         input.throttle=reverse?reverseGas.update(1.,true,false,dt):1.;

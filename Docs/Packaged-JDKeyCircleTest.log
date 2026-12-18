@@ -1,16 +1,16 @@
-[2026.12.18-01.33.47:742][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
-[2026.12.18-01.33.48:365][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
-[2026.12.18-01.33.48:382][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.18-01.33.48:543][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.18-01.33.49:415][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.18-01.33.49:468][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
-[2026.12.18-01.33.49:520][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
-[2026.12.18-01.33.49:520][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.18-01.33.50:440][ 38]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.18-01.33.50:440][ 38]LogTemp: Display: JD fixture controls passed
-[2026.12.18-01.33.50:443][ 38]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
-[2026.12.18-01.33.50:690][ 68]LogTemp: Display: JD capture KeyCircleDrive at 156.55 429.30 kmh 47.0
-[2026.12.18-01.33.51:278][112]LogTemp: Display: JD capture KeyCircleSlide at 116.00 438.30 kmh 47.4
-[2026.12.18-01.33.55:566][295]LogTemp: Display: JD capture KeyCircleLine at 143.03 401.00 kmh 47.5
-[2026.12.18-01.33.56:583][360]LogTemp: Display: JD circle KeyCircle PASS | TC 1 ESC 0 ABS 1 | entry 44.08 km/h at tick 271 | launch trim 57.72 pct | entry trim 42.80 pct | handbrake 12 ticks | W 14/30 | 4-30 s pedal 46.0..96.7 mean 66.3 pct | 1623 powered release ticks | 2.434 laps | speed 49.49..50.72 km/h | radius 23.37..23.88 m | beta 16.60..23.60 deg | rear slip 30.42..44.76 pct | TC trim 0.00..11.15 pct | impacts 0
-[2026.12.18-01.33.57:333][361]LogExit: Exiting.
+[2026.12.18-04.21.18:546][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.18-04.21.19:192][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.18-04.21.19:203][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.18-04.21.19:328][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.18-04.21.19:899][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.18-04.21.19:941][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.18-04.21.19:985][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.18-04.21.19:985][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.18-04.21.20:820][ 38]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.18-04.21.20:821][ 38]LogTemp: Display: JD fixture controls passed
+[2026.12.18-04.21.20:827][ 38]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.18-04.21.21:166][ 68]LogTemp: Display: JD capture KeyCircleDrive at 156.55 429.30 kmh 47.0
+[2026.12.18-04.21.21:808][112]LogTemp: Display: JD capture KeyCircleSlide at 116.00 438.30 kmh 47.4
+[2026.12.18-04.21.23:771][295]LogTemp: Display: JD capture KeyCircleLine at 143.03 401.00 kmh 47.5
+[2026.12.18-04.21.24:516][360]LogTemp: Display: JD circle KeyCircle PASS | TC 1 ESC 0 ABS 1 | entry 44.08 km/h at tick 271 | launch trim 57.72 pct | entry trim 42.80 pct | handbrake 12 ticks | W 14/30 | 4-30 s pedal 46.0..96.7 mean 66.3 pct | 1623 powered release ticks | 2.434 laps | speed 49.49..50.72 km/h | radius 23.37..23.88 m | beta 16.60..23.60 deg | rear slip 30.42..44.76 pct | TC trim 0.00..11.15 pct | impacts 0
+[2026.12.18-04.21.24:973][361]LogExit: Exiting.

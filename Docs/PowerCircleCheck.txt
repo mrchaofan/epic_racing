@@ -25,7 +25,7 @@ grip  throttle +10 pp    2.000 45.775  0.37 71.82 72.07  0.79  0.84  0.74  1.46 
 grip  throttle -10 pp    2.000 45.783  0.38 71.60 71.84  0.77  0.83  0.26  0.99  9.32 21.18 PASS
 grip  5% steps, 4 Hz     2.000 45.725  0.41 71.80 72.09  0.73  0.96  0.59  0.96 15.00 20.00 PASS
 grip  10% steps, 6 Hz    2.000 45.700  0.37 71.54 72.40  0.69  1.17  0.29  1.05 10.00 20.00 PASS
-grip  TC on              2.000 45.775  0.37 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.46 PASS
+grip  TC on              2.000 45.775  0.37 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.45 PASS
 Keyboard: E46 from rest, ABS on, ESC off, TC off or TC on with a 100 ms handbrake tap. Score two laps after 4 s, including neutral intervals.
 Turn and tap times in ticks (12 ticks = 100 ms). Jitter changes both the input and observation timing.
 Keys CCW TC off 24 m circle, W held, turn 36, tap 12 +/- 0 ticks: 33 pulses, 2.000 laps, max radial error 1.95 m, 48.21-52.32 km/h, sideslip 19.05-22.77 deg PASS

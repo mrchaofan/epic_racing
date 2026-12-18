@@ -48,20 +48,20 @@ W+S immediate pedals, 40 ms pressure rise, sustained brake after W release and s
 Moving direction selection D: 1.633 s to change direction, no service brake torque
 Moving direction selection R: 2.133 s to change direction, no service brake torque
 Keyboard W: full in 200 ms, 100 ms on / 150 ms off pedal 32.1..75.2% mean 54.1%, lift to zero 208 ms after last press, TC on/off and physical replay PASS
-TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 0 ms, peak sideslip 1.77 deg, peak rear slip 10.77% PASS
-TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 200 ms, peak sideslip 1.15 deg, peak rear slip 17.89% PASS
-TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 400 ms, peak sideslip 2.66 deg, peak rear slip 17.89% PASS
-TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 750 ms, peak sideslip 4.73 deg, peak rear slip 17.89% PASS
-TC grip from 44 km/h left: BMW M3 GTR E46, turn 1500 ms, lift after 1500 ms, peak sideslip 8.50 deg, peak rear slip 17.89% PASS
-TC grip from 44 km/h left: Mazda RX-7 FD, turn 750 ms, lift after 750 ms, peak sideslip 7.31 deg, peak rear slip 17.55% PASS
-TC grip from 44 km/h left: Lotus Elise S2, turn 1500 ms, lift after 1500 ms, peak sideslip 7.72 deg, peak rear slip 11.99% PASS
-TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 0 ms, peak sideslip 1.77 deg, peak rear slip 10.77% PASS
-TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 200 ms, peak sideslip 1.15 deg, peak rear slip 17.89% PASS
-TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 400 ms, peak sideslip 2.66 deg, peak rear slip 17.89% PASS
-TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 750 ms, peak sideslip 4.73 deg, peak rear slip 17.89% PASS
-TC grip from 44 km/h right: BMW M3 GTR E46, turn 1500 ms, lift after 1500 ms, peak sideslip 8.50 deg, peak rear slip 17.89% PASS
-TC grip from 44 km/h right: Mazda RX-7 FD, turn 750 ms, lift after 750 ms, peak sideslip 7.31 deg, peak rear slip 17.55% PASS
-TC grip from 44 km/h right: Lotus Elise S2, turn 1500 ms, lift after 1500 ms, peak sideslip 7.72 deg, peak rear slip 11.99% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 0 ms, peak sideslip 1.76 deg, peak rear slip 10.80% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 200 ms, peak sideslip 1.15 deg, peak rear slip 18.59% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 400 ms, peak sideslip 2.69 deg, peak rear slip 18.59% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 750 ms, peak sideslip 4.78 deg, peak rear slip 18.59% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 1500 ms, lift after 1500 ms, peak sideslip 8.60 deg, peak rear slip 18.59% PASS
+TC grip from 44 km/h left: Mazda RX-7 FD, turn 750 ms, lift after 750 ms, peak sideslip 7.96 deg, peak rear slip 17.24% PASS
+TC grip from 44 km/h left: Lotus Elise S2, turn 1500 ms, lift after 1500 ms, peak sideslip 8.88 deg, peak rear slip 12.97% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 0 ms, peak sideslip 1.76 deg, peak rear slip 10.80% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 200 ms, peak sideslip 1.15 deg, peak rear slip 18.59% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 400 ms, peak sideslip 2.69 deg, peak rear slip 18.59% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 750 ms, peak sideslip 4.78 deg, peak rear slip 18.59% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 1500 ms, lift after 1500 ms, peak sideslip 8.60 deg, peak rear slip 18.59% PASS
+TC grip from 44 km/h right: Mazda RX-7 FD, turn 750 ms, lift after 750 ms, peak sideslip 7.96 deg, peak rear slip 17.24% PASS
+TC grip from 44 km/h right: Lotus Elise S2, turn 1500 ms, lift after 1500 ms, peak sideslip 8.88 deg, peak rear slip 12.97% PASS
 TC launch car  0 | first 150 ms mean 15.9% | first 500 ms mean 36.4%, peak 52.0%, step  6.6 pp, variation  58.6 pp, tread overspeed 5.06 m/s
 TC launch car  1 | first 150 ms mean  0.0% | first 500 ms mean  0.0%, peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
 TC launch car  2 | first 150 ms mean  0.0% | first 500 ms mean  0.0%, peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
@@ -96,6 +96,23 @@ TC launch history, grip turn, handbrake with and without lock, grip recovery and
 120 km/h full throttle, grip .32, car 10: uncontrolled 0.301, TC 0.083, consecutive >15% 0.000 s
 40 km/h light powered turn: peak driven-wheel slip 4.8% without torque cut
 40 km/h light powered turn: peak driven-wheel slip 4.8% without torque cut
+TC powered bend car  0 from 60 km/h, 65% stick 1500 ms: mean trim 36.09%, load-weighted slip 5.83%, peak sideslip 1.09 deg, exit 79.24 km/h
+TC powered bend car  0 from 60 km/h, key 750 ms: mean trim 54.16%, load-weighted slip 6.05%, peak sideslip 4.82 deg, exit 64.90 km/h
+TC E46 key release: peak sideslip 6.02 deg, opposite yaw 0.42 deg/s, yaw below 1 deg/s after 0.675 s PASS
+TC powered bend car  1 from 60 km/h, 65% stick 1500 ms: mean trim 1.72%, load-weighted slip 3.31%, peak sideslip 0.95 deg, exit 81.30 km/h
+TC powered bend car  2 from 60 km/h, 65% stick 1500 ms: mean trim 38.58%, load-weighted slip 6.25%, peak sideslip 2.75 deg, exit 78.70 km/h
+TC powered bend car  3 from 60 km/h, 65% stick 1500 ms: mean trim 38.24%, load-weighted slip 5.75%, peak sideslip 2.15 deg, exit 74.24 km/h
+TC powered bend car  4 from 60 km/h, 65% stick 1500 ms: mean trim 38.31%, load-weighted slip 5.47%, peak sideslip 1.52 deg, exit 73.03 km/h
+TC powered bend car  5 from 60 km/h, 65% stick 1500 ms: mean trim 15.89%, load-weighted slip 5.31%, peak sideslip 1.99 deg, exit 76.83 km/h
+TC powered bend car  6 from 60 km/h, 65% stick 1500 ms: mean trim 0.39%, load-weighted slip 4.68%, peak sideslip 1.55 deg, exit 73.98 km/h
+TC powered bend car  7 from 60 km/h, 65% stick 1500 ms: mean trim 56.81%, load-weighted slip 6.24%, peak sideslip 1.56 deg, exit 72.15 km/h
+TC powered bend car  8 from 60 km/h, 65% stick 1500 ms: mean trim 20.65%, load-weighted slip 4.85%, peak sideslip 1.23 deg, exit 94.18 km/h
+TC powered bend car  9 from 60 km/h, 65% stick 1500 ms: mean trim 35.98%, load-weighted slip 5.61%, peak sideslip 0.51 deg, exit 78.57 km/h
+TC powered bend car 10 from 60 km/h, 65% stick 1500 ms: mean trim 67.50%, load-weighted slip 5.90%, peak sideslip 0.67 deg, exit 77.95 km/h
+TC powered bend car 11 from 60 km/h, 65% stick 1500 ms: mean trim 0.00%, load-weighted slip 3.37%, peak sideslip 1.25 deg, exit 75.94 km/h
+TC reverse spin E46 from 35 km/h: peak step 2.89 pp
+TC reverse spin E46 from 40 km/h: peak step 4.96 pp
+TC reverse spin: 48 runs, maximum single-step torque cut change 8.66 pp PASS
 E46 part lift left: first gear, min rear slip 0.278, min thrust 3013 N
 E46 part lift right: first gear, min rear slip 0.278, min thrust 3013 N
 E46 part lift: straight and grip bends shift 1->2, powered slides hold 1 PASS

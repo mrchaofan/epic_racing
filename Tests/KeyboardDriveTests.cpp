@@ -74,6 +74,43 @@ int rollingStop(int model,bool tc,bool abs,double grip,double grade,bool backing
     return -1;
 }
 
+// While backing up, overlap W with S, then release either key. Also
+// exercise W with a partly depressed controller brake instead of S.
+bool reverseOverlap(int model,int stepsPerFrame,bool keepS,double trigger){
+    jd::Sim car;
+    car.reset(0.,0.,0.,model);
+    car.tc.enabled=car.absEnabled=true;
+    car.gear=-1;
+    car.u=-8.;
+    for(auto& wheel:car.omega)wheel=car.u/car.setup.radius;
+    jd::KeyboardDrive keys;
+    jd::ThrottleInput gas;
+    jd::Input input;
+    for(int i=0;i<360;++i){
+        const bool w=i>=10 && (i<20 || !keepS);
+        const bool s=i<10 || (trigger==0. && (i<20 || keepS));
+        if(i%stepsPerFrame==0){
+            input=jd::Input::keys(w);
+            input.brake=s?1.:trigger;
+            input.reverse=w && s && car.gear<0; // Driver::Handle keeps the selected gear
+            keys.select(input,s);
+        }
+        const double speed=std::hypot(car.u,car.v);
+        keys.apply(input,car,dt);
+        car.step(input,dt);
+        if(s){
+            if(car.gear>=0 || car.throttle!=gas.update(1.,true,false,dt) || car.brake!=double(w))return false;
+            if(keepS && i==29)return true;
+        }else if(car.gear<0){
+            if(car.throttle!=0. || car.brake<trigger)return false;
+            if(trigger==0. && speed>1. && car.brake!=1.)return false;
+        }else{
+            return speed<.01 && car.brake==trigger && car.throttle>0.;
+        }
+    }
+    return false;
+}
+
 bool isolation(){
     jd::Sim car;
     car.reset(0.,0.,0.);
@@ -109,6 +146,14 @@ bool isolation(){
 
 int main(){
     if(!isolation())return 1;
+    for(int model=0;model<jd::Sim::count();++model)for(int steps:{1,2,5}){
+        if(!reverseOverlap(model,steps,true,0.) || !reverseOverlap(model,steps,false,0.) ||
+           !reverseOverlap(model,steps,false,.07)){
+            std::printf("FAIL reverse pedal overlap %s steps/frame %d\n",jd::Sim::name(model),steps);
+            return 1;
+        }
+    }
+    std::puts("PASS reverse W+S pedal continuity, either key released, W with LT across the stop at 24/60/120 FPS");
     double fastestShift=0.;
     for(int model=0;model<jd::Sim::count();++model)for(bool tc:{false,true})for(double grade:{-.08,0.,.08}){
         if(!journey(model,tc,grade,fastestShift)){

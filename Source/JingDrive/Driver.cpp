@@ -535,6 +535,7 @@ void AJDDriver::Step(double Dt){
         Car.u=Car.v=Car.r=0.;
         Car.tc.release();
         Car.gasKey={};
+        Car.steeringKeys={};
         DriveKeys={};
         for(auto& W:Car.omega)W=0;
     }else{
@@ -838,7 +839,7 @@ void AJDDriver::Tick(float Dt){
     if(InputTest)CheckInputs();
     // Menu commands consume the closing frame. Resume with live pedal input
     // on the next tick instead of running a physics step with cleared inputs.
-    if(GameMenu || wasInMenu){Car.gasKey={};DriveKeys={};return;}
+    if(GameMenu || wasInMenu){Car.gasKey={};Car.steeringKeys={};DriveKeys={};return;}
     if(Clip && RaceTest)Dt=1.f/30.f;
     // After the real-time abort test, each injected input frame represents
     // two physics steps. Capture stalls must not extend a W or S press.

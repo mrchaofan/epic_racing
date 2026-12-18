@@ -1,15 +1,15 @@
-[2026.12.18-01.34.15:343][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
-[2026.12.18-01.34.16:113][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
-[2026.12.18-01.34.16:131][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.18-01.34.16:304][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.18-01.34.17:133][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.18-01.34.17:185][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
-[2026.12.18-01.34.17:238][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
-[2026.12.18-01.34.17:238][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.18-01.34.18:113][ 51]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.18-01.34.18:113][ 51]LogTemp: Display: JD fixture controls passed
-[2026.12.18-01.34.18:116][ 51]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
-[2026.12.18-01.34.27:010][519]LogTemp: Display: JD capture Donut at 129.09 376.41 kmh 9.1
-[2026.12.18-01.34.32:232][819]LogTemp: Display: JD handling donut | TC 0 | continuous 891.9 deg, service brake 0.00
-[2026.12.18-01.34.32:232][819]LogTemp: Display: JD handling Donut PASS | tyre m 8.0/0.0/69.7/55.3 | smoke 804 dust 0 | slide 10.775s beta 69.5 deg | impacts 0
-[2026.12.18-01.34.32:976][820]LogExit: Exiting.
+[2026.12.18-04.22.31:732][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.18-04.22.32:408][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.18-04.22.32:421][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.18-04.22.32:591][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.18-04.22.33:439][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.18-04.22.33:490][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.18-04.22.33:537][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.18-04.22.33:537][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.18-04.22.34:667][ 21]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.18-04.22.34:667][ 21]LogTemp: Display: JD fixture controls passed
+[2026.12.18-04.22.34:671][ 21]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.18-04.22.43:883][572]LogTemp: Display: JD capture Donut at 129.06 376.42 kmh 9.1
+[2026.12.18-04.22.49:046][ 77]LogTemp: Display: JD handling donut | TC 0 | continuous 891.9 deg, service brake 0.00
+[2026.12.18-04.22.49:046][ 77]LogTemp: Display: JD handling Donut PASS | tyre m 8.0/0.0/69.7/55.3 | smoke 804 dust 0 | slide 10.775s beta 69.5 deg | impacts 0
+[2026.12.18-04.22.49:666][ 78]LogExit: Exiting.

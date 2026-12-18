@@ -168,7 +168,8 @@ void Sim::stepControls(Controls in,double dt){
     // Finite response of the clutch and driveline. Torque falls and
     // rebuilds over multiple wheel solves when shifting or on fuel cut.
     const double turningAcceleration=u*u*std::abs(std::tan(steer))/c.wheelbase;
-    const double driveScale=tc.driveScale(gear,throttle,groundSpeed,c.frontDrive,frontSlip,rearSlip,turningAcceleration,slip,omega,load,dt,handbrake);
+    const double driveScale=tc.driveScale(gear,throttle,groundSpeed,c.frontDrive,frontSlip,rearSlip,
+        turningAcceleration,slip,omega,load,dt,handbrake,surfaceGrip);
     const double requestNm=engine*gearing*driveScale;
     shaftNm=approach(shaftNm,requestNm,slewNm*dt);
     const double drive=shaftNm;
@@ -396,14 +397,18 @@ void Sim::stepControls(Controls in,double dt){
         // A stationary tyre with a locked hub can carry static shear even
         // though the slip velocity is zero. Keep both the friction-circle
         // reserve and the available holding torque in the calculation.
-        if(brake>.05 && std::abs(omega[i])<1e-6 && std::abs(along)<.45){
+        if((brake>.05 || parkingBrake>0.) && std::abs(omega[i])<1e-6 && std::abs(along)<.45){
             const double tireReserve=std::sqrt(std::max(0.,limit*limit-by*by))-std::abs(bx);
             const double hubReserve=(braking-std::abs(torque-fx*c.radius))/c.radius;
             // While still rolling, reserve just the force needed to hold
             // the grade. Applying the entire spare impulse here causes a
             // second deceleration spike at the end of a stop.
             const double available=std::max(0.,std::min(tireReserve,hubReserve));
-            const double hold=std::min(available,.5*staticLoad*std::abs(slope));
+            // The handbrake alone must carry the entire grade at the rear.
+            // Blend back to axle shares when the service brakes take over.
+            const double parkingShare=parkingBrake/std::max(1.,braking);
+            const double holdLoad=std::lerp(staticLoad,c.mass*gravity,parkingShare);
+            const double hold=std::min(available,.5*holdLoad*std::abs(slope));
             reserve[i]=std::lerp(available,hold*(1.-smooth(std::abs(along)/.45)),smooth(std::abs(along)/.0006));
             wheelCos[i]=cs;
             wheelSin[i]=sn;
@@ -430,8 +435,12 @@ void Sim::stepControls(Controls in,double dt){
     u=du*std::cos(rotation)+dv*std::sin(rotation);
     v=dv*std::cos(rotation)-du*std::sin(rotation);
     const double rimSpeed=c.radius*std::max({std::abs(omega[0]),std::abs(omega[1]),std::abs(omega[2]),std::abs(omega[3])});
-    const double restThreshold=std::lerp(.045,.0005,smooth(brake/.08));
-    if(rimSpeed<.12 && std::abs(u)+std::abs(v)+std::abs(r)<restThreshold && (brake>.08 || in.handbrake>.1 || (throttle<.005 && std::abs(grade)<.012))){
+    const double restThreshold=std::lerp(.045,.0005,smooth(std::max(brake,handbrake)/.08));
+    // Even a small excess over the rear grip or cable torque must accumulate
+    // downhill speed. Only settle a parked car after the impulse stopped it.
+    const bool held=handbrake==0. || std::abs(du)<1e-9;
+    if(held && rimSpeed<.12 && std::abs(u)+std::abs(v)+std::abs(r)<restThreshold &&
+       (brake>.08 || handbrake>.1 || (throttle<.005 && std::abs(grade)<.012))){
         u=v=r=0;
         for(double& w:omega)w=0;
     }
