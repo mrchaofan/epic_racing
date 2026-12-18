@@ -1,0 +1,2 @@
+PASS 72 W/S/W runs, highest gear reversal speed 0.0000 m/s
+PASS 1728 rolling stops from +100/-28.8 km/h, TC and ABS on/off, grip .64/1, grades -8/0/+8%, identical shift ticks at 24/60/120 FPS, highest reversal speed 0.00190 m/s

@@ -1310,8 +1310,7 @@ void FCarArt::Pose(float Steer,float Pitch,float Roll,const double* Spin,const d
     {
         if(i<2)
         {
-            const double tangent=std::tan(Steer);
-            const double angle=std::atan2(tangent,1.-(i==0?-1.:1.)*HalfTrackToBase*tangent);
+            const double angle=jd::steering::wheelAngle(Steer,1.,i==0?-HalfTrackToBase:HalfTrackToBase);
             Knuckle[i]->SetRelativeRotation(FRotator(0,FMath::RadiansToDegrees(angle),0));
         }
         if(Spin) Rotor[i]->SetRelativeRotation(FRotator(-FMath::RadiansToDegrees(Spin[i]),0,0));

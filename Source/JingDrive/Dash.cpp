@@ -309,7 +309,7 @@ struct Surface {
     }
     void assistIcons(){
         const bool enabled[]={car.tc.enabled,car.escEnabled,car.absEnabled};
-        const bool active[]={car.tc.reduction>.025,
+        const bool active[]={car.tc.reduction>.025 || *std::max_element(car.tcBrakeNm,car.tcBrakeNm+4)>8.,
             *std::max_element(car.escBrakeNm,car.escBrakeNm+4)>8.,
             *std::max_element(car.absReleaseNm,car.absReleaseNm+4)>8.};
         for(int i=0;i<UE_ARRAY_COUNT(enabled);++i){
@@ -700,7 +700,7 @@ struct Surface {
         label(left+55,top+37,TEXT("暂停"),25,Paper,0,TEXT("Bold"));
         line(Pt(left+24,top+64),Pt(right-24,top+64),Grid);
 
-        const TCHAR* const rows[]={TEXT("继续游戏"),TEXT("牵引力控制 (TC)"),TEXT("车身稳定控制 (ESC)"),
+        const TCHAR* const rows[]={TEXT("继续游戏"),TEXT("运动牵引力控制 (TC)"),TEXT("车身稳定控制 (ESC)"),
             TEXT("防抱死制动 (ABS)"),TEXT("返回集结中心"),TEXT("退出游戏")};
         const bool enabled[]={car.tc.enabled,car.escEnabled,car.absEnabled};
         for(int i=0;i<UE_ARRAY_COUNT(rows);++i){
@@ -864,7 +864,10 @@ struct Surface {
         row(TEXT("轮损  /  左前 · 右前 · 左后 · 右后"),
             FString::Printf(TEXT("%.0f%%  %.0f%%  %.0f%%  %.0f%%"),
                 d.wheel[0]*100,d.wheel[1]*100,d.wheel[2]*100,d.wheel[3]*100),305);
-        row(TEXT("TC 传动限扭"),car.tc.enabled?FString::Printf(TEXT("%.0f%%"),car.tc.reduction*100.):FString(TEXT("关闭")),327);
+        const auto* tc=std::max_element(car.tcBrakeNm,car.tcBrakeNm+4);
+        FString traction=FString::Printf(TEXT("%.0f%%"),car.tc.reduction*100.);
+        if(*tc>.01)traction+=FString::Printf(TEXT("   %s %.0f N·m"),wheel[tc-car.tcBrakeNm],*tc);
+        row(TEXT("TC 限扭  /  轮端制动"),car.tc.enabled?traction:FString(TEXT("关闭")),327);
         const auto* esc=std::max_element(car.escBrakeNm,car.escBrakeNm+4);
         const FString wheelBrake=*esc>.01?FString::Printf(TEXT("%s  %.0f N·m"),wheel[esc-car.escBrakeNm],*esc):FString(TEXT("0 N·m"));
         row(TEXT("ESC 单轮制动"),car.escEnabled?wheelBrake:FString(TEXT("关闭")),348);

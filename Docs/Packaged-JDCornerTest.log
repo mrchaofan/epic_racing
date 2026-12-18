@@ -1,0 +1,16 @@
+[2026.12.18-01.34.00:700][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.18-01.34.01:351][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.18-01.34.01:367][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.18-01.34.01:518][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.18-01.34.02:372][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.18-01.34.02:419][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.18-01.34.02:471][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.18-01.34.02:472][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.18-01.34.03:356][ 48]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.18-01.34.03:356][ 48]LogTemp: Display: JD fixture controls passed
+[2026.12.18-01.34.03:359][ 48]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.18-01.34.08:515][319]LogTemp: Display: JD handling Corner reversal | slip 45.63 deg | yaw 94.50 deg/s
+[2026.12.18-01.34.08:661][328]LogTemp: Display: JD capture CornerSlide at 151.44 403.33 kmh 28.7
+[2026.12.18-01.34.11:143][480]LogTemp: Display: JD capture CornerExit at 161.75 419.45 kmh 22.3
+[2026.12.18-01.34.11:976][533]LogTemp: Display: JD handling Corner PASS | peak opposite lock 52.50 deg | yaw at 200 ms 34.71 deg/s | exit nose 89.85 deg | course 89.85 deg | 20.27 km/h | impacts 0
+[2026.12.18-01.34.12:476][534]LogExit: Exiting.

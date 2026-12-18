@@ -6,6 +6,8 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/SaveGame.h"
 #include "DriveSim.h"
+#include "KeyboardDrive.h"
+#include "KeyCircleReplay.h"
 #include "PowerCircleReplay.h"
 #include "DayClock.h"
 #include "Street.h"
@@ -85,19 +87,21 @@ public:
     void BeginPlay() override;
     void PlayerTick(float Dt) override;
     bool InputKey(const FInputKeyEventArgs& Params) override;
+    void FlushPressedKeys() override;
     bool AwaitingStart=false;
     jd::Input Sample() const;
     bool Held(EJDCommand Key) const;
     bool Pressed(EJDCommand Key) const;
     void SyncHeldButtons();
-    // Read the keyboard brake independently of the last active UI device.
-    bool BrakeKey(bool PressEdge) const;
+    bool BrakeKey() const;
     bool UsingPad=false;
 private:
     UPROPERTY() TObjectPtr<UInputMappingContext> Context;
     UPROPERTY() TArray<TObjectPtr<UInputAction>> Actions;
     TArray<FKey> Keys;
     FKey StartButton;
+    bool GasKeyActive=false;
+    int LastSteerSide=0;
     bool Previous[int(EJDCommand::Count)]{}, Edges[int(EJDCommand::Count)]{};
     double Value(EJDCommand Key) const;
 };
@@ -119,6 +123,7 @@ public:
     void EndPlay(const EEndPlayReason::Type Why) override;
     jd::Sim Car;
     jd::Input Raw;
+    jd::KeyboardDrive DriveKeys;
     jd::Street Street;
     jd::Outfit Look;
     bool WingCompatible=true;
@@ -157,16 +162,17 @@ private:
     FJDTyreTracks Tracks;
     FJDTyreEffects Effects;
     FVector2D Inspect=FVector2D::ZeroVector;
-    bool KeyboardReverse=false, Horn=false;
+    bool Horn=false;
     double HornGain=0.,OrbitAngle=0.,OrbitWeight=0.;
-    bool BrakeQA=false,SkidQA=false,DonutQA=false,BurnQA=false,DirtQA=false,HighSpeedQA=false;
-    bool CircleQA=false,PowerSlideQA=false;
+    bool BrakeQA=false,SkidQA=false,DonutQA=false,BurnQA=false,DirtQA=false,HighSpeedQA=false,CornerQA=false;
+    bool CircleQA=false,PowerSlideQA=false,KeyCircleQA=false;
+    jd::KeyCircleReplay KeyCircle;
     jd::PowerCircleReplay Circle;
     void CircleView();
-    bool HandlingQA() const {return BrakeQA||SkidQA||DonutQA||BurnQA||DirtQA||HighSpeedQA||CircleQA;}
+    bool HandlingQA() const {return BrakeQA||SkidQA||DonutQA||BurnQA||DirtQA||HighSpeedQA||CornerQA||CircleQA;}
     bool CrashChecksPassed=false;
     double BenchTime=0.,BenchMark=0.,BenchDistance=0.,SlideDuration=0.,MaxBeta=0.;
-    double LaunchTrim=0.,LaunchPeak=0.,LaunchStep=0.,LaunchOverspeed=0.;
+    double LaunchTrim=0.,LaunchMean=0.,LaunchPeak=0.,LaunchStep=0.,LaunchOverspeed=0.;
     void BenchInput(double Dt);
     void BenchView();
     UPROPERTY() TObjectPtr<class USceneCaptureComponentCube> StreetCamera;

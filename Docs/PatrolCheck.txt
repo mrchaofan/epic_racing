@@ -1,8 +1,8 @@
-Honda Civic Type R FK8, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
-Trim slot 2 minimum 0.27 cm at (98.85, 78.49, 25.39)
-Red_Trim slot 2 minimum 2.14 cm at (163.05, 93.27, 63.20)
+Honda Civic Type R FK8, rack +/-52.50 deg, 133 samples, Ackermann to parallel, vertical travel +/-7.2 cm
+Trim slot 2 minimum 0.27 cm at (-168.47, 91.56, 39.17)
+Red_Trim slot 2 minimum 2.16 cm at (163.16, 93.27, 63.08)
 Driver slot 0 minimum 0.27 cm at (-104.74, -92.25, 54.70)
 Passenger slot 0 minimum 0.27 cm at (-104.74, 92.25, 54.70)
-Arch_Liners slot 2 minimum 0.21 cm at (112.04, 79.64, 68.32)
+Arch_Liners slot 2 minimum 0.09 cm at (120.83, -83.51, 73.24)
 15 parts, 18 sections, 109184 triangles; paint=1 wing=0
-Envelope samples 159023, penetrations 0, minimum margin 0.21 cm
+Envelope samples 159023, penetrations 0, minimum margin 0.09 cm

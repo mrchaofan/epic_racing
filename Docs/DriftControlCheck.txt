@@ -1,0 +1,29 @@
+E46 120 Hz, ABS on, TC/ESC off. W to entry speed, W + turn, W alone. No handbrake.
+Both directions, 100/150/200 ms opposite taps with W held and released, max opposite yaw rate in first 500 ms.
+km/h turn ticks W ticks  actual km/h    input   deg/s
+   0        114      24       17.20        key    5.07
+   0        114      24       17.20    60% pad    5.02
+   0        114      24       17.20    75% pad    5.09
+  15         36      24       21.77        key    3.65
+  15         36      24       21.77    60% pad    3.64
+  15         36      24       21.77    75% pad    3.65
+  30         22      12       34.11        key    1.33
+  30         22      12       34.11    60% pad    1.30
+  30         22      12       34.11    75% pad    1.44
+  40         30       0       43.57        key    0.31
+  40         30       0       43.57    60% pad    0.00
+  40         30       0       43.57    75% pad    0.28
+  45         30       0       48.60        key    0.38
+  45         30       0       48.60    60% pad    0.33
+  45         30       0       48.60    75% pad    0.54
+  50         42       0       54.14        key    2.69
+  50         42       0       54.14    60% pad    1.82
+  50         42       0       54.14    75% pad    4.14
+150 ms opposite key, then centre. Same turn and same tap for both pedals. Yaw in deg/s. Slip ratio in %.
+km/h turn ticks W ticks  entry yaw  yaw at 0.5s W/lift  rear spin W/lift  yaw at 1s W/lift  lift only, yaw at 2s
+  30         36      36      57.35      53.45 / 17.46      53.52 / -1.64     84.16 / -0.01         0.12 PASS
+  35         36      48      66.17      44.05 / 16.00      45.65 / -2.21     66.03 /  0.08        -0.35 PASS
+  40         36      48      59.74      39.32 / 17.38      35.22 / -2.03     56.88 /  0.02        -0.09 PASS
+  40         36      72      72.27      37.59 / 14.65      43.08 / -2.79     53.35 /  1.08        -0.25 PASS
+  44         36      96      62.65      30.83 / 12.78      28.53 / -2.66     42.76 / -0.59        -0.08 PASS
+226/226 passed

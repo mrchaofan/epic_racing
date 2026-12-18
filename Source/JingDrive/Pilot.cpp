@@ -85,7 +85,30 @@ bool AJDPilot::InputKey(const FInputKeyEventArgs& Params){
         StartButton=FKey();
         if(Params.Event==IE_Released)return true;
     }
+    // Preserve press order even if both steering keys arrive in one frame.
+    // OS repeats from the first key must not undo a deliberate reversal.
+    if(Params.Event==IE_Pressed && Params.Key.IsValid()){
+        auto mapped=[&](EJDCommand command){
+            const int i=2*int(command);
+            return Keys.IsValidIndex(i+1) && (Keys[i]==Params.Key || Keys[i+1]==Params.Key);
+        };
+        const bool left=mapped(EJDCommand::Left),right=mapped(EJDCommand::Right);
+        if(left || right)LastSteerSide=int(right)-int(left);
+    }
     return Super::InputKey(Params);
+}
+void AJDPilot::FlushPressedKeys(){
+    Super::FlushPressedKeys();
+    LastSteerSide=0;
+    GasKeyActive=false;
+    // Losing focus cancels a press outright, including any pedal travel
+    // carried between taps. The simulation may be suspended until refocus.
+    if(auto* driver=Cast<AJDDriver>(GetPawn())){
+        driver->Raw={};
+        driver->DriveKeys={};
+        driver->Car.gasKey={};
+        driver->Car.steeringKeys={};
+    }
 }
 double AJDPilot::Value(EJDCommand Key) const {
     const auto* Input=Cast<UEnhancedPlayerInput>(PlayerInput);
@@ -102,13 +125,19 @@ void AJDPilot::SyncHeldButtons(){
                     (Keys[2*i+1].IsValid() && IsInputKeyDown(Keys[2*i+1]));
     }
 }
-bool AJDPilot::BrakeKey(bool PressEdge) const {
+bool AJDPilot::BrakeKey() const {
     const int i=2*int(EJDCommand::Brake);
-    if(!Keys.IsValidIndex(i) || !Keys[i].IsValid())return false;
-    return PressEdge?WasInputKeyJustPressed(Keys[i]):IsInputKeyDown(Keys[i]);
+    if(!Keys.IsValidIndex(i+1) || !Keys[i].IsValid() || Keys[i].IsAnalog())return false;
+    return IsInputKeyDown(Keys[i]) && (!Keys[i+1].IsValid() || GetInputAnalogKeyState(Keys[i+1])==0.f);
 }
 void AJDPilot::PlayerTick(float Dt){
     Super::PlayerTick(Dt);
+    // The trigger can be used with A/D, and W with the stick. Track the
+    // accelerator binding separately through gaps between digital presses.
+    const int gas=2*int(EJDCommand::Gas);
+    if(Keys.IsValidIndex(gas) && Keys[gas].IsValid() && !Keys[gas].IsAnalog() && IsInputKeyDown(Keys[gas]))
+        GasKeyActive=true;
+    else if(Value(EJDCommand::Gas)>0.)GasKeyActive=false;
     for(int i=0;i<Actions.Num();i++){
         const bool Down=Held(EJDCommand(i));
         Edges[i]=Down&&!Previous[i];Previous[i]=Down;
@@ -123,12 +152,14 @@ jd::Input AJDPilot::Sample() const {
     jd::Input Raw;
     Raw.reverse=Held(K::Reverse);
     Raw.throttle=Value(K::Gas);
+    Raw.keyboardThrottle=GasKeyActive && !Raw.reverse;
     Raw.brake=Value(K::Brake);
     // The last device that changed the button hints is independent of
     // steering. Read even the smallest stick corrections before shaping.
     const double left=Value(K::Left),right=Value(K::Right);
     const bool digital=left>.5 || right>.5;
     Raw.steer=digital?right-left:Value(K::Wheel);
+    if(left>.5 && right>.5)Raw.steer=LastSteerSide;
     Raw.handbrake=Value(K::EBrake);
     Raw.gamepad=!digital && Raw.steer!=0.;
     return Raw;

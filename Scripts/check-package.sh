@@ -22,6 +22,7 @@ case "${1:-inputs}" in
     titlepad) mode=JDTitleTest; variant=Pad; flags+=(-JDTitlePad -RenderOffscreen) ;;
     titlemouse) mode=JDTitleTest; variant=Mouse; flags+=(-JDTitleMouse -RenderOffscreen) ;;
     powercircle) mode=JDPowerCircleTest ;;
+    keycircle) mode=JDKeyCircleTest ;;
     gripcircle) mode=JDGripCircleTest ;;
     race) mode=JDRaceTest ;;
     service) mode=JDServiceTest; flags+=(-RenderOffscreen) ;;
@@ -42,12 +43,13 @@ case "${1:-inputs}" in
     smoothnight) mode=JDRaceTest; variant=SmoothNight; flags+=(-JDNoShots -JDHour=22 -JDLockTime) ;;
     brake) mode=JDBrakeTest ;;
     highway) mode=JDHighSpeedTest ;;
+    corner) mode=JDCornerTest; flags+=(-RenderOffscreen) ;;
     drift) mode=JDDriftTest ;;
     donut) mode=JDDonutTest ;;
     donutsport) mode=JDDonutTest; variant=Sport; flags+=(-JDSportTCTest) ;;
     burn) mode=JDBurnTest ;;
     dirt) mode=JDDirtTest ;;
-    *) echo "Use title, titlepad, titlemouse, powercircle, gripcircle, crash, crashperf, crashperfnight, props, curb, inputs, race, bridge, bridgenight, bridgeflow, northloop, southloop, west, service, patrol, traffic, tour, survey, drive, brake, highway, drift, donut, donutsport, burn, dirt, cycle, night, smooth or smoothnight" >&2; exit 2 ;;
+    *) echo "Use title, titlepad, titlemouse, powercircle, keycircle, gripcircle, crash, crashperf, crashperfnight, props, curb, inputs, race, bridge, bridgenight, bridgeflow, northloop, southloop, west, service, patrol, traffic, tour, survey, drive, brake, highway, corner, drift, donut, donutsport, burn, dirt, cycle, night, smooth or smoothnight" >&2; exit 2 ;;
 esac
 if [[ $# -gt 0 ]]; then shift; fi
 log="Saved/QA/packaged-$mode$variant.log"
@@ -126,7 +128,7 @@ case "$mode" in
         grep -q 'JD time PASS' "$log"
         collect_verified_captures {SunDrive,Sunset,Twilight,NightDrive,NightFront,NightRear,NightBeam,NightMotion,Dawn,Noon}.png ;;
     JDInputs)
-        test "$(grep -c 'JD input PASS' "$log")" -eq 66
+        test "$(grep -c 'JD input PASS' "$log")" -eq 84
         ! grep -q 'JD input FAIL' "$log" || exit 1
         grep -q 'JD input COMPLETE' "$log"
         grep -q 'JD NA reverse gear -1' "$log"
@@ -140,11 +142,18 @@ case "$mode" in
         grep -q 'JD title playback PASS' "$log"
         grep -q 'JD title continue PASS' "$log"
         collect_verified_captures Title{Early,Later,Loop,City}.png ;;
-    JDPowerCircleTest|JDGripCircleTest)
+    JDPowerCircleTest|JDGripCircleTest|JDKeyCircleTest)
         prefix=PowerCircle
         if [[ "$mode" == JDGripCircleTest ]]; then prefix=GripCircle; fi
+        if [[ "$mode" == JDKeyCircleTest ]]; then
+            prefix=KeyCircle
+            grep -q 'JD circle KeyCircle PASS | TC 1 ESC 0 ABS 1 .*impacts 0' "$log"
+        fi
         grep -q "JD circle $prefix PASS" "$log"
         collect_verified_captures "$prefix"{Drive,Slide,Line}.png ;;
+    JDCornerTest)
+        grep -q 'JD handling Corner PASS' "$log"
+        collect_verified_captures CornerSlide.png CornerExit.png ;;
     JDHighSpeedTest)
         grep -q 'JD handling launch PASS' "$log"
         grep -q 'JD handling highway PASS' "$log"

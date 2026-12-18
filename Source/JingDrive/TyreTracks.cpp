@@ -68,7 +68,7 @@ void FJDTyreTracks::Record(const jd::Sim& c,const jd::Input& input,double dt,boo
         if(target<.018 && !prev.Live)continue;
         FVector p=FVector(c.x,c.y,0.)+F*(c.setup.wheelbase*(rear?-.5:.5))+R*halfTrack;
         if(jd::looseSurface(p.X,p.Y)){prev.Live=false;continue;}
-        const double steer=rear?0.:std::atan2(c.setup.wheelbase*std::tan(c.steer),c.setup.wheelbase-halfTrack*std::tan(c.steer));
+        const double steer=rear?0.:jd::steering::wheelAngle(c.steer,c.setup.wheelbase,halfTrack);
         FVector half=(R*std::cos(steer)-F*std::sin(steer))*(c.car==6?.086:.111);
         const double distance=FVector::Dist2D(prev.Position,p);
         if(!prev.Live || distance>1.8){

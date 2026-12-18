@@ -1,42 +1,87 @@
-[2026.12.16-08.46.37:543][  3]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.16-08.46.37:543][  3]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
-[2026.12.16-08.46.38:257][ 19]LogTemp: Display: JD input PASS | map keyboard
-[2026.12.16-08.46.38:374][ 26]LogTemp: Display: JD input PASS | pad close
-[2026.12.16-08.46.38:491][ 33]LogTemp: Display: JD input PASS | race sign-up
-[2026.12.16-08.46.39:574][ 98]LogTemp: Display: JD input PASS | abort
-[2026.12.16-08.46.39:924][119]LogTemp: Display: JD input PASS | garage preview
-[2026.12.16-08.46.40:041][126]LogTemp: Display: JD input PASS | undo
-[2026.12.16-08.46.40:975][182]LogTemp: Display: JD input PASS | paint/rim/wing save & reload
-[2026.12.16-08.46.41:141][192]LogTemp: Display: JD input PASS | gas & right keyboard
-[2026.12.16-08.46.41:424][209]LogTemp: Display: JD input PASS | analog RT & LX
-[2026.12.16-08.46.41:725][227]LogTemp: Display: JD input PASS | analog LT
-[2026.12.16-08.46.42:491][273]LogTemp: Display: JD input PASS | moving forward before brake press
-[2026.12.16-08.46.43:574][338]LogTemp: Display: JD input PASS | hold S brakes to rest without automatic reverse
-[2026.12.16-08.46.43:924][359]LogTemp: Display: JD input PASS | release and press S to reverse
-[2026.12.16-08.46.44:224][377]LogTemp: Display: JD input PASS | W exits reverse
-[2026.12.16-08.46.44:374][386]LogTemp: Display: JD input PASS | no keyboard R reverse
-[2026.12.16-08.46.44:891][417]LogTemp: Display: JD input PASS | left body camera without steering
-[2026.12.16-08.46.46:824][453]LogTemp: Display: JD input PASS | diagonal body camera
-[2026.12.16-08.46.47:458][485]LogTemp: Display: JD input PASS | up inspects without toggling telemetry
-[2026.12.16-08.46.47:657][497]LogTemp: Display: JD input PASS | M opens map
-[2026.12.16-08.46.47:774][504]LogTemp: Display: JD input PASS | map arrows navigate without orbit
-[2026.12.16-08.46.47:991][517]LogTemp: Display: JD input PASS | H horn in sport
-[2026.12.16-08.46.48:141][526]LogTemp: Display: JD input PASS | C cycles chase camera
-[2026.12.16-08.46.48:274][534]LogTemp: Display: JD input PASS | space handbrake
-[2026.12.16-08.46.50:674][678]LogTemp: Display: JD input PASS | W+S engages rear burnout at rest
-[2026.12.16-08.46.50:857][689]LogTemp: Display: JD input PASS | releasing W keeps S braking
-[2026.12.16-08.46.51:074][702]LogTemp: Display: JD input PASS | LT stays brake during keyboard orbit
-[2026.12.16-08.46.51:308][716]LogTemp: Display: JD input PASS | K changes stability mode
-[2026.12.16-08.46.52:348][756]LogTemp: Display: JD input PASS | launch 00 BMW M3 GTR E46 | speed 15.55 km/h
-[2026.12.16-08.46.53:229][792]LogTemp: Display: JD input PASS | launch 01 Nissan Skyline GT-R R34 | speed 13.85 km/h
-[2026.12.16-08.46.54:098][828]LogTemp: Display: JD input PASS | launch 02 Porsche 911 Turbo 930 | speed 11.09 km/h
-[2026.12.16-08.46.54:996][864]LogTemp: Display: JD input PASS | launch 03 Mazda RX-7 FD | speed 12.29 km/h
-[2026.12.16-08.46.55:879][900]LogTemp: Display: JD input PASS | launch 04 Toyota Supra A80 | speed 11.54 km/h
-[2026.12.16-08.46.56:832][936]LogTemp: Display: JD input PASS | launch 05 Honda NSX NA1 | speed 13.67 km/h
-[2026.12.16-08.46.57:751][972]LogTemp: Display: JD input PASS | launch 06 Mazda MX-5 NA | speed 10.24 km/h
-[2026.12.16-08.47.00:596][108]LogTemp: Display: JD input PASS | launch 07 Ford Mustang GT 1967 | speed 11.08 km/h
-[2026.12.16-08.47.01:480][144]LogTemp: Display: JD input PASS | launch 08 Audi R8 V10 quattro | speed 16.93 km/h
-[2026.12.16-08.47.02:380][180]LogTemp: Display: JD input PASS | launch 09 Honda Civic Type R FK8 | speed 12.31 km/h
-[2026.12.16-08.47.03:264][216]LogTemp: Display: JD input PASS | launch 10 Dodge Challenger SRT Demon | speed 12.73 km/h
-[2026.12.16-08.47.04:339][252]LogTemp: Display: JD input PASS | launch 11 Lotus Elise S2 | speed 12.59 km/h
-[2026.12.16-08.47.04:354][254]LogTemp: Display: JD input COMPLETE
+[2026.12.18-00.34.55:963][  2]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.18-00.34.55:966][  2]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.18-00.34.57:794][ 17]LogTemp: Display: JD input PASS | map keyboard
+[2026.12.18-00.34.57:795][ 17]LogTemp: Display: JD input PASS | default TC and ABS on, ESC off
+[2026.12.18-00.34.57:997][ 24]LogTemp: Display: JD input PASS | pad close
+[2026.12.18-00.34.58:057][ 31]LogTemp: Display: JD input PASS | race sign-up
+[2026.12.18-00.34.59:178][ 85]LogTemp: Display: JD input PASS | abort
+[2026.12.18-00.34.59:607][106]LogTemp: Display: JD input PASS | garage preview
+[2026.12.18-00.34.59:718][113]LogTemp: Display: JD input PASS | undo
+[2026.12.18-00.35.00:815][169]LogTemp: Display: JD input PASS | paint/rim/wing save & reload
+[2026.12.18-00.35.01:011][179]LogTemp: Display: JD input PASS | gas & right keyboard
+[2026.12.18-00.35.01:011][179]LogTemp: Display: JD input PASS | W drives the keyboard pedal
+[2026.12.18-00.35.01:192][188]LogTemp: Display: JD input PASS | W release carries partial pedal travel between taps
+[2026.12.18-00.35.01:357][196]LogTemp: Display: JD input PASS | analog RT & LX
+[2026.12.18-00.35.01:357][196]LogTemp: Display: JD input PASS | RT replaces residual keyboard pedal travel
+[2026.12.18-00.35.01:443][200]LogTemp: Display: JD input PASS | RT stays analog with keyboard steering
+[2026.12.18-00.35.01:539][205]LogTemp: Display: JD input PASS | RT release has no pedal tail
+[2026.12.18-00.35.02:294][245]LogTemp: Display: JD input PASS | W retains keyboard pedal with stick steering
+[2026.12.18-00.35.02:550][260]LogTemp: Display: JD input PASS | moving forward before brake press
+[2026.12.18-00.35.02:680][267]LogTemp: Display: JD input PASS | S brakes in forward gear while still moving
+[2026.12.18-00.35.03:579][316]LogTemp: Display: JD input PASS | holding S through the stop drives in reverse
+[2026.12.18-00.35.03:741][325]LogTemp: Display: JD input PASS | W brakes in reverse before selecting forward
+[2026.12.18-00.35.04:456][364]LogTemp: Display: JD input PASS | holding W through the stop drives forward
+[2026.12.18-00.35.05:155][404]LogTemp: Display: JD input PASS | left body camera without steering
+[2026.12.18-00.35.05:756][440]LogTemp: Display: JD input PASS | diagonal body camera
+[2026.12.18-00.35.06:307][472]LogTemp: Display: JD input PASS | up inspects without toggling telemetry
+[2026.12.18-00.35.06:510][484]LogTemp: Display: JD input PASS | M opens map
+[2026.12.18-00.35.06:623][491]LogTemp: Display: JD input PASS | map arrows navigate without orbit
+[2026.12.18-00.35.06:819][504]LogTemp: Display: JD input PASS | H horn
+[2026.12.18-00.35.06:910][513]LogTemp: Display: JD input PASS | C cycles chase camera
+[2026.12.18-00.35.07:006][521]LogTemp: Display: JD input PASS | space handbrake
+[2026.12.18-00.35.07:356][544]LogTemp: Display: JD input PASS | small right stick with keyboard pedals
+[2026.12.18-00.35.07:503][553]LogTemp: Display: JD input PASS | small left stick with keyboard pedals
+[2026.12.18-00.35.07:600][562]LogTemp: Display: JD input PASS | stick centre dead zone
+[2026.12.18-00.35.07:720][573]LogTemp: Display: JD input PASS | keyboard overrides opposing stick
+[2026.12.18-00.35.07:837][581]LogTemp: Display: JD input PASS | stick takes over after key release
+[2026.12.18-00.35.08:014][592]LogTemp: Display: JD input PASS | released steering returns to zero
+[2026.12.18-00.35.08:265][607]LogTemp: Display: JD input PASS | A overrides held and repeating D
+[2026.12.18-00.35.08:397][615]LogTemp: Display: JD input PASS | releasing A restores held D
+[2026.12.18-00.35.08:763][638]LogTemp: Display: JD input PASS | D overrides held and repeating A
+[2026.12.18-00.35.08:892][646]LogTemp: Display: JD input PASS | releasing D restores held A
+[2026.12.18-00.35.09:069][657]LogTemp: Display: JD input PASS | steering neutral after overlap
+[2026.12.18-00.35.09:197][665]LogTemp: Display: JD input PASS | W+S applies throttle and both brake circuits
+[2026.12.18-00.35.09:375][676]LogTemp: Display: JD input PASS | releasing W leaves only S active
+[2026.12.18-00.35.09:580][689]LogTemp: Display: JD input PASS | LT stays brake during keyboard orbit
+[2026.12.18-00.35.09:685][696]LogTemp: Display: JD input PASS | LB selects reverse without throttle
+[2026.12.18-00.35.09:774][702]LogTemp: Display: JD input PASS | LB+RT applies analog reverse throttle
+[2026.12.18-00.35.09:790][703]LogTemp: Display: JD input PASS | T toggles telemetry
+[2026.12.18-00.35.09:974][714]LogTemp: Display: JD input PASS | J toggles TC independently
+[2026.12.18-00.35.10:134][724]LogTemp: Display: JD input PASS | K toggles ESC independently and saves both settings
+[2026.12.18-00.35.10:323][736]LogTemp: Display: JD input PASS | TC and ESC enabled together
+[2026.12.18-00.35.10:451][744]LogTemp: Display: JD input PASS | LS cycles from both to off
+[2026.12.18-00.35.10:609][754]LogTemp: Display: JD input PASS | LS cycles from off to TC only
+[2026.12.18-00.35.10:765][764]LogTemp: Display: JD input PASS | return to manual for fleet launches
+[2026.12.18-00.35.10:875][771]LogTemp: Display: JD input PASS | L toggles ABS independently
+[2026.12.18-00.35.10:923][774]LogTemp: Display: JD input PASS | W held before pause
+[2026.12.18-00.35.10:999][779]LogTemp: Display: JD input PASS | Escape opens pause menu
+[2026.12.18-00.35.11:078][784]LogTemp: Display: JD input PASS | pause menu freezes driving clock
+[2026.12.18-00.35.11:078][784]LogTemp: Display: JD input PASS | pause clears keyboard pedal travel
+[2026.12.18-00.35.11:189][791]LogTemp: Display: JD input PASS | Escape closes menu and resumes
+[2026.12.18-00.35.11:189][791]LogTemp: Display: JD input PASS | W released in menu stays released after resume
+[2026.12.18-00.35.11:293][799]LogTemp: Display: JD input PASS | F2 opens menu at ABS
+[2026.12.18-00.35.11:352][806]LogTemp: Display: JD input PASS | menu toggles and saves ABS
+[2026.12.18-00.35.11:422][814]LogTemp: Display: JD input PASS | pad B returns to driving
+[2026.12.18-00.35.11:503][824]LogTemp: Display: JD input PASS | pad Menu opens pause menu
+[2026.12.18-00.35.11:564][831]LogTemp: Display: JD input PASS | menu continue resumes driving
+[2026.12.18-00.35.11:655][842]LogTemp: Display: JD input PASS | W held before focus loss
+[2026.12.18-00.35.11:655][842]LogTemp: Display: JD input PASS | focus loss cancels keyboard pedal immediately
+[2026.12.18-00.35.11:715][849]LogTemp: Display: JD input PASS | no stale throttle after focus loss
+[2026.12.18-00.35.12:243][888]LogTemp: Display: JD input PASS | launch 00 BMW M3 GTR E46 | speed 10.00 km/h
+[2026.12.18-00.35.12:653][924]LogTemp: Display: JD input PASS | launch 01 Nissan Skyline GT-R R34 | speed 12.16 km/h
+[2026.12.18-00.35.13:057][960]LogTemp: Display: JD input PASS | launch 02 Porsche 911 Turbo 930 | speed 9.86 km/h
+[2026.12.18-00.35.13:479][996]LogTemp: Display: JD input PASS | launch 03 Mazda RX-7 FD | speed 9.25 km/h
+[2026.12.18-00.35.13:871][ 32]LogTemp: Display: JD input PASS | launch 04 Toyota Supra A80 | speed 8.78 km/h
+[2026.12.18-00.35.14:177][ 68]LogTemp: Display: JD input PASS | launch 05 Honda NSX NA1 | speed 12.12 km/h
+[2026.12.18-00.35.14:497][104]LogTemp: Display: JD input PASS | launch 06 Mazda MX-5 NA | speed 8.72 km/h
+[2026.12.18-00.35.15:656][240]LogTemp: Display: JD input PASS | launch 07 Ford Mustang GT 1967 | speed 7.85 km/h
+[2026.12.18-00.35.16:011][276]LogTemp: Display: JD input PASS | launch 08 Audi R8 V10 quattro | speed 14.62 km/h
+[2026.12.18-00.35.16:415][312]LogTemp: Display: JD input PASS | launch 09 Honda Civic Type R FK8 | speed 9.21 km/h
+[2026.12.18-00.35.16:726][348]LogTemp: Display: JD input PASS | launch 10 Dodge Challenger SRT Demon | speed 9.35 km/h
+[2026.12.18-00.35.17:097][384]LogTemp: Display: JD input PASS | launch 11 Lotus Elise S2 | speed 10.58 km/h
+[2026.12.18-00.35.17:154][391]LogTemp: Display: JD input PASS | Escape keeps the application open
+[2026.12.18-00.35.17:221][399]LogTemp: Display: JD input PASS | menu exit is selectable
+[2026.12.18-00.35.17:339][413]LogTemp: Display: JD input PASS | menu return selection teleports to the meet
+[2026.12.18-00.35.17:505][433]LogTemp: Display: JD input PASS | Home returns directly from pause menu
+[2026.12.18-00.35.17:641][449]LogTemp: Display: JD input PASS | menu exit selected
+[2026.12.18-00.35.17:641][449]LogTemp: Display: JD input COMPLETE

@@ -1,4 +1,5 @@
-#include "DriveSim.h"
+#include "DriftRadii.h"
+#include "KeyCircleReplay.h"
 #include "Roads.h"
 #include <algorithm>
 #include <cmath>
@@ -43,7 +44,7 @@ bool run(const Scenario& test,double side){
     car.reset(jd::driftPad.x-38.,jd::driftPad.y-side*56.,0.);
     car.absEnabled=true;
     car.tc.enabled=test.tc;
-    const int launch=test.drift?482:(test.tc?442:455);
+    const int launch=test.drift?482:(test.tc?427:455);
     const int start=test.drift?test.entry:0;
     const int duration=test.drift?35:42;
     const double target=test.drift?70.:(test.tc?68.:66.);
@@ -87,51 +88,34 @@ bool run(const Scenario& test,double side){
     return pass;
 }
 
-// The keyboard gets no analogue axis and no driver feedback in this run.
-// Hold W from rest, steer into the circle once, then tap the opposite key
-// on a fixed beat. Only observation uses vehicle position or orientation.
-bool keyboard(double side,int period){
-    const jd::Node centre{jd::driftPad.x-24.,jd::driftPad.y};
+bool keyboard(double side,int interval,bool tc,int hand,int gas){
+    jd::KeyCircleReplay run;
+    run.side=side;run.tc=tc;
+    run.handTicks=hand;run.steerPeriod=interval;run.gasTicks=gas;run.gasPeriod=gas==10?24:30;
     jd::Sim car;
-    car.reset(centre.x-18.,centre.y-side*25.3,0.);
+    car.reset(run.start().x,run.start().y,0.);
     car.absEnabled=true;
-    constexpr int launch=297,turnIn=36,coast=96,tap=18;
-    constexpr int firstTap=launch+turnIn+coast;
-    double previous=0.,laps=0.;
-    Range distance,slide,speed;
-    bool valid=true;
-    for(int tick=0;tick<30*120;++tick){
-        const bool inside=tick>=launch && tick<launch+turnIn;
-        const bool opposite=tick>=firstTap && (tick-firstTap)%period<tap;
-        const double key=inside?side:opposite?-side:0.;
-        car.step({1.,0.,key},dt);
-        valid&=car.throttle==1. && car.brake==0. && car.handbrake==0. &&
-               (key==0.?car.steer==0.:key*car.steer>0.);
-        const double x=car.x-centre.x,y=car.y-centre.y;
-        const double angle=std::atan2(y,x);
-        const double arc=side*std::remainder(angle-previous,turn);
-        previous=angle;
-        if(tick<480)continue;
-        const double beta=-side*car.beta*360./turn;
-        distance.add(std::hypot(x,y));
-        slide.add(beta);
-        speed.add(3.6*std::hypot(car.u,car.v));
-        laps+=arc/turn;
-        valid&=arc>0. && side*car.r>0. && car.u>0. && car.gear==1 &&
-               .5*(car.slip[2]+car.slip[3])>.1;
+    car.tc.enabled=tc;
+    while(run.steps<run.finish){
+        const auto keys=run.input();
+        car.step(keys,dt);
+        run.observe(car,keys);
     }
-    const bool pass=valid && laps>=2. && slide.low>12. && slide.high<27. &&
-                    distance.low>22. && distance.high<26.;
-    std::printf("%s 150 ms every %.3f s, %.3f laps, speed %.2f..%.2f km/h, radius %.2f..%.2f m, sideslip %.2f..%.2f deg %s\n",
-                side>0.?"CW":"CCW",period*dt,laps,speed.low,speed.high,distance.low,distance.high,
-                slide.low,slide.high,pass?"PASS":"FAIL");
+    const bool pass=run.passed() && (!tc || run.trim.high>0.);
+    std::printf("%s TC %s HB %2d opposite 18/%d W %d/%d, %.3f laps, speed %.2f..%.2f km/h, "
+                "radius %.2f..%.2f m, sideslip %.2f..%.2f deg, rear slip %.2f..%.2f%%, "
+                "pedal %.1f..%.1f%% mean %.1f%%, powered release ticks %d, peak trim %.1f%% %s\n",
+                side>0.?"CW":"CCW",tc?"on":"off",hand,interval,gas,run.gasPeriod,run.laps,
+                run.speed.low,run.speed.high,run.radius.low,run.radius.high,run.slide.low,run.slide.high,
+                run.rear.low,run.rear.high,run.pedal.low,run.pedal.high,run.pedalSum/(run.finish-run.score),
+                run.releases,run.trim.high,pass?"PASS":"FAIL");
     return pass;
 }
 }
 
 int main(){
     std::puts("E46 gamepad, 54 m white circle, 120 Hz. From rest facing east, 38 m west and 56 m north (CW) or south (CCW) of centre.");
-    std::puts("Fixed inputs from launch. ABS on, ESC off, TC off except grip TC. Full throttle straight for 482 ticks (drift), 455 (grip), 442 (grip TC).");
+    std::puts("Fixed inputs from launch. ABS on, ESC off, TC off except grip TC. Full throttle straight for 482 ticks (drift), 455 (grip), 427 (grip TC).");
     std::puts("Drift: 45% throttle, ramp stick to full turn in 18 ticks. After N ticks including ramp, cross to 70% opposite in 24 ticks and hold.");
     std::puts("From countersteer onset, hold 45% for 2 s then taper to 34% over 0.5 s. Pulses change opposite stick or throttle by 5 pp at 10 s for 0.2 s.");
     std::puts("Grip: 17% throttle, ramp stick to 67% into the turn over 18 ticks and hold. N=0 means no countersteer.");
@@ -155,9 +139,15 @@ int main(){
         std::printf("%s drift timing %d/%d passed, N=%d..%d (%.3f..%.3f s), nominal N=%d.\n",
                     side>0.?"CW":"CCW",passed,count,firstEntry,lastEntry,firstEntry*dt,lastEntry*dt,normalEntry);
     }
-    std::puts("Keyboard, western 24 m circle. Hold W. At 2.475 s turn in for 300 ms, release direction for 800 ms, then tap opposite. Score 4-30 s.");
-    for(double side:{1.,-1.})for(int interval:{122,124,126,128})
-        failed+=!keyboard(side,interval);
+    std::puts("Keyboard E46, 24 m circle. At 44 km/h turn for 28 ticks with TC and a handbrake tap, or 36 without either.");
+    std::puts("Release direction for 90 ticks with TC or 96 without, then tap opposite. W held to 4 s then pulsed. Times in 120 Hz ticks.");
+    std::puts("Score 4-30 s. ABS on, ESC off, first gear, 2 laps, radius 22-26 m, sideslip 12-27 deg, mean rear slip >10%.");
+    for(double side:{1.,-1.})for(int gas:{10,12,14}){
+        for(int interval:{124,126})for(int hand:{10,12,14,16})
+            failed+=!keyboard(side,interval,true,hand,gas);
+        for(int interval:{126,128})failed+=!keyboard(side,interval,false,0,gas);
+    }
+    failed+=!driftRadii();
     std::printf("%d failures\n",failed);
     return failed?1:0;
 }

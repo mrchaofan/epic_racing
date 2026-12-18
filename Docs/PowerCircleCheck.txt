@@ -3,17 +3,17 @@ Steering and throttle only at 12 Hz. After 12 s score two full laps by position 
 Maximum radial error in metres includes launch. Ranges over scored laps: km/h, absolute sideslip degrees, rear slip % and throttle %.
 Every drift sample must have opposite lock, positive yaw, negative sideslip (10-22 degrees), rear overspeed >7%, and drive torque.
 mode  scenario           laps   time error   min   max   min   max   min   max   min   max
-drift baseline           2.000 42.708  1.01 78.70 80.61 13.74 14.59 11.86 15.65 39.24 49.07 PASS
-drift start +1 m         2.000 42.708  1.01 78.71 80.60 13.74 14.59 11.88 15.64 39.29 49.04 PASS
-drift start -1 m         2.000 42.708  1.01 78.70 80.62 13.73 14.59 11.84 15.66 39.19 49.09 PASS
-drift friction -3%       2.000 43.417  1.82 77.64 80.00 13.84 14.75 11.55 16.03 37.03 48.92 PASS
-drift friction +3%       2.000 42.025  0.93 80.02 81.06 13.69 14.37 12.36 15.03 41.85 48.41 PASS
-drift stick +10 pp       2.000 42.708  1.01 78.70 80.61 13.74 15.09 11.86 15.65 39.24 49.07 PASS
-drift stick -10 pp       2.000 42.700  1.01 78.70 80.61 12.12 14.59 11.86 15.65 39.24 49.07 PASS
-drift throttle +10 pp    2.000 42.708  1.01 78.70 80.61 13.74 14.59 11.86 18.01 39.24 55.16 PASS
-drift throttle -10 pp    2.000 42.700  1.01 78.70 80.61 13.74 14.59 10.76 15.65 35.16 49.07 PASS
-drift 5% steps, 4 Hz     2.000 42.675  0.97 78.96 80.35 13.38 14.73 11.72 16.53 40.00 50.00 PASS
-drift 10% steps, 6 Hz    2.000 42.725  1.05 78.70 80.47 13.23 14.92 11.62 16.68 40.00 50.00 PASS
+drift baseline           2.000 42.708  1.02 78.71 80.62 13.73 14.59 11.78 15.65 39.03 49.08 PASS
+drift start +1 m         2.000 42.708  1.01 78.72 80.61 13.73 14.59 11.80 15.64 39.08 49.05 PASS
+drift start -1 m         2.000 42.708  1.03 78.70 80.62 13.72 14.60 11.77 15.66 38.99 49.10 PASS
+drift friction -3%       2.000 43.417  1.84 77.64 80.01 13.83 14.75 11.47 16.04 36.82 48.94 PASS
+drift friction +3%       2.000 42.025  0.92 80.04 81.06 13.69 14.37 12.29 15.01 41.69 48.38 PASS
+drift stick +10 pp       2.000 42.708  1.02 78.71 80.62 13.73 15.09 11.78 15.65 39.03 49.08 PASS
+drift stick -10 pp       2.000 42.700  1.02 78.71 80.62 11.36 14.59 11.78 15.65 39.03 49.08 PASS
+drift throttle +10 pp    2.000 42.708  1.02 78.71 80.62 13.73 14.59 11.78 18.00 39.03 55.13 PASS
+drift throttle -10 pp    2.000 42.700  1.02 78.71 80.62 13.73 14.59 10.75 15.65 35.13 49.08 PASS
+drift 5% steps, 4 Hz     2.000 42.675  0.93 79.04 80.43 13.14 14.86 11.57 16.63 40.00 50.00 PASS
+drift 10% steps, 6 Hz    2.000 42.725  1.14 78.70 80.48 13.03 15.02 11.50 16.75 40.00 50.00 PASS
 grip  baseline           2.000 45.775  0.37 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.45 PASS
 grip  start +1 m         2.000 45.775  1.01 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.45 PASS
 grip  start -1 m         2.000 45.775  1.00 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.46 PASS
@@ -25,43 +25,79 @@ grip  throttle +10 pp    2.000 45.775  0.37 71.82 72.07  0.79  0.84  0.74  1.46 
 grip  throttle -10 pp    2.000 45.783  0.38 71.60 71.84  0.77  0.83  0.26  0.99  9.32 21.18 PASS
 grip  5% steps, 4 Hz     2.000 45.725  0.41 71.80 72.09  0.73  0.96  0.59  0.96 15.00 20.00 PASS
 grip  10% steps, 6 Hz    2.000 45.700  0.37 71.54 72.40  0.69  1.17  0.29  1.05 10.00 20.00 PASS
-grip  TC on              2.000 45.775  0.37 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.45 PASS
-Keyboard: E46 from rest, ABS on, TC and ESC off. Score two laps after 4 s, including neutral intervals.
+grip  TC on              2.000 45.775  0.37 71.82 71.84  0.80  0.81  0.86  0.87 19.32 19.46 PASS
+Keyboard: E46 from rest, ABS on, ESC off, TC off or TC on with a 100 ms handbrake tap. Score two laps after 4 s, including neutral intervals.
 Turn and tap times in ticks (12 ticks = 100 ms). Jitter changes both the input and observation timing.
-Keys CCW 24 m circle, W held, turn 36, tap 12 +/- 0 ticks: 33 pulses, 2.000 laps, max radial error 1.37 m, 48.38-52.11 km/h, sideslip 18.34-22.64 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 13 +/- 0 ticks: 30 pulses, 2.000 laps, max radial error 1.56 m, 48.28-51.76 km/h, sideslip 18.93-22.91 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 14 +/- 0 ticks: 26 pulses, 2.000 laps, max radial error 1.02 m, 49.00-52.36 km/h, sideslip 17.00-22.46 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 15 +/- 0 ticks: 25 pulses, 2.000 laps, max radial error 1.08 m, 49.17-52.03 km/h, sideslip 17.60-22.59 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 16 +/- 0 ticks: 23 pulses, 2.000 laps, max radial error 1.44 m, 49.46-52.85 km/h, sideslip 15.07-22.76 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 17 +/- 0 ticks: 22 pulses, 2.000 laps, max radial error 1.07 m, 49.50-52.52 km/h, sideslip 16.25-22.62 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 18 +/- 0 ticks: 21 pulses, 2.000 laps, max radial error 0.74 m, 49.93-52.25 km/h, sideslip 16.61-22.80 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 19 +/- 0 ticks: 20 pulses, 2.001 laps, max radial error 0.90 m, 49.66-52.02 km/h, sideslip 16.56-22.31 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 20 +/- 0 ticks: 19 pulses, 2.001 laps, max radial error 1.52 m, 49.30-53.10 km/h, sideslip 14.35-23.38 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 21 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 1.70 m, 49.42-52.80 km/h, sideslip 15.13-23.43 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 22 +/- 0 ticks: 18 pulses, 2.001 laps, max radial error 1.31 m, 49.93-52.59 km/h, sideslip 15.71-23.28 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 23 +/- 0 ticks: 17 pulses, 2.000 laps, max radial error 1.66 m, 50.94-52.44 km/h, sideslip 15.37-22.91 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 14 +/- 3 ticks: 24 pulses, 2.000 laps, max radial error 1.61 m, 48.60-51.95 km/h, sideslip 17.09-23.17 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 16 +/- 3 ticks: 22 pulses, 2.001 laps, max radial error 1.30 m, 48.86-52.30 km/h, sideslip 16.83-23.29 deg PASS
-Keys CCW 24 m circle, W held, turn 36, tap 18 +/- 3 ticks: 19 pulses, 2.000 laps, max radial error 0.65 m, 50.07-51.87 km/h, sideslip 16.34-23.03 deg PASS
-Keys CCW 24 m circle, W held, turn 42, tap 14 +/- 3 ticks: 24 pulses, 2.000 laps, max radial error 0.95 m, 48.82-51.46 km/h, sideslip 17.11-23.02 deg PASS
-Keys CCW 24 m circle, W held, turn 42, tap 16 +/- 3 ticks: 22 pulses, 2.000 laps, max radial error 1.43 m, 49.42-51.30 km/h, sideslip 16.66-23.05 deg PASS
-Keys CCW 24 m circle, W held, turn 42, tap 18 +/- 3 ticks: 19 pulses, 2.000 laps, max radial error 1.30 m, 49.84-52.57 km/h, sideslip 14.87-22.79 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 12 +/- 0 ticks: 33 pulses, 2.000 laps, max radial error 1.37 m, 48.38-52.11 km/h, sideslip 18.34-22.64 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 13 +/- 0 ticks: 30 pulses, 2.000 laps, max radial error 1.56 m, 48.28-51.76 km/h, sideslip 18.93-22.91 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 14 +/- 0 ticks: 26 pulses, 2.000 laps, max radial error 1.02 m, 49.00-52.36 km/h, sideslip 17.00-22.46 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 15 +/- 0 ticks: 25 pulses, 2.000 laps, max radial error 1.08 m, 49.17-52.03 km/h, sideslip 17.60-22.59 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 16 +/- 0 ticks: 23 pulses, 2.000 laps, max radial error 1.44 m, 49.46-52.85 km/h, sideslip 15.07-22.76 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 17 +/- 0 ticks: 22 pulses, 2.000 laps, max radial error 1.07 m, 49.50-52.52 km/h, sideslip 16.25-22.62 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 18 +/- 0 ticks: 21 pulses, 2.000 laps, max radial error 0.74 m, 49.93-52.25 km/h, sideslip 16.61-22.80 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 19 +/- 0 ticks: 20 pulses, 2.001 laps, max radial error 0.90 m, 49.66-52.02 km/h, sideslip 16.56-22.31 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 20 +/- 0 ticks: 19 pulses, 2.001 laps, max radial error 1.52 m, 49.30-53.10 km/h, sideslip 14.35-23.38 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 21 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 1.70 m, 49.42-52.80 km/h, sideslip 15.13-23.43 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 22 +/- 0 ticks: 18 pulses, 2.001 laps, max radial error 1.31 m, 49.93-52.59 km/h, sideslip 15.71-23.28 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 23 +/- 0 ticks: 17 pulses, 2.000 laps, max radial error 1.66 m, 50.94-52.44 km/h, sideslip 15.37-22.91 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 14 +/- 3 ticks: 24 pulses, 2.000 laps, max radial error 1.61 m, 48.60-51.95 km/h, sideslip 17.09-23.17 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 16 +/- 3 ticks: 22 pulses, 2.001 laps, max radial error 1.30 m, 48.86-52.30 km/h, sideslip 16.83-23.29 deg PASS
-Keys CW 24 m circle, W held, turn 36, tap 18 +/- 3 ticks: 19 pulses, 2.000 laps, max radial error 0.65 m, 50.07-51.87 km/h, sideslip 16.34-23.03 deg PASS
-Keys CW 24 m circle, W held, turn 42, tap 14 +/- 3 ticks: 24 pulses, 2.000 laps, max radial error 0.95 m, 48.82-51.46 km/h, sideslip 17.11-23.02 deg PASS
-Keys CW 24 m circle, W held, turn 42, tap 16 +/- 3 ticks: 22 pulses, 2.000 laps, max radial error 1.43 m, 49.42-51.30 km/h, sideslip 16.66-23.05 deg PASS
-Keys CW 24 m circle, W held, turn 42, tap 18 +/- 3 ticks: 19 pulses, 2.000 laps, max radial error 1.30 m, 49.84-52.57 km/h, sideslip 14.87-22.79 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 12 +/- 0 ticks: 33 pulses, 2.000 laps, max radial error 1.95 m, 48.21-52.32 km/h, sideslip 19.05-22.77 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 13 +/- 0 ticks: 29 pulses, 2.000 laps, max radial error 1.86 m, 48.34-52.69 km/h, sideslip 17.43-22.90 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 14 +/- 0 ticks: 26 pulses, 2.000 laps, max radial error 1.91 m, 48.71-52.40 km/h, sideslip 18.31-22.59 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 15 +/- 0 ticks: 24 pulses, 2.000 laps, max radial error 1.16 m, 49.14-52.90 km/h, sideslip 16.22-22.80 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 16 +/- 0 ticks: 23 pulses, 2.000 laps, max radial error 1.24 m, 49.37-52.65 km/h, sideslip 17.36-22.84 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 17 +/- 0 ticks: 22 pulses, 2.000 laps, max radial error 0.56 m, 49.57-52.43 km/h, sideslip 17.09-22.84 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 18 +/- 0 ticks: 21 pulses, 2.000 laps, max radial error 0.73 m, 49.97-53.05 km/h, sideslip 15.37-22.64 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 19 +/- 0 ticks: 20 pulses, 2.000 laps, max radial error 0.50 m, 49.71-52.85 km/h, sideslip 16.42-22.68 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 20 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 1.10 m, 49.26-52.69 km/h, sideslip 16.33-23.35 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 21 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 0.99 m, 49.42-52.57 km/h, sideslip 16.17-23.50 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 22 +/- 0 ticks: 17 pulses, 2.001 laps, max radial error 1.29 m, 50.19-53.42 km/h, sideslip 14.11-23.42 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 23 +/- 0 ticks: 17 pulses, 2.001 laps, max radial error 1.94 m, 50.95-53.23 km/h, sideslip 14.44-22.68 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 14 +/- 3 ticks: 24 pulses, 2.000 laps, max radial error 1.03 m, 48.49-52.75 km/h, sideslip 16.88-22.84 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 16 +/- 3 ticks: 21 pulses, 2.000 laps, max radial error 0.86 m, 49.29-52.42 km/h, sideslip 16.66-22.86 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 36, tap 18 +/- 3 ticks: 20 pulses, 2.001 laps, max radial error 1.36 m, 49.19-52.73 km/h, sideslip 16.83-23.59 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 42, tap 14 +/- 3 ticks: 24 pulses, 2.000 laps, max radial error 0.99 m, 49.07-51.90 km/h, sideslip 16.88-23.14 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 42, tap 16 +/- 3 ticks: 21 pulses, 2.000 laps, max radial error 1.85 m, 50.80-51.39 km/h, sideslip 16.66-21.54 deg PASS
+Keys CCW TC off 24 m circle, W held, turn 42, tap 18 +/- 3 ticks: 19 pulses, 2.001 laps, max radial error 1.76 m, 49.81-50.93 km/h, sideslip 16.85-22.83 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 12 +/- 0 ticks: 33 pulses, 2.000 laps, max radial error 1.95 m, 48.21-52.32 km/h, sideslip 19.05-22.77 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 13 +/- 0 ticks: 29 pulses, 2.000 laps, max radial error 1.86 m, 48.34-52.69 km/h, sideslip 17.43-22.90 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 14 +/- 0 ticks: 26 pulses, 2.000 laps, max radial error 1.91 m, 48.71-52.40 km/h, sideslip 18.31-22.59 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 15 +/- 0 ticks: 24 pulses, 2.000 laps, max radial error 1.16 m, 49.14-52.90 km/h, sideslip 16.22-22.80 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 16 +/- 0 ticks: 23 pulses, 2.000 laps, max radial error 1.24 m, 49.37-52.65 km/h, sideslip 17.36-22.84 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 17 +/- 0 ticks: 22 pulses, 2.000 laps, max radial error 0.56 m, 49.57-52.43 km/h, sideslip 17.09-22.84 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 18 +/- 0 ticks: 21 pulses, 2.000 laps, max radial error 0.73 m, 49.97-53.05 km/h, sideslip 15.37-22.64 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 19 +/- 0 ticks: 20 pulses, 2.000 laps, max radial error 0.50 m, 49.71-52.85 km/h, sideslip 16.42-22.68 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 20 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 1.10 m, 49.26-52.69 km/h, sideslip 16.33-23.35 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 21 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 0.99 m, 49.42-52.57 km/h, sideslip 16.17-23.50 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 22 +/- 0 ticks: 17 pulses, 2.001 laps, max radial error 1.29 m, 50.19-53.42 km/h, sideslip 14.11-23.42 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 23 +/- 0 ticks: 17 pulses, 2.001 laps, max radial error 1.94 m, 50.95-53.23 km/h, sideslip 14.44-22.68 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 14 +/- 3 ticks: 24 pulses, 2.000 laps, max radial error 1.03 m, 48.49-52.75 km/h, sideslip 16.88-22.84 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 16 +/- 3 ticks: 21 pulses, 2.000 laps, max radial error 0.86 m, 49.29-52.42 km/h, sideslip 16.66-22.86 deg PASS
+Keys CW TC off 24 m circle, W held, turn 36, tap 18 +/- 3 ticks: 20 pulses, 2.001 laps, max radial error 1.36 m, 49.19-52.73 km/h, sideslip 16.83-23.59 deg PASS
+Keys CW TC off 24 m circle, W held, turn 42, tap 14 +/- 3 ticks: 24 pulses, 2.000 laps, max radial error 0.99 m, 49.07-51.90 km/h, sideslip 16.88-23.14 deg PASS
+Keys CW TC off 24 m circle, W held, turn 42, tap 16 +/- 3 ticks: 21 pulses, 2.000 laps, max radial error 1.85 m, 50.80-51.39 km/h, sideslip 16.66-21.54 deg PASS
+Keys CW TC off 24 m circle, W held, turn 42, tap 18 +/- 3 ticks: 19 pulses, 2.001 laps, max radial error 1.76 m, 49.81-50.93 km/h, sideslip 16.85-22.83 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 12 +/- 0 ticks: 34 pulses, 2.001 laps, max radial error 1.55 m, 48.31-49.90 km/h, sideslip 19.27-22.65 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 13 +/- 0 ticks: 30 pulses, 2.001 laps, max radial error 1.52 m, 48.26-50.34 km/h, sideslip 18.96-22.92 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 14 +/- 0 ticks: 28 pulses, 2.001 laps, max radial error 1.31 m, 48.39-50.04 km/h, sideslip 18.28-22.99 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 15 +/- 0 ticks: 25 pulses, 2.000 laps, max radial error 1.17 m, 49.23-50.76 km/h, sideslip 17.57-22.56 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 16 +/- 0 ticks: 24 pulses, 2.000 laps, max radial error 1.52 m, 49.23-50.83 km/h, sideslip 17.27-22.91 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 17 +/- 0 ticks: 23 pulses, 2.000 laps, max radial error 0.90 m, 49.41-50.92 km/h, sideslip 17.13-22.95 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 18 +/- 0 ticks: 22 pulses, 2.001 laps, max radial error 1.24 m, 50.45-51.18 km/h, sideslip 16.60-21.57 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 19 +/- 0 ticks: 21 pulses, 2.000 laps, max radial error 1.33 m, 49.16-50.73 km/h, sideslip 16.61-22.97 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 20 +/- 0 ticks: 20 pulses, 2.000 laps, max radial error 0.92 m, 49.20-50.66 km/h, sideslip 16.65-23.32 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 21 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 1.70 m, 49.16-51.21 km/h, sideslip 16.48-23.45 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 22 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 1.66 m, 49.01-51.75 km/h, sideslip 15.84-23.32 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 23 +/- 0 ticks: 17 pulses, 2.000 laps, max radial error 1.43 m, 50.71-51.53 km/h, sideslip 15.16-23.40 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 14 +/- 3 ticks: 25 pulses, 2.000 laps, max radial error 0.89 m, 48.58-50.41 km/h, sideslip 17.17-23.03 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 16 +/- 3 ticks: 22 pulses, 2.001 laps, max radial error 0.85 m, 49.51-51.24 km/h, sideslip 16.64-22.64 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 28, tap 18 +/- 3 ticks: 19 pulses, 2.001 laps, max radial error 0.88 m, 49.75-50.49 km/h, sideslip 16.91-22.82 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 30, tap 14 +/- 3 ticks: 25 pulses, 2.000 laps, max radial error 1.63 m, 48.24-50.50 km/h, sideslip 16.97-23.03 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 30, tap 16 +/- 3 ticks: 23 pulses, 2.000 laps, max radial error 1.36 m, 48.73-51.19 km/h, sideslip 16.72-22.92 deg PASS
+Keys CCW TC on 24 m circle, W held, turn 30, tap 18 +/- 3 ticks: 22 pulses, 2.000 laps, max radial error 1.82 m, 48.17-50.95 km/h, sideslip 16.56-23.79 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 12 +/- 0 ticks: 34 pulses, 2.001 laps, max radial error 1.55 m, 48.31-49.90 km/h, sideslip 19.27-22.65 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 13 +/- 0 ticks: 30 pulses, 2.001 laps, max radial error 1.52 m, 48.26-50.34 km/h, sideslip 18.96-22.92 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 14 +/- 0 ticks: 28 pulses, 2.001 laps, max radial error 1.31 m, 48.39-50.04 km/h, sideslip 18.28-22.99 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 15 +/- 0 ticks: 25 pulses, 2.000 laps, max radial error 1.17 m, 49.23-50.76 km/h, sideslip 17.57-22.56 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 16 +/- 0 ticks: 24 pulses, 2.000 laps, max radial error 1.52 m, 49.23-50.83 km/h, sideslip 17.27-22.91 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 17 +/- 0 ticks: 23 pulses, 2.000 laps, max radial error 0.90 m, 49.41-50.92 km/h, sideslip 17.13-22.95 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 18 +/- 0 ticks: 22 pulses, 2.001 laps, max radial error 1.24 m, 50.45-51.18 km/h, sideslip 16.60-21.57 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 19 +/- 0 ticks: 21 pulses, 2.000 laps, max radial error 1.33 m, 49.16-50.73 km/h, sideslip 16.61-22.97 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 20 +/- 0 ticks: 20 pulses, 2.000 laps, max radial error 0.92 m, 49.20-50.66 km/h, sideslip 16.65-23.32 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 21 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 1.70 m, 49.16-51.21 km/h, sideslip 16.48-23.45 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 22 +/- 0 ticks: 19 pulses, 2.000 laps, max radial error 1.66 m, 49.01-51.75 km/h, sideslip 15.84-23.32 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 23 +/- 0 ticks: 17 pulses, 2.000 laps, max radial error 1.43 m, 50.71-51.53 km/h, sideslip 15.16-23.40 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 14 +/- 3 ticks: 25 pulses, 2.000 laps, max radial error 0.89 m, 48.58-50.41 km/h, sideslip 17.17-23.03 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 16 +/- 3 ticks: 22 pulses, 2.001 laps, max radial error 0.85 m, 49.51-51.24 km/h, sideslip 16.64-22.64 deg PASS
+Keys CW TC on 24 m circle, W held, turn 28, tap 18 +/- 3 ticks: 19 pulses, 2.001 laps, max radial error 0.88 m, 49.75-50.49 km/h, sideslip 16.91-22.82 deg PASS
+Keys CW TC on 24 m circle, W held, turn 30, tap 14 +/- 3 ticks: 25 pulses, 2.000 laps, max radial error 1.63 m, 48.24-50.50 km/h, sideslip 16.97-23.03 deg PASS
+Keys CW TC on 24 m circle, W held, turn 30, tap 16 +/- 3 ticks: 23 pulses, 2.000 laps, max radial error 1.36 m, 48.73-51.19 km/h, sideslip 16.72-22.92 deg PASS
+Keys CW TC on 24 m circle, W held, turn 30, tap 18 +/- 3 ticks: 22 pulses, 2.000 laps, max radial error 1.82 m, 48.17-50.95 km/h, sideslip 16.56-23.79 deg PASS
 0 failures

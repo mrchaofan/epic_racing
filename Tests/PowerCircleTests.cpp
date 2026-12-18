@@ -51,14 +51,15 @@ bool run(const Scenario& scenario,bool drift){
 
 // A second, keyboard-only route. Accelerate along the tangent to the
 // western 24 m yellow circle, tap into the bend, then pulse opposite
-// lock as needed. No analogue steering, throttle modulation or braking.
-bool keyCircle(double side,int interval,int entryLength=36,int jitter=0){
+// lock as needed. TC on requires a handbrake initiation.
+bool keyCircle(bool tc,double side,int interval,int entryLength,int jitter=0){
     constexpr double radius=24.,dt=1./120.;
     constexpr jd::Node centre{jd::driftPad.x-radius,jd::driftPad.y};
     jd::Sim car;
-    car.reset(centre.x-18.,centre.y-side*25.3,0.);
+    car.reset(centre.x-(tc?15.4:18.),centre.y-side*(tc?23.9:25.7),0.);
     car.absEnabled=true;
-    jd::Input keys{1.};
+    car.tc.enabled=tc;
+    auto keys=jd::Input::keys(true);
     int entry=-1,pulses=0,next=-1,reads=0;
     double previous=0.,laps=0.,error=0.,minSlide=180.,maxSlide=0.,slow=1000.,fast=0.;
     bool valid=true;
@@ -77,6 +78,7 @@ bool keyCircle(double side,int interval,int entryLength=36,int jitter=0){
             keys.steer=side*car.r>yawTarget?-side:0.;
             if(keys.steer==-side && !wasPressed)++pulses;
         }
+        keys.handbrake=tc && entry>=0 && step-entry<12?1.:0.;
         car.step(keys,dt);
         const double x=car.x-centre.x,y=car.y-centre.y;
         const double angle=std::atan2(y,x);
@@ -88,7 +90,7 @@ bool keyCircle(double side,int interval,int entryLength=36,int jitter=0){
             minSlide=std::min(minSlide,slide);maxSlide=std::max(maxSlide,slide);
             slow=std::min(slow,speed);fast=std::max(fast,speed);
             error=std::max(error,std::abs(std::hypot(x,y)-radius));
-            valid&=arc>0. && car.u>0. && side*car.r>0. && car.gear==1 &&
+            valid&=car.tc.enabled==tc && arc>0. && car.u>0. && side*car.r>0. && car.gear==1 &&
                     car.throttle==1. && car.brake==0. && car.handbrake==0. &&
                     (car.slip[2]+car.slip[3])*.5>.10 &&
                     (keys.steer==0. ? car.steer==0. : side*car.steer<0.);
@@ -96,8 +98,8 @@ bool keyCircle(double side,int interval,int entryLength=36,int jitter=0){
         previous=angle;
     }
     const bool pass=valid && laps>=2. && error<2. && minSlide>12. && maxSlide<27. && pulses>5;
-    std::printf("Keys %s 24 m circle, W held, turn %d, tap %d +/- %d ticks: %d pulses, %.3f laps, max radial error %.2f m, %.2f-%.2f km/h, sideslip %.2f-%.2f deg %s\n",
-        side>0.?"CW":"CCW",entryLength,interval,jitter,pulses,laps,error,slow,fast,minSlide,maxSlide,pass?"PASS":"FAIL");
+    std::printf("Keys %s TC %s 24 m circle, W held, turn %d, tap %d +/- %d ticks: %d pulses, %.3f laps, max radial error %.2f m, %.2f-%.2f km/h, sideslip %.2f-%.2f deg %s\n",
+        side>0.?"CW":"CCW",tc?"on":"off",entryLength,interval,jitter,pulses,laps,error,slow,fast,minSlide,maxSlide,pass?"PASS":"FAIL");
     return pass;
 }
 
@@ -118,13 +120,13 @@ int main(){
     int failed=0;
     for(bool drift:{true,false})for(const auto& scenario:cases)failed+=!run(scenario,drift);
     failed+=!run({"TC on",0.,1.,0.,0.,0,1,true},false);
-    std::puts("Keyboard: E46 from rest, ABS on, TC and ESC off. Score two laps after 4 s, including neutral intervals.");
+    std::puts("Keyboard: E46 from rest, ABS on, ESC off, TC off or TC on with a 100 ms handbrake tap. Score two laps after 4 s, including neutral intervals.");
     std::puts("Turn and tap times in ticks (12 ticks = 100 ms). Jitter changes both the input and observation timing.");
-    for(double side:{-1.,1.}){
+    for(bool tc:{false,true})for(double side:{-1.,1.}){
         // Include the original 100 ms pulse train through 192 ms.
-        for(int taps=12;taps<=23;++taps)failed+=!keyCircle(side,taps);
-        for(int entry:{36,42})for(int taps:{14,16,18})
-            failed+=!keyCircle(side,taps,entry,3);
+        for(int taps=12;taps<=23;++taps)failed+=!keyCircle(tc,side,taps,tc?28:36);
+        for(int entry:{tc?28:36,tc?30:42})for(int taps:{14,16,18})
+            failed+=!keyCircle(tc,side,taps,entry,3);
     }
     std::printf("%d failures\n",failed);
     return failed?1:0;

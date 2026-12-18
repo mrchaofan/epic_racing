@@ -4,30 +4,52 @@
 #include <cmath>
 #include <algorithm>
 
+namespace {
+constexpr int cornerTurn=118,cornerHold=54,cornerFinish=cornerTurn+390;
+}
+
 // Input replays start on the actual game map, using the same substep,
 // collision, tyre and drivetrain code as a player. No velocity/pose injection.
 void AJDDriver::BenchInput(double dt){
+    if(KeyCircleQA){Raw=KeyCircle.input();return;}
     if(CircleQA){Raw=Circle.input(Car,PowerSlideQA);return;}
     Raw={};
     if(Clock<1.5)return;
+    if(CornerQA){
+        // Same open-loop key sequence as the 45-degree case in CornerTests.
+        if(!Stage && Car.u*3.6<60.){Raw=jd::Input::keys(true);return;}
+        if(!Stage){Stage=1;KeyFrame=0;}
+        if(KeyFrame==cornerTurn){
+            BenchMark=-FMath::RadiansToDegrees(Car.beta);
+            UE_LOG(LogTemp,Display,TEXT("JD handling Corner reversal | slip %.2f deg | yaw %.2f deg/s"),
+                BenchMark,FMath::RadiansToDegrees(Car.r));
+        }
+        if(KeyFrame==cornerTurn+24)BenchDistance=FMath::RadiansToDegrees(Car.r);
+        if(KeyFrame>cornerTurn)MaxBeta=std::max(MaxBeta,-FMath::RadiansToDegrees(Car.steer));
+        Raw=jd::Input::keys(KeyFrame<cornerTurn,KeyFrame<cornerTurn?1.:KeyFrame<cornerTurn+cornerHold?-1.:0.);
+        Raw.handbrake=KeyFrame<18?1.:0.;
+        ++KeyFrame;
+        return;
+    }
     if(HighSpeedQA){
         // Accelerate north, then alternate short key taps and small stick
         // corrections. No feedback from the car's heading or position.
         if(!Stage && Car.u<200./3.6){
-            Raw.throttle=1.;
+            Raw=jd::Input::keys(true);
             // Read the last completed physics step. At launch the absolute
             // rear tread speed difference is more informative than a ratio.
             if(KeyFrame>0 && KeyFrame<=60){
                 LaunchStep=std::max(LaunchStep,std::abs(Car.tc.reduction-LaunchTrim));
                 LaunchTrim=Car.tc.reduction;
+                if(KeyFrame<=18)LaunchMean+=LaunchTrim/18.;
                 LaunchPeak=std::max(LaunchPeak,LaunchTrim);
                 const double tread=.5*(Car.omega[2]+Car.omega[3])*Car.setup.radius;
                 LaunchOverspeed=std::max(LaunchOverspeed,tread-Car.u);
                 if(KeyFrame==60){
-                    const bool pass=Car.throttle==1. && Car.brake==0. && LaunchPeak<.53 &&
-                        LaunchPeak>.2 && LaunchStep<.085 && LaunchOverspeed>1.9 && LaunchOverspeed<4.;
-                    UE_LOG(LogTemp,Display,TEXT("JD handling launch %s | first 0.5 s | peak trim %.2f%% | max step %.2f pp | tread overspeed %.2f m/s"),
-                        pass?TEXT("PASS"):TEXT("FAIL"),LaunchPeak*100.,LaunchStep*100.,LaunchOverspeed);
+                    const bool pass=Car.throttle==1. && Car.brake==0. && LaunchMean<.19 &&
+                        LaunchPeak>.2 && LaunchPeak<.50 && LaunchStep<.075 && LaunchOverspeed>5. && LaunchOverspeed<9.;
+                    UE_LOG(LogTemp,Display,TEXT("JD handling launch %s | first 150 ms mean %.2f%% | first 0.5 s | peak trim %.2f%% | max step %.2f pp | tread overspeed %.2f m/s"),
+                        pass?TEXT("PASS"):TEXT("FAIL"),LaunchMean*100.,LaunchPeak*100.,LaunchStep*100.,LaunchOverspeed);
                 }
             }
             ++KeyFrame;
@@ -84,7 +106,7 @@ void AJDDriver::BenchInput(double dt){
             ++KeyFrame;
         }
     }else if(DonutQA){
-        Raw.throttle=Raw.steer=1.;
+        Raw=jd::Input::keys(true,1.);
         const double rearSlip=.5*(Car.slip[2]+Car.slip[3]);
         MaxBeta=std::max(MaxBeta,std::abs(FMath::RadiansToDegrees(Car.beta)));
         if(Car.gear>0 && Car.brake==0. && std::hypot(Car.u,Car.v)<44./3.6 &&
@@ -104,6 +126,24 @@ void AJDDriver::BenchInput(double dt){
 }
 void AJDDriver::BenchView(){
     if(CircleQA){CircleView();return;}
+    if(CornerQA){
+        if(Stage==1 && KeyFrame>=cornerTurn+18){Shot(TEXT("CornerSlide"));Stage=2;}
+        if(Stage==2 && KeyFrame>=cornerFinish-90){Shot(TEXT("CornerExit"));Stage=3;}
+        if(!FinishedTest && (KeyFrame>=cornerFinish || Clock>16.)){
+            const double nose=FMath::RadiansToDegrees(Car.yaw);
+            const double course=FMath::RadiansToDegrees(Car.yaw+std::atan2(Car.v,Car.u));
+            const bool pass=Stage==3 && KeyFrame>=cornerFinish && !ImpactCount &&
+                Car.tc.enabled && Car.absEnabled && !Car.escEnabled && BenchMark>40. &&
+                MaxBeta>40. && std::abs(BenchDistance)<50. && Car.u*3.6>15. &&
+                std::abs(nose-90.)<10. && std::abs(course-90.)<10. &&
+                std::abs(FMath::RadiansToDegrees(Car.beta))<2. && std::abs(FMath::RadiansToDegrees(Car.r))<3.;
+            UE_LOG(LogTemp,Display,TEXT("JD handling Corner %s | peak opposite lock %.2f deg | yaw at 200 ms %.2f deg/s | exit nose %.2f deg | course %.2f deg | %.2f km/h | impacts %d"),
+                pass?TEXT("PASS"):TEXT("FAIL"),MaxBeta,BenchDistance,nose,course,Car.u*3.6,ImpactCount);
+            FinishedTest=true;
+            UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
+        }
+        return;
+    }
     if(HighSpeedQA){
         if(Stage==1 && KeyFrame>24 && !BenchTime){BenchTime=Clock;Shot(TEXT("HighSpeed"));}
         if(!FinishedTest && (Stage==3 || Clock>34.)){
@@ -143,12 +183,13 @@ void AJDDriver::BenchView(){
             std::abs(Car.beta)<.02 && Effects.SmokeCount>0 && Tracks.Deposited[2]>6.;
     }else if(DonutQA){
         name=TEXT("Donut");eye={-810.,-680.,465.};aim={2.,0.,25.};fov=62.;
-        // With TC enabled the launch should rotate briefly before the
-        // controller reins in sustained wheelspin. Full donuts use TC off.
-        const double captureAngle=Car.tc.enabled?40.:360.;
-        if(!Stage && BenchMark>=captureAngle){Stage=1;picture=name;}
+        if(!Stage && (Car.tc.enabled?Clock>6.:BenchMark>=360.)){Stage=1;picture=name;}
         done=Clock>14.5;
-        pass=Stage==1 && (Car.tc.enabled?BenchMark<180.:BenchMark>720.) && Effects.SmokeCount>30;
+        // With TC and no handbrake this same launch should stay on
+        // the road calibration, even with both keys pinned.
+        pass=Stage==1 && (Car.tc.enabled ?
+            BenchMark==0. && MaxBeta<16. && Car.u>6. && Car.tc.reduction>.1 :
+            BenchMark>720. && Effects.SmokeCount>30);
     }else if(BurnQA){
         name=TEXT("Burnout");eye={353.,-598.,105.};aim={-91.,0.,67.};fov=58.;
         if(!Stage && Clock>2.65){picture=name;Stage=1;}
@@ -168,7 +209,7 @@ void AJDDriver::BenchView(){
         if(BrakeQA)UE_LOG(LogTemp,Display,TEXT("JD handling ABS | release %.3f s, locked steps above 3 m/s %d"),SlideDuration,KeyFrame);
         if(SkidQA)UE_LOG(LogTemp,Display,TEXT("JD handling drift exit | opposite yaw %.2f deg/s | settled beta %.2f deg"),
             BenchDistance,FMath::RadiansToDegrees(Car.beta));
-        if(DonutQA)UE_LOG(LogTemp,Display,TEXT("JD handling donut | continuous %.1f deg, service brake %.2f"),BenchMark,Car.brake);
+        if(DonutQA)UE_LOG(LogTemp,Display,TEXT("JD handling donut | TC %d | continuous %.1f deg, service brake %.2f"),int(Car.tc.enabled),BenchMark,Car.brake);
         UE_LOG(LogTemp,Display,TEXT("JD handling %s %s | tyre m %.1f/%.1f/%.1f/%.1f | smoke %d dust %d | slide %.3fs beta %.1f deg | impacts %d"),
             name,pass && done && !ImpactCount?TEXT("PASS"):TEXT("FAIL"),Tracks.Deposited[0],Tracks.Deposited[1],Tracks.Deposited[2],Tracks.Deposited[3],
             Effects.SmokeCount,Effects.DustCount,SlideDuration,MaxBeta,ImpactCount);
@@ -178,33 +219,47 @@ void AJDDriver::BenchView(){
 }
 
 void AJDDriver::CircleView(){
-    const FString name=PowerSlideQA?TEXT("PowerCircle"):TEXT("GripCircle");
-    const auto& run=Circle;
-    if(!Stage && run.laps>.15){
+    const FString name=KeyCircleQA?TEXT("KeyCircle"):PowerSlideQA?TEXT("PowerCircle"):TEXT("GripCircle");
+    const double laps=KeyCircleQA?KeyCircle.laps:Circle.laps;
+    if(!Stage && laps>.15){
         Shot(name+TEXT("Drive"));Stage=1;
     }
-    if(run.laps>.35 && run.laps<.65){
+    if(laps>.35 && laps<.65){
         Clean=true;
         const auto body=GetActorTransform();
         const FVector eye=body.TransformPosition(FVector(725.,-564.,191.));
         const FVector target=body.TransformPosition(FVector(-37.,0.,73.));
         Lens->SetWorldLocationAndRotation(eye,(target-eye).Rotation());
         Lens->SetFieldOfView(55.f);
-        if(Stage==1 && run.laps>.5){Shot(name+TEXT("Slide"));Stage=2;}
-    }else if(run.laps>1.6){
+        if(Stage==1 && laps>.5){Shot(name+TEXT("Slide"));Stage=2;}
+    }else if(laps>1.6){
         Clean=true;
-        const FVector centre(jd::driftPad.x*100.,jd::driftPad.y*100.,0.);
-        const FVector eye=centre+FVector(0.,6900.,11500.);
+        const auto origin=KeyCircleQA?KeyCircle.centre:jd::driftPad;
+        const FVector centre(origin.x*100.,origin.y*100.,0.);
+        const FVector eye=centre+FVector(0.,6900.,11500.)*(KeyCircleQA?24./54.:1.);
         Lens->SetWorldLocationAndRotation(eye,(centre-eye).Rotation());
         Lens->SetFieldOfView(82.f);
-        if(Stage==2 && run.laps>1.92){Shot(name+TEXT("Line"));Stage=3;}
+        if(Stage==2 && laps>1.92){Shot(name+TEXT("Line"));Stage=3;}
     }else Clean=false;
-    if(!FinishedTest && (run.laps>=2. || run.time>=65.)){
-        const bool ok=run.passed(PowerSlideQA) && !ImpactCount && Stage==3;
-        UE_LOG(LogTemp,Display,TEXT("JD circle %s %s | %.3f laps | %.2f s | speed %.2f..%.2f km/h | beta %.2f..%.2f deg | rear slip %.1f..%.1f pct | pedal %.1f..%.1f pct | max error %.3f m | impacts %d"),
-            *name,ok?TEXT("PASS"):TEXT("FAIL"),run.laps,run.time,run.minSpeed,run.maxSpeed,run.minSlide,
+    if(FinishedTest)return;
+    if(KeyCircleQA){
+        const auto& run=KeyCircle;
+        if(run.steps<run.finish)return;
+        const bool ok=run.passed() && run.trim.high>0. && !ImpactCount && Stage==3;
+        UE_LOG(LogTemp,Display,TEXT("JD circle KeyCircle %s | TC %d ESC %d ABS %d | entry %.2f km/h at tick %d | launch trim %.2f pct | entry trim %.2f pct | handbrake %d ticks | W %d/%d | 4-30 s pedal %.1f..%.1f mean %.1f pct | %d powered release ticks | %.3f laps | speed %.2f..%.2f km/h | radius %.2f..%.2f m | beta %.2f..%.2f deg | rear slip %.2f..%.2f pct | TC trim %.2f..%.2f pct | impacts %d"),
+            ok?TEXT("PASS"):TEXT("FAIL"),int(Car.tc.enabled),int(Car.escEnabled),int(Car.absEnabled),
+            run.entrySpeed,run.entry,100.*run.launchTrim,100.*run.entryTrim,
+            run.handTicks,run.gasTicks,run.gasPeriod,run.pedal.low,run.pedal.high,run.pedalSum/(run.finish-run.score),run.releases,
+            laps,run.speed.low,run.speed.high,run.radius.low,run.radius.high,
+            run.slide.low,run.slide.high,run.rear.low,run.rear.high,run.trim.low,run.trim.high,ImpactCount);
+    }else{
+        const auto& run=Circle;
+        if(run.laps<2. && run.time<65.)return;
+        const bool ok=run.passed(PowerSlideQA) && Car.tc.enabled!=PowerSlideQA && !ImpactCount && Stage==3;
+        UE_LOG(LogTemp,Display,TEXT("JD circle %s %s | TC %d | %.3f laps | %.2f s | speed %.2f..%.2f km/h | beta %.2f..%.2f deg | rear slip %.1f..%.1f pct | pedal %.1f..%.1f pct | max error %.3f m | impacts %d"),
+            *name,ok?TEXT("PASS"):TEXT("FAIL"),int(Car.tc.enabled),run.laps,run.time,run.minSpeed,run.maxSpeed,run.minSlide,
             run.maxSlide,100.*run.minRearSlip,100.*run.maxRearSlip,100.*run.minPedal,100.*run.maxPedal,run.maxError,ImpactCount);
-        FinishedTest=true;
-        UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
     }
+    FinishedTest=true;
+    UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);
 }

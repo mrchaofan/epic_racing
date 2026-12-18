@@ -20,20 +20,21 @@
 
 ## 试车
 
-- **转向**　A / D 和左摇杆即时控制前轮。车速越高，直线微调的舵角越小。侧滑时左右可用舵角一起增大，取消反打方向的额外增益。松手时前轮当步回正，车身按惯性和轮胎受力继续运动。[高速与反打测试](Docs/HighSpeedCheck.txt)
-- **刹车和倒车**　行驶时按住 S 制动。全力踩下时主缸约 40 毫秒建压。E46 在干地开启 ABS 从 100 km/h 等速滚动刹停，距离约 31.2 米。停稳后松开 S 与油门，再按住 S 倒车。手柄按住 LB 选择倒挡，再用 RT 给油。按 W 或松开 LB 后按 RT 可切回前进挡。仪表的 R 代表倒挡。
+- **转向**　高速微调时短按 A / D 或轻推左摇杆。过弯时按住 A 或 D，或加大摇杆行程，可获得更大的舵角。A、D 同按时后按的方向优先，松开后恢复仍按住的方向。侧滑较大时左右可用舵角同时增大，反打由你控制。
+- **油门**　前进时按 W，油门立即上升，按住约 0.2 秒到满油。松开后立即回落，连续点按能维持部分动力。松开 W 同时踩刹车或拉手刹，会立即清掉余量。手柄 RT 保留原始行程。
+- **刹车和倒车**　松开 W，按住 S 刹停后自动倒车。倒车时松开 S，按住 W 会逐渐刹停再前进。两种换向都无需重新按键。仪表的 R 代表倒挡。全力制动时主缸约 40 毫秒建压。E46 在干地开启 ABS 从 100 km/h 等速滚动刹停，距离约 31.2 米。
 - **同时踩踏板**　W 和 S 可以同时使用。发动机输出驱动力，前后轮制动器同时施加制动力。
-- **驾驶辅助**　TC 与 ABS 默认开启，ESC 默认关闭。TC 在起步时允许驱动轮短暂空转，随车速上升逐步收紧。按 J、K、L 分别切换 TC、ESC、ABS。按下手柄左摇杆可以循环 TC 和 ESC 的组合。仪表绿灯表示已开启，黄灯表示正在介入。[起步限扭对比](Docs/Traction-launch.png) · [制动曲线与实车对比](Docs/Braking-data.md)
+- **驾驶辅助**　TC 与 ABS 默认开启，ESC 默认关闭。TC 通过限扭和单轮制动抑制驱动轮空转。开着 TC 带油过慢弯时，驱动轮仍能轻微打滑。想稳住走线，入弯前松油，出弯再加速。按 J、K、L 分别切换 TC、ESC、ABS。按下手柄左摇杆可以循环 TC 和 ESC 的组合。仪表绿灯表示已开启，黄灯表示正在介入。[起步限扭对比](Docs/Traction-launch.png) · [制动曲线与实车对比](Docs/Braking-data.md)
 - **暂停菜单**　按 Esc 或手柄 Menu 打开，选择「继续游戏」恢复，或在菜单内选择「退出游戏」。方向键或十字键移动选项，F、Enter 或手柄 X 确认。F2 打开菜单并选中 ABS。
 - **返回集结中心**　在暂停菜单内选「返回集结中心」或直接按 Home，回到三里屯。当前比赛、导航和追缉会结束，车身与机械损伤修复，保留积分、改装及个人纪录。
-- **甜甜圈**　E46 关闭 TC 与 ESC 后，从静止按住 W+A 或 W+D 即可。[练习场实机图](Captures/Packaged/Donut.png)
+- **甜甜圈**　用 E46 关闭 TC 和 ESC，在空地从静止按住 W+A 或 W+D 即可。[练习场实机图](Captures/Packaged/Donut.png)
 - **镜头**　默认追车视角，车速升高时镜头逐步拉远，视场变宽。按 C 或手柄 Y 可切换远跟和车头视角。
 - **环视**　驾驶中按住 ← 或 → 查看左右车身，↓ 从车头向后看，↑ 从车尾向前看。组合两键看斜角，松开回到所选镜头。菜单里方向键负责选择。
 
 | 操作 | 键盘 | Xbox 布局手柄 |
 |---|---|---|
 | 油门、刹车、转向 | W、S、A / D | RT、LT、左摇杆 |
-| 倒车 | 停稳后重新按住 S | 按住 LB，再用 RT 给油 |
+| 换向 | 按住 S 刹停后倒车，按住 W 刹停后前进 | 按住 LB 并用 RT 倒车，松开 LB 后按 RT 前进 |
 | 手刹 | 空格 | A |
 | TC、ESC、ABS | J、K、L | 在暂停菜单切换，按左摇杆循环 TC 和 ESC |
 | 车身环视 | 按住方向键 | 十字键 |
@@ -55,11 +56,15 @@
 
 在三里屯按 **G** 选 E46。按 **M** 选「漂移练习场」，按 **F** 导航。先沿外侧白色虚线跑一圈，熟悉半径，再练动力漂移。按 **T** 可看油门、舵角和轮胎滑移。
 
-- **抓地走线**　TC 可以保持开启。沿半径 54 米的白圈，以约 72 km/h 入弯，用少量油门稳住车速，方向保持朝弯内。
+- **抓地走线**　保持 TC 开启，入弯前松油，沿半径 54 米的白圈以约 72 km/h 入弯，再轻给油稳住车速。入弯过快仍会超出轮胎抓地极限。
 - **手柄漂移**　关掉 TC 和 ESC，沿白圈在二挡约 70 km/h 入弯，油门约 45%。车尾甩开后把摇杆推向反方向约七成，稳定后将油门慢慢收至约三分之一。车尾开始回正时跟着减小反打。如果已经升到三挡，起漂需要再多给些油。
-- **键盘漂移**　关闭 TC 和 ESC，先从西侧半径 24 米的黄圈练起。沿切线按住 W 到约 44 km/h，右弯按 D 约 0.3 秒后松开方向，等车尾甩开再短点 A，每次约 0.15 秒。试着每秒点一次，再根据车尾动作调整。左弯互换 A 和 D。
+- **开 TC 起漂**　E46 以约 44 km/h 沿西侧黄圈切线入弯。右弯保持 W，按 D 约 0.23 秒，开始转向时同时轻点空格约 0.1 秒。松开手刹和方向，车尾甩开后点 A 反打。左弯互换 A 和 D。
+- **关 TC 起漂**　按 J 关闭 TC，保持 ESC 关闭。约 44 km/h 时按住 W，向弯内打约 0.3 秒方向，等车尾滑出后反打，省去手刹。
+- **低速控车**　关 TC 后从静止按住 W 和 A 或 D 可以画甜甜圈。漂移时短按反方向键微调，保持 W 让车尾继续转，松 W 让后轮恢复抓地。想收住车尾，松油时配合短暂反打，旋转放慢后松方向。
+- **直角弯救车**　车尾甩得太快时，松油、松手刹并朝弯外反打。右弯按 A，左弯按 D。车头旋转明显放慢时回正，等车身跟上出弯方向再给油。
+- **维持定圆**　车尾开始滑动后，试着每秒点 W 四次，每次约 0.1 秒，反方向键约每秒点一次，每次约 0.15 秒。车尾甩得快就提早反打并收油，车身回正时减少反打。要缩小圈，缩短给油时间并用更短、更频繁的反打。要放大圈，增加给油时间并配合更长的反打。
 
-[漂移与走线实机对照](Docs/CircleComparison.jpg) · [双圈测试与限制](Docs/Validation.md#动力漂移与抓地走线) · [固定节奏输入测试](Docs/HeldCircleCheck.txt)
+[开 TC 的键盘定圆实机图](Docs/KeyCircle.jpg) · [漂移与走线实机对照](Docs/CircleComparison.jpg) · [双圈测试与限制](Docs/Validation.md#动力漂移与抓地走线) · [固定节奏输入测试](Docs/HeldCircleCheck.txt)
 
 ## 比赛和追逐
 
@@ -81,7 +86,7 @@
 
 ### 按键来源
 
-按 [《极品飞车 不羁》PC 键位表](https://www.gamepressure.com/need-for-speed-unbound/controls/zf10707)的图标核对了 WASD、方向键、空格、C、M、H。另参考 [EA 的操作与辅助说明](https://www.ea.com/able/resources/need-for-speed-unbound)。[2005 版最高通缉](https://www.3h3.com/gl/80.html)默认用方向键行驶，[2012 版](https://www.gamepressure.com/needforspeedmostwanted2012/pc/zf4470)采用 A/D 加减速，左右键转向。这里采用较新的驾驶与环视布局，保留本项目的 F 确认、X 取消，以及手柄 LB 选择倒挡。S 必须重新按下才倒车是本项目的操作约定。
+按 [《极品飞车 不羁》PC 键位表](https://www.gamepressure.com/need-for-speed-unbound/controls/zf10707)的图标核对了 WASD、方向键、空格、C、M、H。另参考 [EA 的操作与辅助说明](https://www.ea.com/able/resources/need-for-speed-unbound)。[2005 版最高通缉](https://www.3h3.com/gl/80.html)默认用方向键行驶，[2012 版](https://www.gamepressure.com/needforspeedmostwanted2012/pc/zf4470)采用 A/D 加减速，左右键转向。这里采用较新的驾驶与环视布局，保留本项目的 F 确认、X 取消，以及手柄 LB 选择倒挡。
 
 首次启动后，车型和已装外观、积分、个人最佳、震动和驾驶辅助设置使用 UE SaveGame 槽 JingDrive_01。中断赛事不续跑，重新启动回到三里屯。程序包和编辑器各自存档。改键见 [DefaultInput.ini](Config/DefaultInput.ini) 的 JingDrive.Bindings，修改源配置后重建包生效。运行包也可在用户 Saved/Config/Mac/Input.ini 同一节覆盖。没有游戏内改键页。
 
@@ -102,10 +107,16 @@ macOS 与 Windows 应用图标使用同一张[原图](Build/ApplicationIcon.png)
 
 ```bash
 ./Scripts/test-drive.sh
+./Scripts/test-keyboard-drive.sh
 ./Scripts/test-high-speed.sh
+./Scripts/test-corner.sh
+./Scripts/test-drift-control.sh
 ./Scripts/test-power-circle.sh
 ./Scripts/test-held-circle.sh
 ./Scripts/test-street-brake.sh
+./Scripts/check-package.sh corner
+./Scripts/check-package.sh keycircle
+./Scripts/check-package.sh donutsport
 ./Scripts/check-package.sh powercircle
 ./Scripts/check-package.sh gripcircle
 ./Scripts/check-package.sh title

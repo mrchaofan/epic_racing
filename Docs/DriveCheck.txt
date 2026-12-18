@@ -15,24 +15,24 @@ Lotus Elise S2                  6.700    39.50     5.81   -11.67        0.59    
 
 input    kph  max_deg   @.1s_deg   @.5s_deg  center_1s_deg   beta_deg   yaw_deg_s   ax_m/s2  ay_m/s2
 keys      30    18.74      18.67      20.61          0.000       6.69      55.93     -0.67     8.48
-keys      80     4.49       4.49       5.70          0.000      -2.49      31.97     -0.23    10.33
-keys     140     0.79       0.79       2.25          0.000      -2.26      18.97     -0.31     8.68
+keys      80     4.49       4.49       5.71          0.000      -2.49      31.99     -0.23    10.33
+keys     140     0.79       0.79       4.53          0.000      -3.66      28.47     -0.52    10.52
 pad       30    18.74      18.74      20.61          0.000       6.69      55.92     -0.67     8.48
-pad       80     5.68       5.68       5.71          0.000      -2.90      32.46     -0.23    10.50
-pad      140     2.13       2.13       2.79          0.000      -3.06      19.76     -0.37     9.91
+pad       80     5.69       5.69       5.72          0.000      -2.91      32.49     -0.23    10.50
+pad      140     3.96       3.96       6.10          0.000      -5.78      26.07     -0.56    10.28
 
 steady circle / lift / exit      kph   radius_m  beta_deg yaw_deg_s   ax_m/s2   ay_m/s2  front_load_N
 circle 10s                     55.31     54.49     0.269     16.15     -0.03      4.33     6783.26
 lift turn .75s                 53.29     42.24     0.379     20.08     -0.79      5.23     6957.58
-exit 2s                        89.97    296.95    -0.378      4.82      4.91      2.03     5665.09
+exit 2s                        89.97    290.22    -0.384      4.93      4.91      2.07     5665.30
 
-slalom 4x2s min/max yaw rate -20.03 / 20.81 deg/s, peak |beta| 1.047 deg
-fixed input tick replay  24 FPS simulator  x= 101.324  y=  30.892  delta=0.000000000 m
-fixed input tick replay  30 FPS simulator  x= 101.324  y=  30.892  delta=0.000000000 m
-fixed input tick replay  60 FPS simulator  x= 101.324  y=  30.892  delta=0.000000000 m
-fixed input tick replay  90 FPS simulator  x= 101.324  y=  30.892  delta=0.000000000 m
-fixed input tick replay 120 FPS simulator  x= 101.324  y=  30.892  delta=0.000000000 m
-fixed input tick replay 144 FPS simulator  x= 101.324  y=  30.892  delta=0.000000000 m
+slalom 4x2s min/max yaw rate -20.03 / 20.81 deg/s, peak |beta| 1.050 deg
+fixed input tick replay  24 FPS simulator  x= 104.347  y=  33.482  delta=0.000000000 m
+fixed input tick replay  30 FPS simulator  x= 104.347  y=  33.482  delta=0.000000000 m
+fixed input tick replay  60 FPS simulator  x= 104.347  y=  33.482  delta=0.000000000 m
+fixed input tick replay  90 FPS simulator  x= 104.347  y=  33.482  delta=0.000000000 m
+fixed input tick replay 120 FPS simulator  x= 104.347  y=  33.482  delta=0.000000000 m
+fixed input tick replay 144 FPS simulator  x= 104.347  y=  33.482  delta=0.000000000 m
 
 E46: first step at 100 km/h to rest, 12-24 m/s sampling window
 input   distance_m   time_s   avg_ax  mean_FL_brake_slip
@@ -47,33 +47,49 @@ ABS speed, distance, deceleration and pressure traces match at fixed 120 Hz acro
 W+S immediate pedals, 40 ms pressure rise, sustained brake after W release and same-tick vent PASS
 Moving direction selection D: 1.633 s to change direction, no service brake torque
 Moving direction selection R: 2.133 s to change direction, no service brake torque
-TC launch car  0 | first 150 ms mean 24.4% | first 500 ms peak 48.0%, step  7.1 pp, variation  57.0 pp, tread overspeed 3.06 m/s
-TC launch car  1 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
-TC launch car  2 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
-TC launch car  3 | first 150 ms mean  0.0% | first 500 ms peak 34.8%, step  2.6 pp, variation  34.8 pp, tread overspeed 2.87 m/s
-TC launch car  4 | first 150 ms mean  2.1% | first 500 ms peak 37.2%, step  3.6 pp, variation  37.2 pp, tread overspeed 2.89 m/s
-TC launch car  5 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.23 m/s
-TC launch car  6 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.11 m/s
-TC launch car  7 | first 150 ms mean 23.2% | first 500 ms peak 47.7%, step  7.8 pp, variation  59.2 pp, tread overspeed 2.79 m/s
-TC launch car  8 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.11 m/s
-TC launch car  9 | first 150 ms mean 21.5% | first 500 ms peak 55.4%, step  7.0 pp, variation  55.4 pp, tread overspeed 3.49 m/s
-TC launch car 10 | first 150 ms mean 49.0% | first 500 ms peak 78.0%, step 11.5 pp, variation  92.4 pp, tread overspeed 8.03 m/s
-TC launch car 11 | first 150 ms mean  0.0% | first 500 ms peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.10 m/s
-TC drive scale: speed, slip, throttle and wheel speed joins, max one-sided slope difference 1.4e-07 PASS
-TC E46 dry launch at 0.25 s: slip 1.387, reduction 43.3%
-TC car 0 grip 1.00 D: slip integral 6.896 -> 1.327, peak trim 50.3%
-TC car 0 grip 1.00 R: slip integral 11.690 -> 1.694, peak trim 54.2%
-TC car 0 grip 0.64 D: slip integral 12.303 -> 2.159, peak trim 74.7%
-TC car 0 grip 0.64 R: slip integral 17.740 -> 2.292, peak trim 73.2%
+Keyboard W: full in 200 ms, 100 ms on / 150 ms off pedal 32.1..75.2% mean 54.1%, lift to zero 208 ms after last press, TC on/off and physical replay PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 0 ms, peak sideslip 1.77 deg, peak rear slip 10.77% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 200 ms, peak sideslip 1.15 deg, peak rear slip 17.89% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 400 ms, peak sideslip 2.66 deg, peak rear slip 17.89% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 750 ms, lift after 750 ms, peak sideslip 4.73 deg, peak rear slip 17.89% PASS
+TC grip from 44 km/h left: BMW M3 GTR E46, turn 1500 ms, lift after 1500 ms, peak sideslip 8.50 deg, peak rear slip 17.89% PASS
+TC grip from 44 km/h left: Mazda RX-7 FD, turn 750 ms, lift after 750 ms, peak sideslip 7.31 deg, peak rear slip 17.55% PASS
+TC grip from 44 km/h left: Lotus Elise S2, turn 1500 ms, lift after 1500 ms, peak sideslip 7.72 deg, peak rear slip 11.99% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 0 ms, peak sideslip 1.77 deg, peak rear slip 10.77% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 200 ms, peak sideslip 1.15 deg, peak rear slip 17.89% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 400 ms, peak sideslip 2.66 deg, peak rear slip 17.89% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 750 ms, lift after 750 ms, peak sideslip 4.73 deg, peak rear slip 17.89% PASS
+TC grip from 44 km/h right: BMW M3 GTR E46, turn 1500 ms, lift after 1500 ms, peak sideslip 8.50 deg, peak rear slip 17.89% PASS
+TC grip from 44 km/h right: Mazda RX-7 FD, turn 750 ms, lift after 750 ms, peak sideslip 7.31 deg, peak rear slip 17.55% PASS
+TC grip from 44 km/h right: Lotus Elise S2, turn 1500 ms, lift after 1500 ms, peak sideslip 7.72 deg, peak rear slip 11.99% PASS
+TC launch car  0 | first 150 ms mean 15.9% | first 500 ms mean 36.4%, peak 52.0%, step  6.6 pp, variation  58.6 pp, tread overspeed 5.06 m/s
+TC launch car  1 | first 150 ms mean  0.0% | first 500 ms mean  0.0%, peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
+TC launch car  2 | first 150 ms mean  0.0% | first 500 ms mean  0.0%, peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.12 m/s
+TC launch car  3 | first 150 ms mean  0.0% | first 500 ms mean 13.7%, peak 36.2%, step  2.6 pp, variation  36.2 pp, tread overspeed 5.01 m/s
+TC launch car  4 | first 150 ms mean  0.0% | first 500 ms mean 18.6%, peak 37.6%, step  3.2 pp, variation  37.6 pp, tread overspeed 5.02 m/s
+TC launch car  5 | first 150 ms mean  0.0% | first 500 ms mean  0.0%, peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.23 m/s
+TC launch car  6 | first 150 ms mean  0.0% | first 500 ms mean  0.0%, peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.11 m/s
+TC launch car  7 | first 150 ms mean 15.8% | first 500 ms mean 32.2%, peak 45.6%, step  7.2 pp, variation  55.4 pp, tread overspeed 4.69 m/s
+TC launch car  8 | first 150 ms mean  0.0% | first 500 ms mean  0.0%, peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.11 m/s
+TC launch car  9 | first 150 ms mean 13.4% | first 500 ms mean 41.2%, peak 56.8%, step  6.9 pp, variation  56.8 pp, tread overspeed 5.54 m/s
+TC launch car 10 | first 150 ms mean 44.7% | first 500 ms mean 64.4%, peak 79.2%, step 11.5 pp, variation  95.3 pp, tread overspeed 10.27 m/s
+TC launch car 11 | first 150 ms mean  0.0% | first 500 ms mean  0.0%, peak  0.0%, step  0.0 pp, variation   0.0 pp, tread overspeed 0.10 m/s
+TC drive scale: hold time, speed, lateral and longitudinal slip, throttle and wheel speed joins, max one-sided slope difference 1.4e-07 PASS
+TC E46 dry launch at 0.25 s: slip 2.455, reduction 43.5%
+TC car 0 grip 1.00 D: slip integral 6.896 -> 1.737, peak trim 55.2%
+TC car 0 grip 1.00 R: slip integral 11.690 -> 2.301, peak trim 57.1%
+TC car 0 grip 0.64 D: slip integral 12.303 -> 3.061, peak trim 72.9%
+TC car 0 grip 0.64 R: slip integral 17.740 -> 3.450, peak trim 72.5%
 TC car 1 grip 1.00 D: slip integral 0.190 -> 0.190, peak trim 0.0%
-TC car 1 grip 1.00 R: slip integral 6.827 -> 1.410, peak trim 44.3%
-TC car 1 grip 0.64 D: slip integral 7.495 -> 1.435, peak trim 55.5%
-TC car 1 grip 0.64 R: slip integral 12.085 -> 2.230, peak trim 64.0%
-TC car 9 grip 1.00 D: slip integral 6.820 -> 1.494, peak trim 59.6%
-TC car 9 grip 1.00 R: slip integral 4.083 -> 0.851, peak trim 41.9%
-TC car 9 grip 0.64 D: slip integral 10.636 -> 2.170, peak trim 73.2%
-TC car 9 grip 0.64 R: slip integral 8.986 -> 1.842, peak trim 66.4%
+TC car 1 grip 1.00 R: slip integral 6.827 -> 1.709, peak trim 50.0%
+TC car 1 grip 0.64 D: slip integral 7.495 -> 1.825, peak trim 60.7%
+TC car 1 grip 0.64 R: slip integral 12.085 -> 3.134, peak trim 69.3%
+TC car 9 grip 1.00 D: slip integral 6.820 -> 1.953, peak trim 62.8%
+TC car 9 grip 1.00 R: slip integral 4.083 -> 1.110, peak trim 45.6%
+TC car 9 grip 0.64 D: slip integral 10.636 -> 3.040, peak trim 75.4%
+TC car 9 grip 0.64 R: slip integral 8.986 -> 2.485, peak trim 69.2%
 TC matched wheel states are symmetric in D/R; opposite rolling wheels do not cut torque
+TC launch history, grip turn, handbrake with and without lock, grip recovery and overspin protection PASS
 120 km/h full throttle, grip .32, car 0: uncontrolled 0.243, TC 0.082, consecutive >15% 0.000 s
 120 km/h full throttle, grip .32, car 1: uncontrolled 0.337, TC 0.080, consecutive >15% 0.000 s
 120 km/h full throttle, grip .32, car 9: uncontrolled 0.447, TC 0.084, consecutive >15% 0.000 s
@@ -83,27 +99,27 @@ TC matched wheel states are symmetric in D/R; opposite rolling wheels do not cut
 E46 part lift left: first gear, min rear slip 0.278, min thrust 3013 N
 E46 part lift right: first gear, min rear slip 0.278, min thrust 3013 N
 E46 part lift: straight and grip bends shift 1->2, powered slides hold 1 PASS
-ESC R left: first wheel 0, peak 414.5 N m, yaw 59.84 -> 56.90 deg/s
-ESC R right: first wheel 1, peak 414.5 N m, yaw 59.84 -> 56.90 deg/s
-ESC D left: first wheel 1, peak 696.1 N m, yaw 58.59 -> 51.89 deg/s
-ESC D right: first wheel 0, peak 696.1 N m, yaw 58.59 -> 51.89 deg/s
-E46 donut keys left  TC off  : 1053.1 consecutive degrees of powered oversteer
-E46 donut keys right TC off  : 1053.1 consecutive degrees of powered oversteer
-E46 donut pad  left  TC off  : 1053.1 consecutive degrees of powered oversteer
-E46 donut pad  right TC off  : 1053.1 consecutive degrees of powered oversteer
-E46 donut keys left  TC sport: 87.5 consecutive degrees of powered oversteer
-E46 donut keys right TC sport: 87.5 consecutive degrees of powered oversteer
-E46 donut pad  left  TC sport: 87.5 consecutive degrees of powered oversteer
-E46 donut pad  right TC sport: 87.5 consecutive degrees of powered oversteer
+ESC R left: first wheel 0, peak 414.5 N m, yaw 59.85 -> 56.90 deg/s
+ESC R right: first wheel 1, peak 414.5 N m, yaw 59.85 -> 56.90 deg/s
+ESC D left: first wheel 1, peak 696.5 N m, yaw 36.67 -> 30.08 deg/s
+ESC D right: first wheel 0, peak 696.5 N m, yaw 36.67 -> 30.08 deg/s
+E46 donut keys left  TC off  : 1100.4 consecutive degrees of powered oversteer
+E46 donut keys right TC off  : 1100.4 consecutive degrees of powered oversteer
+E46 donut pad  left  TC off  : 1103.8 consecutive degrees of powered oversteer
+E46 donut pad  right TC off  : 1103.8 consecutive degrees of powered oversteer
+E46 donut keys left  TC sport: 0.0 consecutive degrees of powered oversteer
+E46 donut keys right TC sport: 0.0 consecutive degrees of powered oversteer
+E46 donut pad  left  TC sport: 0.0 consecutive degrees of powered oversteer
+E46 donut pad  right TC sport: 0.0 consecutive degrees of powered oversteer
 
 E46, sustained analogue drift and fixed keyboard recovery, no handbrake
-keys left  slide 0.250 s  peak beta 25.79 deg  reverse yaw -0.53 deg/s  large reversals 0  exit beta 0.00 deg
-keys right  slide 0.250 s  peak beta 25.79 deg  reverse yaw -0.53 deg/s  large reversals 0  exit beta -0.00 deg
-pad left  slide 3.433 s  peak beta 22.69 deg  reverse yaw -3.58 deg/s  large reversals 1  exit beta -0.00 deg
-pad right  slide 3.433 s  peak beta 22.69 deg  reverse yaw -3.58 deg/s  large reversals 1  exit beta 0.00 deg
-E46 68/35 keys left: yaw 91.22 -> 24.23 deg/s, peak beta 29.54 deg, opposite yaw -2.82 deg/s, settled in 2.567 s
-E46 68/35 keys right: yaw 91.22 -> 24.23 deg/s, peak beta 29.54 deg, opposite yaw -2.82 deg/s, settled in 2.567 s
-E46 6 km/h free yaw decay: -6.38 deg/s opposite peak, 1.93 deg/s re-crossing
+keys left  slide 0.250 s  peak beta 25.25 deg  reverse yaw -0.57 deg/s  large reversals 0  exit beta -0.00 deg
+keys right  slide 0.250 s  peak beta 25.25 deg  reverse yaw -0.57 deg/s  large reversals 0  exit beta 0.00 deg
+pad left  slide 3.433 s  peak beta 22.69 deg  reverse yaw -0.70 deg/s  large reversals 0  exit beta -0.00 deg
+pad right  slide 3.433 s  peak beta 22.69 deg  reverse yaw -0.70 deg/s  large reversals 0  exit beta 0.00 deg
+E46 68/35 keys left: yaw 91.22 -> 18.49 deg/s, peak beta 28.29 deg, opposite yaw -0.52 deg/s, settled in 1.267 s
+E46 68/35 keys right: yaw 91.22 -> 18.49 deg/s, peak beta 28.29 deg, opposite yaw -0.52 deg/s, settled in 1.267 s
+E46 6 km/h free yaw decay: -6.41 deg/s opposite peak, 1.96 deg/s re-crossing
 
 Fixed rack, 0.35 s pedal step.
 car    pedal     deg    front_N   rear_N    F_Fy_N    R_Fy_N  front_slip  rear_slip  yaw_deg/s  beta_deg
@@ -134,4 +150,5 @@ delta_v_m/s  health   engine  cooling  torque_factor_at_100  0-100_s
       20.0    52.37     0.58     0.67                0.520      6.683
 Delta-v 17 m/s, torque factor after idle, 10 s load, 10 s lift: 0.743 -> 0.648 -> 0.729
 All 12 cars at zero health, 6 s launch 21.6-74.4 km/h, full stop and repair PASS
+TC wheel brake: 16 driven-wheel cases, minimum extra speed drop 0.054 rad/s at equal shaft torque, D/R, mirrored RWD/AWD/FWD, common spin and brake priority PASS
 PASS

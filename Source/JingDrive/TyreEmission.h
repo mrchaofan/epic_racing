@@ -17,8 +17,7 @@ inline TyreEmission tyreEmission(const Sim& c,int i,bool loose) {
     const bool front=i<2;
     const double dx=c.setup.wheelbase*((front?1.:0.)-c.setup.frontWeight);
     const double dy=((i&1)?.5:-.5)*c.setup.track;
-    const double rack=std::tan(c.steer);
-    const double angle=front?std::atan2(c.setup.wheelbase*rack,c.setup.wheelbase-dy*rack):0.;
+    const double angle=front?steering::wheelAngle(c.steer,c.setup.wheelbase,dy):0.;
     const double u=c.u-c.r*dy,v=c.v+c.r*dx;
     const double along=u*std::cos(angle)+v*std::sin(angle);
     const double across=v*std::cos(angle)-u*std::sin(angle);

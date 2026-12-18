@@ -35,7 +35,7 @@ Scripts/test-street.sh
 
 ## 验证
 
-- 在 ±0.584 rad 转向、±7.2 cm 垂直行程的保守轮胎包络内，对更新后的车身轮区采样 159,023 点，未发现穿入，最小余量 2.1 mm。[轮拱采样](PatrolCheck.txt)
+- 在 ±52.5° 转向、±7.2 cm 垂直行程的保守轮胎包络内，对更新后的车身轮区采样 159,023 点，未发现穿入，最小余量 0.9 mm。[轮拱采样](PatrolCheck.txt)
 - [街道检查](StreetCheck.txt)覆盖第二台与第三台车发起追逐时的编号保持与视野交换、就近增援、两车追逐上限、返回原辖区、同向超越、超速和逆行的临界条件，以及搜索、逃脱和停车被捕。
 - UE 5.9 的 `Scripts/play.sh -JDPatrolTest` 使用油门和刹车输入验证[超速追逐](../Captures/Packaged/Pursuit.png)、[警灯](../Captures/Packaged/Siren.png)与[停车被捕](../Captures/Packaged/Busted.png)。[独立包复测](Packaged-JDPatrolTest.log)同时核对被捕画面暂停 5 秒后的重生位置和余额。[测试汇总](../Captures/Packaged/PatrolTest.txt)与[遥测记录](../Captures/Packaged/PatrolTest.csv)来自独立包。
 - 追逐回放使用的是程序生成的玩家输入。玩家使用[四轮动力学](Dynamics.md)，巡逻车使用道路寻路与简化运动控制。此次检查覆盖单条路线，无法证明所有交叉口都能避碰，也未用实车数据校准巡逻车操控。

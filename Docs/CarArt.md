@@ -14,7 +14,7 @@ Blender 离线脚本重设了车身尺度、轮拱、轮罩和侧围，重组几
 
 - 引擎单位为厘米。车体原点在前后轴中心之间的地面投影，+X 朝前，+Y 朝右，+Z 朝上。E46 轮轴位置 X 为 ±136.55 cm、Y 为 ±80 cm、Z 为 33.1 cm。其他车从对应动力学配置读取轴距、轮距和轮半径。
 - 详细车身按同一原点对齐，装配时按部件名分为独立的可替换组件。E46 的 28 组外壳与内饰包含 Unibody、Doors、Bonnet、Decklid、Fenders、FrontBumper、RearBumper、Glass、FrontOptics、RearOptics、Interior、Sills 等，两侧车门在同一组，尚未制作单侧开启铰链。GT_Wing 包含翼片、端板和底座，拆装会整体生效。
-- 四个 Upright 枢轴以 FL、FR、RL、RR 排列。前轮按 Ackermann 转角分别摆动。卡钳跟随转向，轮胎、轮圈和刹车盘跟随 RollingHub 的轴转角。车身跟随悬架俯仰和侧倾，平路轮轴落地，暂未实现逐轮路面起伏求解。车体外观禁用物理碰撞，行驶接触由驾驶代码的车体扫掠处理。
+- 四个 Upright 枢轴以 FL、FR、RL、RR 排列。前轮和物理模型共用[转向几何](../Source/JingDrive/SteeringGeometry.h)。前轮中心转角在 33.46° 以内时采用阿克曼几何，内轮转角更大。此后两轮转角差逐渐减小，到 50° 时两轮平行。Demon 的大尺寸前轮更接近轮拱内衬，转角上限为 50°，其他车型为 52.5°。卡钳跟随转向，轮胎、轮圈和刹车盘跟随 RollingHub 的轴转角。车身跟随悬架俯仰和侧倾，平路轮轴落地，暂未实现逐轮路面起伏求解。车体外观禁用物理碰撞，行驶接触由驾驶代码的车体扫掠处理。
 - 兼容性由导出数据中的部件和材质槽决定。目前 12 款车型中，编号 00、01、02、03、04、08、09、10 的 8 款有 GT_Wing 分组，支持独立拆装尾翼。Paint 槽可换银灰、红橙、青绿三种底色。三套轮圈分别为银色双辐、石墨六辐和铜色多辐。E46 的默认轮圈使用重新装配的独立铸造轮组，另两组保留改装造型。MX-5 NA 将第一套替换成八辐四孔设计。制动、悬架、轮胎与动力参数属于物理配置，视觉更改不会修改抓地或下压力。
 - 全车读入详细外壳，玩家与对手保留独立组件，停放车辆、社会车和警车按材质合批。两台[巡逻车](Patrol.md)使用独立的五门车身、顶灯和十辐轮组。启动参数 `-JDProcedural` 可测试缺失详细文件时的降级路径。当前缺少分距离自动 LOD，全车库尚未普及专用轮组、透明玻璃和细部内饰。
 
@@ -68,8 +68,14 @@ Scripts/carart-materials.sh "$PWD/Scripts/tire-materials.py"
 Scripts/test-tyres.sh
 ```
 
-`Scripts/test-carart.sh` 默认检测首车，传入车型索引可检测单车。独立 C++ 测试对外壳三角形作重心插值采样，网格步长不超过 2 cm。前轮在 ±0.584 rad 之间取 33 个方向盘输出值，按内外轮转角分别计算。轮胎按半宽 13.6 cm 的保守圆柱包络，MX-5 NA 的 0.784 倍宽度轮组使用 10.7 cm，垂直运动 ±72 mm 区间取最近点。首轮检测曾发现前翼子板、内衬和底板干涉，调整开口及内衬后，E46 轮区 268,768 个采样点中未发现穿入，估算最小余量 7.9 mm，详见 [CarArtCheck.txt](CarArtCheck.txt)。此项为静态几何抽样，不能证明任意姿态、动态碰撞变形或相邻采样点间绝对无穿模。
+### 轮拱间隙检查
+
+`Scripts/test-carart.sh` 默认检测 E46，也可传入车型索引。[检查程序](../Scripts/audit-carart.cpp)对外壳三角形作重心插值采样，网格步长不超过 2 cm。前轮从左满舵到右满舵等距取 129 个转角值，另加两侧的阿克曼过渡起点及平行转向起点，共 133 个。Demon 在平行转向起点已达到限位，去重后为 131 个。轮胎按半宽 13.6 cm 的圆柱包络计算，较窄的 MX-5 NA 使用 10.7 cm。悬架垂直运动在 ±72 mm 区间取最近点。
+
+完整的 12 款车和巡逻车共检查 3,476,421 个轮区采样点，未发现侵入。E46 的 268,768 个采样点中，最小余量约 2.3 mm。`Scripts/test-dent-clearance.sh` 另对每种车壳施加 5 个不同位置、法向速度变化 25 m/s 的单次撞击。65 组变形车壳共检查 17,487,831 个采样点，也未发现侵入。完整和变形车壳的最小采样间隙均约 0.8 mm。
+
+可对照 [E46 日志](CarArtCheck.txt)、[车队日志](Dynamics-fleet-clearance.txt)与[巡逻车日志](PatrolCheck.txt)。上述检查属于静态抽样，未覆盖悬架行程与台阶、俯仰叠加的所有姿态或连续撞击后的变形。
 
 ### 实机复核
 
-2026-12-16 的 [UE 游戏模式](Inputs.log)和 [Mac 独立包输入检查](Packaged-JDInputs.log)均记录 39 项通过，包括车库预览、撤销、漆面、轮圈和尾翼的保存重载，以及全部 12 款车的起步。可对照起步时的[前脸](../Captures/Packaged/Front00.png)、[侧围](../Captures/Packaged/Side00.png)及[车尾](../Captures/Packaged/Fleet00.png)。起步画面里的烟尘会遮住部分侧围，灯具和轮组请以页首的静态近景为准。高光和抗锯齿仍会影响远处的车牌和字标。MX-5 NA 有独立挡风玻璃和尾灯材质，可对照[常态](../Captures/Packaged/MiataLens.png)、[刹车](../Captures/Packaged/MiataBrake.png)和[倒车](../Captures/Packaged/MiataReverse.png)。[早期模型修复报告](ModelRepair.md)保留历史画面和修复原因。
+[UE 游戏模式](Inputs.log)和 [Mac 独立包输入检查](Packaged-JDInputs.log)均记录 84 项通过，包括车库预览、撤销、漆面、轮圈和尾翼的保存重载，以及全部 12 款车的起步。可对照起步时的[前脸](../Captures/Packaged/Front00.png)、[侧围](../Captures/Packaged/Side00.png)及[车尾](../Captures/Packaged/Fleet00.png)。起步画面里的烟尘会遮住部分侧围，灯具和轮组请以页首的静态近景为准。高光和抗锯齿仍会影响远处的车牌和字标。MX-5 NA 有独立挡风玻璃和尾灯材质，可对照[常态](../Captures/Packaged/MiataLens.png)、[刹车](../Captures/Packaged/MiataBrake.png)和[倒车](../Captures/Packaged/MiataReverse.png)。[早期模型修复报告](ModelRepair.md)保留历史画面和修复原因。

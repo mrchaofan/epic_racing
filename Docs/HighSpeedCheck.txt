@@ -1,23 +1,31 @@
 12 cars, dry flat road, 120 Hz, mirrored rolling starts, TC/ABS on, ESC off
-Steering angle: max one-sided slope difference at speed, stick, hold and slip joins 2.6e-09 PASS
-E46 100 km/h 100% key, 500 ms: heading change 9.46 deg, slip angle -2.57 deg
-E46 100 km/h 70% stick, 500 ms: heading change 6.95 deg, slip angle -1.48 deg
+Steering angle: max one-sided slope difference at speed, stick, hold, slip and linkage joins 3.1e-08 PASS
+E46 100 km/h 100% key, 500 ms: heading change 9.84 deg, slip angle -2.78 deg
+E46 100 km/h 70% stick, 500 ms: heading change 7.61 deg, slip angle -1.68 deg
+E46 160 km/h 100% key, 500 ms: heading change 7.08 deg, slip angle -3.60 deg
+E46 160 km/h 70% stick, 500 ms: heading change 7.40 deg, slip angle -3.19 deg
+E46 200 km/h 100% key, 500 ms: heading change 6.57 deg, slip angle -3.86 deg
+E46 200 km/h 70% stick, 500 ms: heading change 7.02 deg, slip angle -3.62 deg
 100 km/h   first step: key 2.394 deg   35% stick 0.427 deg
 160 km/h   first step: key 0.499 deg   35% stick 0.168 deg
 200 km/h   first step: key 0.369 deg   35% stick 0.124 deg
 220 km/h   first step: key 0.332 deg   35% stick 0.112 deg
 8 deg slide, 45 deg/s yaw: 50 ms of opposite lock reduces |yaw rate| by at least 12.71 deg/s vs neutral
-80 km/h, 21 deg slide, yaw 50 deg/s: first lock 19.68 deg, yaw at 100 ms 16.24 vs 52.40 neutral
-E46 40..200 km/h, 8..27 deg slides: 96 catches, minimum yaw reduction 29.73 deg/s vs neutral PASS
+E46 60 km/h 15 deg slide, key: wheel 13.81 vs front travel 13.44 deg, force reversed at tick 1, yaw at 100 ms 0.05 vs 25.37 neutral
+E46 120 km/h handbrake entry, 80% stick: wheel 14.05 vs front travel 12.41 deg, force reversed at tick 3, yaw at 100 ms 44.66 vs 69.72 neutral
+E46 handbrake entry 60-160 km/h: 28 catches, minimum yaw reduction 21.76 deg/s vs neutral PASS
+80 km/h, 21 deg slide, yaw 50 deg/s: first lock 20.17 deg, yaw at 100 ms 15.97 vs 52.40 neutral
+E46 50 deg/s initial yaw, TC off: 96 catches, minimum yaw reduction 29.75 deg/s vs neutral PASS
+E46 30 deg/s initial yaw, TC off: 96 catches, minimum yaw reduction 25.85 deg/s vs neutral PASS
 10 alternating inputs, 0/25/50 ms gaps, 0/25/100% throttle. Then release steering for 2 s.
 Keys: 50/83.33/100/125/150 ms. Stick: 100/150/200 ms at 15% or 35%.
 Worst absolute values per column. beta in deg, yaw rate in deg/s, times since release.
 Growth: maximum of pairs 3-5 divided by maximum of pairs 1-2, worst ratio over runs.
 km/h  input       beta    yaw  max_y_m   yaw_1s  beta_2s   yaw_2s  yaw_ratio  beta_ratio
- 100  keys 100%   1.30  19.84    2.723    0.069    0.000    0.001     1.018       0.902
+ 100  keys 100%   1.30  19.84    2.512    0.046    0.000    0.001     1.018       0.898
  100  pad   15%   0.06   0.84    0.198    0.005    0.000    0.000     1.046       0.859
- 100  pad   35%   0.29   4.25    0.923    0.023    0.000    0.000     1.047       0.858
- 160  keys 100%   0.45   5.17    0.820    0.068    0.001    0.002     0.891       0.987
+ 100  pad   35%   0.29   4.25    0.892    0.023    0.000    0.000     1.047       0.858
+ 160  keys 100%   0.45   5.17    0.682    0.059    0.001    0.002     0.891       0.987
  160  pad   15%   0.04   0.40    0.086    0.006    0.000    0.000     0.986       0.705
  160  pad   35%   0.20   2.01    0.434    0.031    0.000    0.001     0.986       0.705
  200  keys 100%   0.40   4.11    0.650    0.075    0.001    0.003     0.841       1.039

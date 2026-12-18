@@ -1,16 +1,16 @@
-[2026.12.17-14.17.46:840][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
-[2026.12.17-14.17.47:366][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
-[2026.12.17-14.17.47:373][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.17-14.17.47:472][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.17-14.17.47:982][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.17-14.17.48:018][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
-[2026.12.17-14.17.48:053][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
-[2026.12.17-14.17.48:053][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.17-14.17.48:856][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.17-14.17.48:856][ 35]LogTemp: Display: JD fixture controls passed
-[2026.12.17-14.17.48:858][ 35]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
-[2026.12.17-14.17.53:604][316]LogTemp: Display: JD capture PowerSlide at 161.24 372.07 kmh 56.8
-[2026.12.17-14.17.54:487][364]LogTemp: Display: JD capture DriftTracks at 173.93 378.08 kmh 54.1
-[2026.12.17-14.17.55:720][433]LogTemp: Display: JD handling drift exit | opposite yaw -0.53 deg/s | settled beta 0.00 deg
-[2026.12.17-14.17.55:721][433]LogTemp: Display: JD handling PowerSlide PASS | tyre m 15.5/15.2/49.9/50.7 | smoke 344 dust 0 | slide 0.250s beta 25.8 deg | impacts 0
-[2026.12.17-14.17.56:155][434]LogExit: Exiting.
+[2026.12.18-01.35.26:712][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.18-01.35.27:323][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.18-01.35.27:339][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.18-01.35.27:491][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.18-01.35.28:310][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.18-01.35.28:363][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.18-01.35.28:417][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.18-01.35.28:417][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.18-01.35.29:296][ 51]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.18-01.35.29:296][ 51]LogTemp: Display: JD fixture controls passed
+[2026.12.18-01.35.29:299][ 51]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.18-01.35.34:141][291]LogTemp: Display: JD capture PowerSlide at 161.10 372.02 kmh 56.9
+[2026.12.18-01.35.35:201][356]LogTemp: Display: JD capture DriftTracks at 173.89 377.99 kmh 56.2
+[2026.12.18-01.35.36:632][441]LogTemp: Display: JD handling drift exit | opposite yaw -0.57 deg/s | settled beta 0.00 deg
+[2026.12.18-01.35.36:632][441]LogTemp: Display: JD handling PowerSlide PASS | tyre m 12.0/11.7/44.3/45.1 | smoke 310 dust 0 | slide 0.250s beta 25.3 deg | impacts 0
+[2026.12.18-01.35.37:380][442]LogExit: Exiting.

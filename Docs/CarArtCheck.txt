@@ -1,13 +1,13 @@
-BMW M3 GTR E46, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm
-Unibody slot 2 minimum 3.25 cm at (119.21, -44.00, 27.16)
+BMW M3 GTR E46, rack +/-52.50 deg, 133 samples, Ackermann to parallel, vertical travel +/-7.2 cm
+Unibody slot 2 minimum 0.23 cm at (145.81, -45.31, 43.74)
 Unibody slot 0 minimum 1.24 cm at (-136.70, -92.34, 74.64)
-FrontBumper slot 0 minimum 3.01 cm at (172.50, -86.02, 56.12)
+FrontBumper slot 0 minimum 3.05 cm at (172.48, -86.10, 56.12)
 RearBumper slot 0 minimum 3.05 cm at (-160.04, 91.35, 67.78)
-Fenders slot 0 minimum 0.79 cm at (125.46, -89.46, 74.09)
-FrontOptics slot 2 minimum 2.49 cm at (169.68, 80.82, 60.87)
-FrontOptics slot 13 minimum 3.67 cm at (172.94, -80.62, 58.26)
+Fenders slot 0 minimum 0.76 cm at (125.46, 89.29, 74.11)
+FrontOptics slot 2 minimum 2.45 cm at (169.70, 81.01, 60.83)
+FrontOptics slot 13 minimum 3.62 cm at (172.77, -81.01, 58.45)
 Interior slot 2 minimum 1.50 cm at (-126.29, -68.60, 73.34)
 Livery slot 1 minimum 1.24 cm at (-136.70, -92.52, 74.64)
-AirDam slot 2 minimum 3.22 cm at (174.00, -86.00, 14.25)
+AirDam slot 2 minimum 3.02 cm at (174.00, -86.00, 14.25)
 28 parts, 57 sections, 398822 triangles; paint=1 wing=1
-Envelope samples 268768, penetrations 0, minimum margin 0.79 cm
+Envelope samples 268768, penetrations 0, minimum margin 0.23 cm

@@ -1,22 +1,25 @@
-[2026.12.16-12.24.00:561][  0]LogTemp: Display: JD city lighting: 3204 fixture sites, 17 material channels, 20 local light slots
-[2026.12.16-12.24.00:566][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
-[2026.12.16-12.24.00:672][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
-[2026.12.16-12.24.01:146][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.16-12.24.01:147][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
-[2026.12.16-12.24.01:952][ 36]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
-[2026.12.16-12.24.01:952][ 36]LogTemp: Display: JD fixture controls passed
-[2026.12.16-12.24.01:953][ 36]LogTemp: Display: JD lanes: 379 clear / 0 blocked, static centreline sweeps
-[2026.12.16-12.24.03:390][123]LogTemp: Display: JD capture SunDrive at 0.00 0.00 kmh 0.0
-[2026.12.16-12.24.07:740][378]LogTemp: Display: JD capture Sunset at 0.00 0.00 kmh 0.0
-[2026.12.16-12.24.08:490][417]LogTemp: Display: JD capture Twilight at 0.00 0.00 kmh 0.0
-[2026.12.16-12.24.08:656][418]LogTemp: Display: JD headlamps 1.00 | lens 1 | profile 5200 | fill 22.0
-[2026.12.16-12.24.13:007][682]LogTemp: Display: JD capture NightDrive at 0.00 0.00 kmh 0.0
-[2026.12.16-12.24.14:140][744]LogTemp: Display: JD capture NightFront at 0.00 0.00 kmh 0.0
-[2026.12.16-12.24.15:390][813]LogTemp: Display: JD capture NightRear at 0.00 0.00 kmh 0.0
-[2026.12.16-12.24.17:090][909]LogTemp: Display: JD capture NightBeam at 0.00 -5.39 kmh 29.0
-[2026.12.16-12.24.18:756][  3]LogTemp: Display: JD capture NightMotion at 0.00 -26.50 kmh 61.3
-[2026.12.16-12.24.26:257][447]LogTemp: Display: JD capture Dawn at 0.00 -43.40 kmh 0.0
-[2026.12.16-12.24.26:723][469]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
-[2026.12.16-12.24.32:990][845]LogTemp: Display: JD capture Noon at 0.00 -43.40 kmh 0.0
-[2026.12.16-12.24.33:540][872]LogTemp: Display: JD time PASS | sunset, night, pause, drive, dawn, noon | 12.76 | 0.000 | 0.000 | 43.4 m
-[2026.12.16-12.24.33:904][873]LogExit: Exiting.
+[2026.12.18-00.00.39:203][  0]LogTemp: Display: JD elevated bridge visuals: 452 cross-sections over 641 m
+[2026.12.18-00.00.39:811][  0]LogTemp: Display: JD city lighting: 4234 fixture sites, 18 material channels, 20 local light slots
+[2026.12.18-00.00.39:819][  0]LogTemp: Display: JD solar clock 14.35 | night 0.000 | sky 1 | parameters 1
+[2026.12.18-00.00.39:916][  0]LogTemp: Display: JD low beams car 0, masked 1, projector 1, 5200 cd
+[2026.12.18-00.00.40:429][  0]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.18-00.00.40:464][  0]LogTemp: Display: JD respawn image Wrecked.png 1672 x 941
+[2026.12.18-00.00.40:499][  0]LogTemp: Display: JD respawn image Busted.png 1672 x 941
+[2026.12.18-00.00.40:500][  0]LogTemp: Display: JingDrive READY | BMW M3 GTR E46 | pilot=JDPilot_2147482378 | 12 profile(s)
+[2026.12.18-00.00.41:310][ 35]LogTemp: Display: JD guardrail control passed at X=49815.000 Y=-143000.000 Z=313.000
+[2026.12.18-00.00.41:310][ 35]LogTemp: Display: JD fixture controls passed
+[2026.12.18-00.00.41:312][ 35]LogTemp: Display: JD lanes: 496 clear / 0 blocked, static centreline sweeps
+[2026.12.18-00.00.42:792][122]LogTemp: Display: JD capture SunDrive at 0.00 0.00 kmh 0.0
+[2026.12.18-00.00.47:142][378]LogTemp: Display: JD capture Sunset at 0.00 0.00 kmh 0.0
+[2026.12.18-00.00.47:908][417]LogTemp: Display: JD capture Twilight at 0.00 0.00 kmh 0.0
+[2026.12.18-00.00.48:085][418]LogTemp: Display: JD headlamps 1.00 | lens 1 | profile 5200 | fill 22.0
+[2026.12.18-00.00.52:425][682]LogTemp: Display: JD capture NightDrive at 0.00 0.00 kmh 0.0
+[2026.12.18-00.00.53:558][744]LogTemp: Display: JD capture NightFront at 0.00 0.00 kmh 0.0
+[2026.12.18-00.00.54:792][812]LogTemp: Display: JD capture NightRear at 0.00 0.00 kmh 0.0
+[2026.12.18-00.00.56:725][922]LogTemp: Display: JD capture NightBeam at 0.00 -6.59 kmh 29.0
+[2026.12.18-00.00.58:708][ 35]LogTemp: Display: JD capture NightMotion at 0.00 -31.50 kmh 61.4
+[2026.12.18-00.01.06:208][479]LogTemp: Display: JD capture Dawn at 0.00 -51.36 kmh 0.0
+[2026.12.18-00.01.06:677][501]LogTemp: Display: JD headlamps 0.00 | lens 1 | profile 0 | fill 0.0
+[2026.12.18-00.01.12:942][877]LogTemp: Display: JD capture Noon at 0.00 -51.36 kmh 0.0
+[2026.12.18-00.01.13:492][905]LogTemp: Display: JD time PASS | sunset, night, pause, drive, dawn, noon | 12.76 | 0.000 | 0.000 | 51.4 m
+[2026.12.18-00.01.13:887][906]LogExit: Exiting.

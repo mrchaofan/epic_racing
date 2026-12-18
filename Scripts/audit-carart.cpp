@@ -1,6 +1,7 @@
 // Run from the workspace root. Stand-alone, no Unreal headers.
 #include "DriveSim.h"
 #include "PanelCrush.h"
+#include "SteeringGeometry.h"
 #include <cstdlib>
 #include <algorithm>
 #include <cmath>
@@ -25,11 +26,21 @@ int main(int argc,char** argv){
     const jd::crash::PanelCrush dent(jd::crash::hulls[hull],argc>3?std::atof(argv[3]):1.,
         argc>4?std::atof(argv[4]):0.,argc>5?std::atof(argv[5]):0.,50.*c.wheelbase,100.*c.radius,50.*c.track);
     if(dent.velocity>0.)printf("Dent at %.1f,%.1f cm dv=%.2f m/s\n",dent.x,dent.y,dent.velocity);
-    double cs[33],sn[33];
-    for(int i=-16;i<=16;i++){
-        const double rack=.584*i/16.;
-        const double a=std::atan2(c.wheelbase*std::tan(rack),c.wheelbase-.5*c.track*std::tan(rack));
-        cs[16+i]=std::cos(a);sn[16+i]=std::sin(a);
+    // Include both linkage transitions exactly as well as each chassis' stops.
+    // The sweep below mirrors the left wheel into the right wheel's frame,
+    // so the two rack signs cover both inside and outside wheel angles.
+    constexpr int steps=64;
+    std::set<double> racks;
+    for(int i=-steps;i<=steps;++i)racks.insert(c.maxSteer*i/steps);
+    for(double joint:{jd::steering::roadLock,jd::steering::parallelLock}){
+        if(joint<c.maxSteer){racks.insert(-joint);racks.insert(joint);}
+    }
+    struct Rotation{double cs,sn;};
+    std::vector<Rotation> sweep;
+    for(double rack:racks){
+        if(rack==0.)continue; // Straight ahead is checked on both axles below.
+        const double a=jd::steering::wheelAngle(rack,c.wheelbase,.5*c.track);
+        sweep.push_back({std::cos(a),std::sin(a)});
     }
     std::ifstream stream(path,std::ios::binary);
     char tag[4]; uint32_t sections;
@@ -41,7 +52,8 @@ int main(int argc,char** argv){
     double worst=100;
     std::set<std::string> parts;
     bool hasPaint=false;
-    printf("%s, lock -0.584 ... +0.584 rad, Ackermann at front only, vertical travel +/-7.2 cm\n",c.label);
+    printf("%s, rack +/-%.2f deg, %zu samples, Ackermann to parallel, vertical travel +/-7.2 cm\n",
+           c.label,c.maxSteer*180./std::acos(-1.),racks.size());
     for(unsigned k=0;k<sections;++k){
         Header h;
         if(!get(&h,sizeof(h))||h.name[31]||!h.name[0]||h.finish>=14||h.n>1000000||h.i>3000000||h.i%3)return 2;
@@ -64,9 +76,9 @@ int main(int argc,char** argv){
             double dz=std::max(0.,std::abs(z-c.radius*100)-7.2);
             if(std::abs(dx)>45||std::abs(dy)>43||dz>c.radius*100+7)return;
             ++total;
-            double clearance=100;
-            for(int i=x>0?-16:0;i<=(x>0?16:0);++i){
-                double forward=dx*cs[16+i]+dy*sn[16+i],side=dy*cs[16+i]-dx*sn[16+i];
+            double clearance=std::max(std::hypot(dx,dz)-c.radius*100,std::abs(dy)-halfWidth);
+            if(x>0.)for(const auto& [cs,sn]:sweep){
+                double forward=dx*cs+dy*sn,side=dy*cs-dx*sn;
                 clearance=std::min(clearance,std::max(std::hypot(forward,dz)-c.radius*100,std::abs(side)-halfWidth));
             }
             if(clearance<0)++contacts;

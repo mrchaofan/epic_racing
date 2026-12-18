@@ -44,7 +44,8 @@ constexpr Chassis cars[]={
  14,1.135,40750,3610,26300,.565,.713,.738,.143},
 {"Dodge Challenger SRT Demon",1940,2.951,1.672,.36,.544,.565,0,1.401,
  972,4500,602.5,6300,6500,0,3.09,{4.71,3.14,2.1,1.67,1.29,1,.84,.67},8,
- 25,1.179,38400,3500,20100,.59,.69,.932,.045},
+ // The Demon's larger front tyres reach the arch liner sooner.
+ 25,1.179,38400,3500,20100,.59,.69,.932,.045,steering::parallelLock},
 {"Lotus Elise S2",860,2.30,1.48,.303,.412,.396,0,.971,
  168,4500,90,5500,6900,0,3.938,{2.923,1.75,1.308,1.033,.848},5,
  7,1.111,33250,2530,15000,.484,.606,.59,.125}
@@ -92,16 +93,20 @@ void Sim::reset(double px,double py,double heading,int index){
 void Sim::step(Input in,double dt){
     if(dt<=0)return;
     const double frontLateralSpeed=v+r*setup.wheelbase*(1.-setup.frontWeight);
+    const double slide=SteeringInput::rearSlide(rearSlip,.5*(slip[2]+slip[3]));
+    const double tap=steeringKeys.update(in.steer,in.gamepad,dt,slide);
     const auto steering=SteeringInput::sample(u,v,frontLateralSpeed,in.steer,in.gamepad,
-        steeringKeys.update(in.steer,in.gamepad,dt));
+        tap,setup.maxSteer,steeringKeys.correction());
     steerLimit=steering.limit;
-    stepControls({in.throttle,in.brake,steering.rack,in.handbrake,in.reverse},dt);
+    const double gas=gasKey.update(in.throttle,in.keyboardThrottle,
+        (in.throttle==0. && (in.brake>0. || in.handbrake>0.)) || in.reverse,dt);
+    stepControls({gas,in.brake,steering.rack,in.handbrake,in.reverse},dt);
 }
 
 void Sim::stepControls(Controls in,double dt){
     if(dt<=0)return;
-    steer=std::clamp(in.rack,-.584,.584);
     const Chassis& c=setup;
+    steer=std::clamp(in.rack,-c.maxSteer,c.maxSteer);
     const double speed=std::abs(u);
     const double groundSpeed=std::hypot(u,v);
     const int direction=in.reverse?-1:1;
@@ -126,15 +131,22 @@ void Sim::stepControls(Controls in,double dt){
     shift=std::max(0.,shift-dt);
     auto wheelRev=[&](){return std::abs((omega[0]+omega[1])*c.frontDrive+(omega[2]+omega[3])*(1.-c.frontDrive))*.5*toRPM*c.finalDrive;};
     double wheelRate=wheelRev();
-    if(gear>0 && shift<=0){
+    // The parking brake disconnects the rear driveline. Its slowed hubs
+    // do not represent road speed for the automatic.
+    // Free the rear axle quickly and take up the clutch progressively
+    // on release. The front drive of FWD/AWD cars remains coupled.
+    rearClutch=approach(rearClutch,1.-handbrake,dt/(handbrake>1.-rearClutch?.025:.16));
+    if(gear>0 && shift<=0 && (c.frontDrive==1. || rearClutch==1.)){
         const double roadRate=speed/c.radius*toRPM*c.finalDrive;
         // A part lift usually lowers the automatic's shift point. With
         // driven-wheel spin and lateral load that could cause a torque
         // interruption mid-corner. Retain the high-load shift point until
-        // grip returns. The road-speed check and rev limiter still apply.
+        // grip returns. During countersteer lateral acceleration can cross
+        // zero before the yaw rate falls. Check both, still requiring driven
+        // wheel overspeed and rear slip. Road speed and rev limits still apply.
         const double overspeed=(wheelRate-roadRate)/std::hypot(roadRate,100.);
         const double loaded=smooth((std::abs(rearSlip)-.075)/.115)*
-            smooth((overspeed-.04)/.08)*smooth((std::abs(ay)-1.5)/2.5);
+            smooth((overspeed-.04)/.08)*smooth((std::hypot(ay,u*r)-1.5)/2.5);
         const double threshold=std::lerp(.58+.378*throttle,.958,loaded)*c.redline;
         if(gear<c.gearCount && wheelRate*c.gears[gear-1]>threshold &&
            roadRate*c.gears[gear-1]>.89*threshold && speed>4.){
@@ -155,9 +167,8 @@ void Sim::stepControls(Controls in,double dt){
     if(shift>0 || engineRev>c.redline)engine=0;
     // Finite response of the clutch and driveline. Torque falls and
     // rebuilds over multiple wheel solves when shifting or on fuel cut.
-    const double lateralSlip=std::max(std::abs(frontSlip),std::abs(rearSlip));
     const double turningAcceleration=u*u*std::abs(std::tan(steer))/c.wheelbase;
-    const double driveScale=tc.driveScale(gear,throttle,groundSpeed,c.frontDrive,lateralSlip,turningAcceleration,slip,omega,load,dt);
+    const double driveScale=tc.driveScale(gear,throttle,groundSpeed,c.frontDrive,frontSlip,rearSlip,turningAcceleration,slip,omega,load,dt,handbrake);
     const double requestNm=engine*gearing*driveScale;
     shaftNm=approach(shaftNm,requestNm,slewNm*dt);
     const double drive=shaftNm;
@@ -193,10 +204,19 @@ void Sim::stepControls(Controls in,double dt){
     const double frontRoll=std::clamp(elasticRoll*c.frontRoll+directRoll*c.frontWeight,minFront,maxFront);
     double forceX=-.6125*c.dragArea*u*speed-c.mass*(.013*gravity*std::tanh(u*3.)+gravity*slope);
     double forceY=0, moment=0;
+    // On overrun, an unloaded driveline lets the rolling rear tyres
+    // recover lateral grip. Require both low drive demand and low shaft
+    // torque so a shift or rev cut under power cannot mimic a lift.
+    // Only the part of rear lateral speed beyond the CG's sweep matters.
+    const double rearSweep=std::hypot(v-r*c.wheelbase*c.frontWeight,.15)-std::hypot(v,.15);
+    const double rated=std::max(1.,c.peakTorque*std::abs(gearing));
+    const double overrun=smooth((coast-std::hypot(drive,throttle*rated))/(.045*rated));
+    const double rearRecovery=(1.-c.frontDrive)*overrun*smooth((rearSweep-.07)/.36)*
+        (1.-smooth((std::abs(rearSlip)-.79)/.2));
     double link[2]={std::clamp((omega[0]-omega[1])*c.diff,-330.,330.),
                     std::clamp((omega[2]-omega[3])*c.diff,-330.,330.)};
     const auto wheelSteer=[&](int i,double dy){
-        const double delta=i<2?std::atan2(c.wheelbase*std::tan(steer),c.wheelbase-dy*std::tan(steer)):0.;
+        const double delta=i<2?steering::wheelAngle(steer,c.wheelbase,dy):0.;
         return delta*damage.steering[i]+damage.toe[i];
     };
     const auto correction=StabilityControl::plan(*this,gravity);
@@ -251,15 +271,24 @@ void Sim::stepControls(Controls in,double dt){
         // lateral deformation over the same distance as a loaded patch at speed.
         const double lowSpeedLength=.12+.88*smooth((regular-1.5)/5.5);
         const double relaxation=(front?.21:.24)*std::clamp(loadRatio,.6,1.6)*lowSpeedLength;
-        const double advance=regular*dt;
+        // A fully sliding patch sheds stored lateral deformation faster
+        // than a rolling patch. Keep the normal relaxation length for
+        // small changes, including steady slip at any wheel angle.
+        const double shear=std::max(0.,std::abs(angle[i]-treadAngle[i])-.55);
+        const double advance=regular*dt*(1.+shear*shear*18.);
         treadAngle[i]+=(angle[i]-treadAngle[i])*advance/(relaxation+advance);
         const double peakAngle=(front?.123:.104)*std::clamp(1.+.11*(loadRatio-1.),.8,1.18);
-        const double normY=treadAngle[i]/peakAngle;
+        // At large angles the small-angle approximation underestimates
+        // lateral slip compared to longitudinal wheelspin. Blend to the
+        // lateral / rolling speed ratio in the same friction budget.
+        const double scrub=smooth((std::abs(treadAngle[i])-.54)/.25);
+        const double normY=std::lerp(treadAngle[i],std::tan(treadAngle[i]),scrub)/peakAngle;
         double limit=load[i]*c.mu*std::clamp(surfaceGrip,.12,1.6)
                     *std::clamp(1.-.092*(load[i]/3500.-1.),.75,1.10);
         limit*=damage.grip[i];
         double share=(front?c.frontDrive:1.-c.frontDrive)*.5;
-        double torque=drive*share+side*link[i/2]*(share>0?1.:0.);
+        const double clutch=front?1.:smooth(rearClutch);
+        double torque=drive*share*clutch+side*link[i/2]*(share>0?1.:0.);
         const double invInertia=1./(1.34+share*std::abs(ratio)*1.40);
         // Peak straight-line braking grip, fading under combined or locked
         // slip. Use the last contact state for the drop past the peak. The
@@ -282,17 +311,21 @@ void Sim::stepControls(Controls in,double dt){
             const double creep=106.*std::hypot(along,.002)*(1.-smooth(std::abs(along)/2.6));
             slipReference=std::sqrt(along*along+2.25+service*creep);
         }
+        // Reduce the post-peak drop, never the shared friction limit.
+        // Keep the previous contact state fixed during the wheel solve.
+        const double recover=front?0.:.18*rearRecovery*smooth((std::abs(treadAngle[i])-.11)/.13)*
+            (1.-smooth((std::abs(slip[i])-.08)/.18));
         auto grip=[&](double sx){
             const double z2=sx*sx+normY*normY;
             if(z2<1.)return limit*(2./(1.+z2));
-            const double slide=.82+.18/z2;
+            const double slide=.82+recover+(.18-recover)/z2;
             if(service==0.)return limit*(slide/std::sqrt(z2));
             const double falloff=(1.-service)*smooth((z2-1.)/(.1*service));
             return limit*std::lerp(1.,slide,falloff)/std::sqrt(z2);
         };
         const double maxPressure=(front?c.brakeBias:1.-c.brakeBias)*c.mass*gravity*.77*c.radius*damage.brakes[i];
         const double requested=linePressure*maxPressure;
-        const double coastNm=coast*share;
+        const double coastNm=coast*share*clutch;
         const double parkingBrake=front?0.:2700.*handbrake;
         const auto rollingBrakeLimit=[&](double slipTarget){
             const double dir=std::copysign(1.,along);
@@ -327,7 +360,17 @@ void Sim::stepControls(Controls in,double dt){
                 escBrakeNm[i]+22.*maxPressure*dt});
         }
         escBrakeNm[i]=escTorque;
-        const double braking=commanded+coastNm+parkingBrake+escTorque;
+        // Brake only the spinning driven wheel. Never stack this circuit
+        // with a pedal, handbrake, ABS release or stability correction.
+        double tractionTorque=0.;
+        if(tc.brakeDemand[i]>0. && direction*omega[i]>0. && direction*torque>0. &&
+           brake==0. && handbrake==0. && escTorque==0. && absReleaseNm[i]==0.){
+            const double cap=std::min(.22*maxPressure,.7*std::abs(torque));
+            const double spare=std::max(0.,rollingBrakeLimit(.115)-coastNm);
+            tractionTorque=std::min({cap*tc.brakeDemand[i],spare,tcBrakeNm[i]+dt*maxPressure*3.});
+        }
+        tcBrakeNm[i]=tractionTorque;
+        const double braking=commanded+coastNm+parkingBrake+escTorque+tractionTorque;
         // Solve wheel spin implicitly. Brake impulse can reach zero but cannot reverse a wheel.
         // The same reaction impulse is sent to wheel and chassis. Avoids low-speed wheel chatter.
         auto angular=[&](double fx){

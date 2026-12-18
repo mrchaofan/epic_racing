@@ -57,6 +57,152 @@ Stop stopFromLaunch(int index,bool pad){
     return {car.x-from,n*dt,slip/window,accel/window};
 }
 
+void keyboardThrottle(){
+    Sim off,on,physical;
+    on.tc.enabled=physical.tc.enabled=true;
+    int full=0,released=0;
+    double low=1.,high=0.,mean=0.;
+    for(int i=0;i<360;++i){
+        // The same W pulses with stick steering must operate the same
+        // pedal with either assist state, even during actual torque cuts.
+        const bool press=i<48 || (i>=60 && i<300 && (i-60)%30<12);
+        auto key=Input::keys(press,.25);
+        key.gamepad=true;
+        const double before=off.throttle;
+        on.step(key,dt);off.step(key,dt);
+        physical.stepControls({on.throttle,0.,on.steer},dt);
+        assert(on.throttle==off.throttle && on.throttle>=0. && on.throttle<=1.);
+        assert(on.u==physical.u && on.v==physical.v && on.r==physical.r &&
+               on.tc.reduction==physical.tc.reduction && on.shaftNm==physical.shaftNm);
+        if(press && before<1.)assert(on.throttle>before);
+        if(!press && before>0.)assert(on.throttle<before);
+        if(i==0)assert(on.throttle>0. && on.throttle<.10);
+        if(!full && on.throttle==1.)full=i+1;
+        if(i==47){
+            assert(on.tc.reduction>0.);
+            for(int mode=0;mode<4;++mode){
+                auto cancel=on;
+                auto input=Input::keys(false);
+                if(mode==0)input.brake=.63;
+                if(mode==1)input.handbrake=1.;
+                if(mode==2)input.reverse=true;
+                if(mode==3)input={.37};
+                cancel.step(input,dt);
+                assert(cancel.gasKey.travel==0. && cancel.throttle==input.throttle &&
+                       cancel.brake==input.brake && cancel.handbrake==input.handbrake);
+            }
+        }
+        if(i>=120 && i<300){
+            low=std::min(low,on.throttle);
+            high=std::max(high,on.throttle);
+            mean+=on.throttle/180.;
+        }
+        if(i>=300 && !released && on.throttle==0.)released=i-299;
+    }
+    assert(full>0 && full<=30 && released>0 && released+18<=36);
+    assert(low>.2 && high<.85 && mean>.45 && mean<.60);
+    std::printf("Keyboard W: full in %.0f ms, 100 ms on / 150 ms off pedal %.1f..%.1f%% mean %.1f%%, lift to zero %.0f ms after last press, TC on/off and physical replay PASS\n",
+        full*dt*1000.,low*100.,high*100.,100.*mean,(released+18)*dt*1000.);
+}
+
+void gripEntry(){
+    // The RX-7 and Elise demand more lateral acceleration than the E46
+    // for the same rack angle. Include both short-wheelbase cars.
+    struct Entry {int model,lift;};
+    constexpr Entry cases[]={{0,0},{0,24},{0,48},{0,90},{0,180},{3,90},{11,180}};
+    for(double side:{-1.,1.})for(auto [model,lift]:cases){
+        Sim car;
+        car.reset(0.,0.,0.,model);
+        car.tc.enabled=car.absEnabled=true;
+        for(int tick=0;tick<400 && car.u*3.6<44.;++tick)car.step(Input::keys(true),dt);
+        assert(car.u*3.6>=44. && car.u*3.6<44.5);
+        const int turn=std::max(90,lift);
+        double peak=0.,spin=0.,oversteer=0.;
+        for(int tick=0;tick<turn+270;++tick){
+            car.step(Input::keys(tick<lift,tick<turn?side:0.),dt);
+            peak=std::max(peak,std::abs(car.beta)*deg);
+            if(tick<lift)oversteer=std::max(oversteer,-side*car.beta*deg);
+            spin=std::max(spin,.5*(car.slip[2]+car.slip[3]));
+            assert(car.brake==0. && car.handbrake==0. && car.u>0.);
+        }
+        // Demand modest oversteer while still under power. Lifting early
+        // should hold the line and a longer pull must still be recoverable.
+        if(lift<turn)assert(peak<3.);
+        else if(model==0)assert(oversteer>(turn==90?3.1:8.) && spin>.175);
+        else assert(oversteer>4.);
+        assert(peak<(model==0 && turn==90?5.:10.) && spin<.20);
+        assert(car.throttle==0. && std::abs(car.beta)<.005 && std::abs(car.r)<.01);
+        std::printf("TC grip from 44 km/h %s: %s, turn %.0f ms, lift after %.0f ms, peak sideslip %.2f deg, peak rear slip %.2f%% PASS\n",
+                    side<0.?"left":"right",Sim::name(model),turn*dt*1000.,lift*dt*1000.,peak,100.*spin);
+    }
+}
+
+void tractionWheelBrake(){
+    // Begin with one spinning contact patch. During this first step the
+    // driveline slew limit keeps shaft torque identical with TC on and off,
+    // so the change in wheel speed isolates the brake's physical effect.
+    int actuations=0;
+    double leastDrop=1.e6;
+    for(int model:{0,1,9})for(double direction:{-1.,1.})for(int axle:{0,2}){
+        const jd::Controls power{1.,0.,0.,0.,direction<0.};
+        double leftTorque=0.;
+        for(int wheel:{axle,axle+1}){
+            Sim entry;
+            entry.reset(0.,0.,0.,model);
+            entry.absEnabled=entry.tc.enabled=true;
+            entry.u=8.*direction;
+            entry.gear=power.reverse?-1:1;
+            entry.rpm=4000.;entry.boost=1.;entry.shaftNm=1100.*direction;
+            for(double& rate:entry.omega)rate=entry.u/entry.setup.radius;
+            entry.slip[wheel]=direction*.52;
+            entry.omega[wheel]+=entry.slip[wheel]*std::hypot(entry.u,1.5)/entry.setup.radius;
+            Sim manual=entry,controlled=entry;
+            manual.tc.enabled=false;
+            manual.stepControls(power,dt);
+            controlled.stepControls(power,dt);
+            assert(controlled.shaftNm==manual.shaftNm && controlled.throttle==1. && controlled.brake==0.);
+            const bool driven=axle==0?entry.setup.frontDrive>0.:entry.setup.frontDrive<1.;
+            for(int i=0;i<4;++i){
+                assert(manual.tcBrakeNm[i]==0. && controlled.brakeNm[i]==0. && controlled.escBrakeNm[i]==0.);
+                if(i!=wheel || !driven)assert(controlled.tcBrakeNm[i]==0. && controlled.omega[i]==manual.omega[i]);
+            }
+            if(!driven)continue;
+            ++actuations;
+            const double torque=controlled.tcBrakeNm[wheel];
+            const double drop=direction*(manual.omega[wheel]-controlled.omega[wheel]);
+            assert(torque>0. && drop>0. && direction*(manual.slip[wheel]-controlled.slip[wheel])>0.);
+            if(wheel==axle)leftTorque=torque;
+            else assert(torque==leftTorque);
+            leastDrop=std::min(leastDrop,drop);
+
+            Sim both=entry;
+            both.omega[wheel^1]=entry.omega[wheel];
+            both.slip[wheel^1]=entry.slip[wheel];
+            both.stepControls(power,dt);
+            assert(both.tc.reduction>0.);
+            for(double brake:both.tcBrakeNm)assert(brake==0.);
+
+            // An active wheel request must yield to either driver brake
+            // and to ESC when it uses the same outside front wheel.
+            for(bool parking:{false,true}){
+                Sim braking=controlled;
+                braking.stepControls({1.,parking?0.:1.,0.,parking?1.:0.,power.reverse},dt);
+                assert(braking.tc.brakeDemand[wheel]>0.);
+                for(double brake:braking.tcBrakeNm)assert(brake==0.);
+            }
+            if(axle==0 && !power.reverse){
+                Sim yaw=entry;
+                yaw.escEnabled=true;
+                yaw.r=wheel==0?1.:-1.;yaw.v=-2.*yaw.r;yaw.rearSlip=.24*yaw.r;
+                yaw.stepControls(power,dt);
+                assert(yaw.tc.brakeDemand[wheel]>0. && yaw.escBrakeNm[wheel]>0. && yaw.tcBrakeNm[wheel]==0.);
+            }
+        }
+    }
+    assert(actuations==16);
+    std::printf("TC wheel brake: %d driven-wheel cases, minimum extra speed drop %.3f rad/s at equal shaft torque, D/R, mirrored RWD/AWD/FWD, common spin and brake priority PASS\n",actuations,leastDrop);
+}
+
 void brakeCheck(){
     std::puts("\nE46: first step at 100 km/h to rest, 12-24 m/s sampling window");
     std::puts("input   distance_m   time_s   avg_ax  mean_FL_brake_slip");
@@ -223,13 +369,14 @@ void tractionLaunch(){
     for(int model=0;model<Sim::count();++model){
         Sim car;car.reset(0.,0.,0.,model);
         car.tc.enabled=car.absEnabled=true;
-        double early=0.,peak=0.,step=0.,travel=0.,overspeed=0.;
+        double early=0.,mean=0.,peak=0.,step=0.,travel=0.,overspeed=0.;
         for(int i=0;i<60;++i){
             const double before=car.tc.reduction;
             car.step({1.},dt);
             const double trim=car.tc.reduction;
             const double change=std::abs(trim-before);
             if(i<18)early+=trim/18.;
+            mean+=trim/60.;
             peak=std::max(peak,trim);
             step=std::max(step,change);
             travel+=change;
@@ -238,12 +385,12 @@ void tractionLaunch(){
             overspeed=std::max(overspeed,omega*car.setup.radius-car.u);
             assert(trim>=0. && trim<=.94 && car.throttle==1. && car.brake==0.);
         }
-        std::printf("TC launch car %2d | first 150 ms mean %4.1f%% | first 500 ms peak %4.1f%%, step %4.1f pp, variation %5.1f pp, tread overspeed %.2f m/s\n",
-                    model,100.*early,100.*peak,100.*step,100.*travel,overspeed);
-        assert(step<.12 && overspeed<9.);
+        std::printf("TC launch car %2d | first 150 ms mean %4.1f%% | first 500 ms mean %4.1f%%, peak %4.1f%%, step %4.1f pp, variation %5.1f pp, tread overspeed %.2f m/s\n",
+                    model,100.*early,100.*mean,100.*peak,100.*step,100.*travel,overspeed);
+        assert(step<.12 && overspeed<10.5);
         if(model==0){
-            assert(early<.28 && peak<.53 && step<.085 && travel<.8);
-            assert(overspeed>1.9 && overspeed<4.);
+            assert(early<.165 && mean<.38 && peak<.53 && step<.075 && travel<.7);
+            assert(overspeed>5. && overspeed<5.5);
         }
     }
 }
@@ -254,11 +401,11 @@ void tractionContinuity(){
     jd::TractionControl start;
     start.enabled=true;
     const double load[]={3000.,3000.,3000.,3000.};
-    auto sample=[&](jd::TractionControl& tc,double speed,double left,double right,double gas,double rate){
+    auto sample=[&](jd::TractionControl& tc,double speed,double left,double right,double gas,double rate,double step=dt){
         const double slip[]={0.,0.,left,right},omega[]={0.,0.,rate,rate};
-        return tc.driveScale(1,gas,speed,0.,0.,0.,slip,omega,load,dt);
+        return tc.driveScale(1,gas,speed,0.,0.,0.,0.,slip,omega,load,step);
     };
-    for(int i=0;i<8;++i)sample(start,6.,.43,.26,1.,16.);
+    for(int i=0;i<8;++i)sample(start,8.,.43,.26,1.,16.);
     assert(start.reduction>.1);
     auto scale=[&](double speed,double left,double right,double gas=1.,double rate=16.){
         auto tc=start;
@@ -273,7 +420,7 @@ void tractionContinuity(){
         assert(std::isfinite(a) && std::isfinite(b) && std::abs(a-b)<1.e-5);
         worst=std::max(worst,std::abs(a-b));
     };
-    for(double v:{0.,2.,2.5,6.,6.5,8.,27.})
+    for(double v:{0.,1.,2.,2.5,6.,6.5,8.,11.,15.,23.,27.})
         for(double slip:{.16,.37,.52,.88})
             check(v,[&](double x){return scale(std::abs(x),slip,.21);});
     for(double slip:{.0,.01,.20,.202,.28,.42,.56})
@@ -281,9 +428,52 @@ void tractionContinuity(){
     // Equal loaded wheels at speed, where the identity of the faster
     // wheel changes. Check pedal and wheel-speed gates with a live cut.
     check(.12,[&](double x){return scale(30.,x,.12);});
-    for(double gas:{.02,.06})check(gas,[&](double x){return scale(3.,.6,.4,x);});
+    for(double gas:{.02,.06,.55,.95})check(gas,[&](double x){return scale(3.,.6,.4,x);});
     for(double rate:{0.,1.})check(rate,[&](double x){return scale(3.,.6,.4,1.,x);});
-    std::printf("TC drive scale: speed, slip, throttle and wheel speed joins, max one-sided slope difference %.2g PASS\n",worst);
+    // Run the clock with no wheelspin before applying the same probe.
+    // This separates time under power from regulator memory.
+    auto probe=[&](double held,double speed,double angle,double spin,double gas=1.,double hand=0.,double lateral=6.){
+        jd::TractionControl tc;
+        tc.enabled=true;
+        sample(tc,speed,0.,0.,1.,16.,held-dt);
+        const double slip[]={0.,0.,spin,spin},omega[]={0.,0.,16.,16.};
+        return tc.driveScale(1,gas,speed,0.,0.,angle,lateral,slip,omega,load,dt,hand);
+    };
+    check(.75,[&](double x){return probe(x,3.,0.,.80);});
+    check(.75,[&](double x){return probe(x,3.,0.,2.1);});
+    for(double speed:{2.,6.,11.,15.,23.})
+        check(speed,[&](double x){return probe(1.,x,.20,.74);});
+    for(double angle:{.025,.035,.11,.12,.19,.38})
+        check(angle,[&](double x){return probe(.8,13.,x,.58);});
+    // At the same wheel speed, extra demand relaxes the cut only in a
+    // slow bend with lateral grip left. Keep all new joins under load.
+    for(double speed:{4.,9.,11.5,16.})
+        check(speed,[&](double x){return probe(.8,x,.05,x<6.?.42:.20);});
+    for(double angle:{.035,.108,.12})check(angle,[&](double x){return probe(.8,11.,x,.20);});
+    for(double gas:{.55,.95})check(gas,[&](double x){return probe(.8,11.,.05,.16,x);});
+    for(double hand:{0.,.5})check(hand,[&](double x){return probe(.8,11.,.05,.16,1.,x);});
+    for(double lateral:{13.5,14.5})check(lateral,[&](double x){return probe(.8,11.,.05,.16,1.,0.,x);});
+    assert(probe(.8,11.,.05,.16,1.,0.,13.5)>probe(.8,11.,.05,.16,1.,0.,14.5));
+    assert(probe(.8,11.,.05,.16)>probe(.8,11.,.05,.16,.55));
+    assert(probe(.8,11.,.12,.16)==probe(.8,11.,.12,.16,.55));
+    assert(probe(.8,16.,.05,.16)==probe(.8,16.,.05,.16,.55));
+    // Probe the sport target with actual rear lock in the controller
+    // history. Each side of a join must start from the same history.
+    auto sport=[&](double speed,double angle,double spin){
+        jd::TractionControl tc;
+        tc.enabled=true;
+        const double locked[]={0.,0.,-.8,-.8},sliding[]={0.,0.,spin,spin};
+        const double omega[]={0.,0.,16.,16.};
+        tc.driveScale(1,0.,13.,0.,0.,.2,6.,locked,omega,load,.1,1.);
+        return tc.driveScale(1,1.,speed,0.,0.,angle,6.,sliding,omega,load,dt);
+    };
+    for(double angle:{.035,.12,.19,.38})check(angle,[&](double x){return sport(13.,x,.74);});
+    for(double speed:{2.,11.,15.,23.})check(speed,[&](double x){return sport(x,.3,.72);});
+    for(double spin:{.70,1.10})check(spin,[&](double x){return sport(13.,.3,x);});
+    assert(probe(.75,3.,0.,.8)>probe(.05,3.,0.,.8));
+    assert(probe(.75,13.,.16,.50)==probe(.05,13.,.16,.50));
+    assert(probe(.75,30.,.16,.50)==probe(.05,30.,.16,.50));
+    std::printf("TC drive scale: hold time, speed, lateral and longitudinal slip, throttle and wheel speed joins, max one-sided slope difference %.2g PASS\n",worst);
 }
 
 void tractionControl(){
@@ -313,7 +503,7 @@ void tractionControl(){
             if(index==0 && grip==1. && !reverse && i==29){
                 std::printf("TC E46 dry launch at 0.25 s: slip %.3f, reduction %.1f%%\n",
                     slip(controlled),controlled.tc.reduction*100.);
-                assert(slip(controlled)>.35 && controlled.tc.reduction<.45);
+                assert(slip(controlled)>1. && controlled.tc.reduction<.45);
             }
         }
         std::printf("TC car %d grip %.2f %s: slip integral %.3f -> %.3f, peak trim %.1f%%\n",
@@ -334,13 +524,55 @@ void tractionDirection(){
     const double forwardSpin[]={12.,13.,17.,18.},reverseSpin[]={-12.,-13.,-17.,-18.};
     const double load[]={2700.,3400.,2800.,3200.};
     for(int i=0;i<80;++i){
-        const double f=forward.driveScale(1,1.,12.,0.,.06,2.,forwardSlip,forwardSpin,load,dt);
-        const double r=reverse.driveScale(-1,1.,12.,0.,.06,2.,reverseSlip,reverseSpin,load,dt);
+        const double f=forward.driveScale(1,1.,12.,0.,0.,.06,2.,forwardSlip,forwardSpin,load,dt);
+        const double r=reverse.driveScale(-1,1.,12.,0.,0.,.06,2.,reverseSlip,reverseSpin,load,dt);
         assert(f==r);
     }
     assert(forward.reduction>0. && reverse.reduction>0.);
-    assert(reverse.driveScale(-1,1.,12.,0.,.06,2.,forwardSlip,forwardSpin,load,dt)==1.);
+    assert(reverse.driveScale(-1,1.,12.,0.,0.,.06,2.,forwardSlip,forwardSpin,load,dt)==1.);
     std::puts("TC matched wheel states are symmetric in D/R; opposite rolling wheels do not cut torque");
+}
+
+void tractionHold(){
+    const double load[]={3000.,3000.,3000.,3000.};
+    auto step=[&](jd::TractionControl& tc,int gear,double gas,double spin,double speed=3.,
+                  double angle=0.,double hand=0.,double elapsed=dt){
+        const double sign=gear<0?-1.:1.;
+        const double slip[]={0.,0.,sign*spin,sign*spin},omega[]={0.,0.,sign*40.,sign*40.};
+        return tc.driveScale(gear,gas,speed,0.,0.,angle,0.,slip,omega,load,elapsed,hand);
+    };
+    jd::TractionControl start;
+    start.enabled=true;
+    auto held=start;
+    for(int i=0;i<90;++i)assert(step(held,1,1.,0.)==1.);
+    const double fresh=step(start,1,1.,.69);
+    assert(fresh<1.);
+    auto shifted=held,reversed=held,lifted=held,disabled=held;
+    assert(step(shifted,2,1.,.69)==1.);
+    assert(step(reversed,-1,1.,.69)==fresh);
+    assert(step(lifted,1,0.,0.)==1. && step(lifted,1,1.,.69)==fresh);
+    disabled.enabled=false;
+    assert(step(disabled,1,1.,.69)==1.);
+    disabled.enabled=true;
+    assert(step(disabled,1,1.,.69)==fresh);
+    assert(step(held,1,0.,0.,3.,0.,0.,0.)==1.);
+    // A long pull alone cannot unlock powered oversteer. Require actual
+    // rear-wheel braking and restore road control after grip returns.
+    auto turn=[&](jd::TractionControl& tc){return step(tc,1,1.,.38,13.,.25);};
+    auto rolling=held,locked=held,braked=held;
+    for(int i=0;i<15;++i){
+        step(rolling,1,0.,0.,13.,.25,1.);
+        step(locked,1,0.,-.75,13.,.25);
+        step(braked,1,0.,-.75,13.,.25,1.);
+    }
+    auto recovered=braked;
+    for(int i=0;i<90;++i)step(recovered,1,0.,0.,13.);
+    const double normal=turn(held);
+    assert(normal<1. && turn(rolling)==normal && turn(locked)==normal && turn(recovered)==normal);
+    assert(turn(braked)==1.);
+    for(int i=0;i<30;++i)step(braked,1,1.,1.2,13.,.25);
+    assert(braked.reduction>.5);
+    std::puts("TC launch history, grip turn, handbrake with and without lock, grip recovery and overspin protection PASS");
 }
 
 void highSpeedTraction(){
@@ -396,7 +628,7 @@ void lowSpeedTurnTraction(){
         for(int i=0;i<120;++i){
             car.step({.6,0.,side*.30},dt);
             peakSlip=std::max({peakSlip,car.slip[2],car.slip[3]});
-            assert(car.tc.reduction==0. && car.throttle==.6);
+            assert(car.throttle==.6 && car.tc.reduction==0.);
         }
         assert(peakSlip>.02 && peakSlip<.10);
         std::printf("40 km/h light powered turn: peak driven-wheel slip %.1f%% without torque cut\n",peakSlip*100.);
@@ -488,8 +720,8 @@ void donut(){
         double swept=0.,longest=0.;
         for(int i=0;i<1800;++i){
             const double previousYaw=car.yaw;
-            car.step({1.,0.,side,0.,false,pad},dt);
-            assert(car.gear>0 && car.brake==0. && car.throttle==1.);
+            car.step(pad?Input{1.,0.,side,0.,false,true}:Input::keys(true,side),dt);
+            assert(car.gear>0 && car.brake==0. && car.throttle>0. && (i<23 || car.throttle==1.));
             for(double torque:car.brakeNm)assert(torque==0.);
             if(std::hypot(car.u,car.v)<44./3.6 && -side*car.beta>.40 &&
                side*car.r>.70 && .5*(car.slip[2]+car.slip[3])>.23){
@@ -499,8 +731,8 @@ void donut(){
         }
         std::printf("E46 donut %-4s %-5s TC %-5s: %.1f consecutive degrees of powered oversteer\n",
             pad?"pad":"keys",side<0.?"left":"right",tc?"sport":"off",longest);
-        if(tc)assert(longest>40. && longest<180.);
-        else assert(longest>720.);
+        assert(car.tc.enabled==tc && (tc?longest==0.:longest>720.));
+        if(tc)assert(car.tc.reduction>.1);
     }
 }
 
@@ -623,7 +855,7 @@ struct Continuity {
         const double efficiency=p.frontDrive>0. && p.frontDrive<1.?.864:.906;
         const double full=p.peakTorque*p.gears[0]*p.finalDrive*efficiency;
         driveStep=std::max(driveStep,std::abs(c.shaftNm-before.shaftNm)/full);
-        assert(driveStep<.21 && std::abs(c.steer)<=.584);
+        assert(driveStep<.21 && std::abs(c.steer)<=p.maxSteer);
     }
 };
 
@@ -677,7 +909,7 @@ void manualSteering(){
             sliding.step({.8,0.,turn,0.,speed<0.,pad},dt);
             assert(sliding.steer==want.rack && sliding.steerLimit==want.limit);
             if(turn==0.)assert(sliding.steer==0.);
-            else assert(sliding.steer*turn>0. && std::abs(sliding.steer)<=.584);
+            else assert(sliding.steer*turn>0. && std::abs(sliding.steer)<=jd::steering::roadLock);
             const auto mirror=jd::SteeringInput::sample(speed/3.6,front,front,-turn,pad,tap);
             assert(want.rack==-mirror.rack && want.limit==mirror.limit);
             if(std::abs(speed)>=54. && turn!=0.)assert(std::abs(sliding.steer)>std::abs(plain.rack));
@@ -909,10 +1141,13 @@ int main(){
     antiLockBrakes();
     brakeCurveConsistency();
     directPedals();
+    keyboardThrottle();
+    gripEntry();
     tractionLaunch();
     tractionContinuity();
     tractionControl();
     tractionDirection();
+    tractionHold();
     highSpeedTraction();
     lowSpeedTurnTraction();
     cornerShifts();
@@ -925,5 +1160,6 @@ int main(){
     contactDamage();
     wheelDamage();
     engineDamage();
+    tractionWheelBrake();
     std::puts("PASS");
 }

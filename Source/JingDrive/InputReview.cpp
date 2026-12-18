@@ -68,23 +68,44 @@ void AJDDriver::CheckInputs(){
     }
     Key(112,EKeys::W,14);
     Key(113,EKeys::D,9);
-    if(KeyFrame==120)Claim(Raw.throttle>.9&&Raw.steer>.9&&Car.u>0,TEXT("gas & right keyboard"));
+    if(KeyFrame==120){
+        Claim(Raw.throttle>.9&&Raw.steer>.9&&Car.u>0,TEXT("gas & right keyboard"));
+        Claim(Raw.keyboardThrottle && Car.gasKey.pressed && Car.throttle>0.,TEXT("W drives the keyboard pedal"));
+    }
+    if(KeyFrame==129)Claim(Raw.throttle==0. && Raw.keyboardThrottle && !Car.gasKey.pressed &&
+        Car.throttle>0. && Car.throttle<1.,TEXT("W release carries partial pedal travel between taps"));
     Axis(130,EKeys::Gamepad_RightTriggerAxis,.72,13);
     Axis(130,EKeys::Gamepad_LeftX,-.6,13);
-    if(KeyFrame==137)Claim(Pad&&Raw.throttle>.45&&Raw.throttle<.9&&Raw.steer<-.25,TEXT("analog RT & LX"));
+    if(KeyFrame==137){
+        Claim(Pad&&Raw.throttle>.45&&Raw.throttle<.9&&Raw.steer<-.25,TEXT("analog RT & LX"));
+        Claim(!Raw.keyboardThrottle && Car.gasKey.travel==0. && Car.throttle==Raw.throttle,
+            TEXT("RT replaces residual keyboard pedal travel"));
+    }
+    Key(137,EKeys::A,5);
+    if(KeyFrame==141)Claim(!Raw.gamepad && Raw.steer<-.99 && !Raw.keyboardThrottle &&
+        Car.throttle>.45 && Car.throttle==Raw.throttle,TEXT("RT stays analog with keyboard steering"));
+    if(KeyFrame==146)Claim(Raw.throttle==0. && Car.throttle==0.,TEXT("RT release has no pedal tail"));
     Axis(146,EKeys::Gamepad_LeftTriggerAxis,.88,23);
     // LT may already have stopped the car. Approach the keyboard-only stop
     // under power so the first S press unambiguously starts in forward motion.
     Key(170,EKeys::W,30);
+    Axis(180,EKeys::Gamepad_LeftX,.14f,10);
+    if(KeyFrame==186)Claim(Raw.gamepad && Raw.keyboardThrottle && Car.gasKey.pressed &&
+        Car.throttle>0.,TEXT("W retains keyboard pedal with stick steering"));
     if(KeyFrame==201)Claim(Car.u>.2 && Car.gear>0,TEXT("moving forward before brake press"));
-    Key(202,EKeys::S,68);
-    if(KeyFrame==266)Claim(!Raw.reverse && Raw.brake>.9 && Car.gear>0 && FMath::Abs(Car.u)<.12,TEXT("hold S brakes to rest without automatic reverse"));
-    Axis(274,EKeys::Gamepad_LeftX,.16,10);
-    Key(275,EKeys::S,16);
-    if(KeyFrame==287)Claim(Raw.reverse && Raw.throttle>.99 && Raw.brake<.01 && Car.gear<0 && Car.u<0,
-        TEXT("release and press S for full reverse throttle"));
-    Key(293,EKeys::W,16);
-    if(KeyFrame==305)Claim(!Raw.reverse && Raw.throttle>.9,TEXT("W exits reverse"));
+    // Check the physical pedals and actual selected gear while the same
+    // physical key remains down across each stop.
+    Key(202,EKeys::S,58);
+    if(KeyFrame==208)Claim(Car.brake>.9 && Car.throttle==0. && Car.gear>0 && Car.u>0.,
+        TEXT("S brakes in forward gear while still moving"));
+    Axis(245,EKeys::Gamepad_LeftX,.16,10);
+    if(KeyFrame==257)Claim(Raw.brake>.9 && Car.throttle>0. && Car.brake==0. && Car.gear<0 && Car.u<0.,
+        TEXT("holding S through the stop drives in reverse"));
+    Key(260,EKeys::W,49);
+    if(KeyFrame==266)Claim(Raw.keyboardThrottle && Raw.throttle>.9 && Car.gear<0 && Car.brake>0. && Car.throttle==0.,
+        TEXT("W brakes in reverse before selecting forward"));
+    if(KeyFrame==305)Claim(Raw.keyboardThrottle && Raw.throttle>.9 && Car.brake==0. && Car.throttle>0. && Car.gear>0 && Car.u>0.,
+        TEXT("holding W through the stop drives forward"));
     Key(319,EKeys::Left,30);
     if(KeyFrame==345){
         Claim(Inspect.Y<0 && OrbitWeight>.98 && FMath::Abs(Raw.steer)<.01,TEXT("left body camera without steering"));
@@ -122,10 +143,21 @@ void AJDDriver::CheckInputs(){
     if(KeyFrame==514)Claim(!Raw.gamepad && Raw.steer>.99 && Car.steer>0.,TEXT("keyboard overrides opposing stick"));
     if(KeyFrame==522)Claim(Raw.gamepad && Raw.steer<-.4 && Car.steer<0.,TEXT("stick takes over after key release"));
     if(KeyFrame==533)Claim(Raw.steer==0. && Car.steer==0.,TEXT("released steering returns to zero"));
+    // Roll from one key to the other without first releasing the old key.
+    // A repeat from the original direction arrives during each overlap.
+    Key(535,EKeys::D,24);Key(541,EKeys::A,10);
+    Key(566,EKeys::A,24);Key(572,EKeys::D,10);
+    if(KeyFrame==544 || KeyFrame==575)Pilot->InputKey(FInputKeyEventArgs(
+        Viewport,Device,KeyFrame==544?EKeys::D:EKeys::A,IE_Repeat,1.f,false,FPlatformTime::Cycles64()));
+    if(KeyFrame==548)Claim(!Raw.gamepad && Raw.steer<-.99 && Car.steer<0.,TEXT("A overrides held and repeating D"));
+    if(KeyFrame==556)Claim(Raw.steer>.99 && Car.steer>0.,TEXT("releasing A restores held D"));
+    if(KeyFrame==579)Claim(!Raw.gamepad && Raw.steer>.99 && Car.steer>0.,TEXT("D overrides held and repeating A"));
+    if(KeyFrame==587)Claim(Raw.steer<-.99 && Car.steer<0.,TEXT("releasing D restores held A"));
+    if(KeyFrame==598)Claim(Raw.steer==0. && Car.steer==0.,TEXT("steering neutral after overlap"));
     if(KeyFrame==606)Claim(!Raw.reverse && Car.throttle>.9 && Car.brake>.9 &&
         Car.brakeNm[0]>0. && Car.brakeNm[2]>0.,TEXT("W+S applies throttle and both brake circuits"));
-    if(KeyFrame==617)Claim(!Raw.reverse && Car.throttle<.05 && Car.brake>.9,
-        TEXT("releasing W keeps S braking"));
+    if(KeyFrame==617)Claim(Raw.throttle==0. && Raw.brake>.9 && (Car.gear<0 || (Car.throttle==0. && Car.brake>0.)),
+        TEXT("releasing W leaves only S active"));
     Key(623,EKeys::Down,13);
     Axis(625,EKeys::Gamepad_LeftTriggerAxis,.92,8);
     if(KeyFrame==630)Claim(!Raw.reverse && Raw.brake>.7 && Inspect.X>0,TEXT("LT stays brake during keyboard orbit"));
@@ -152,6 +184,9 @@ void AJDDriver::CheckInputs(){
         Shot(TEXT("DriverAssists"));
     }
     Key(680,EKeys::Gamepad_LeftThumbstick);Key(681,EKeys::T);
+    // LB+RT left us rolling backwards. Hold W long enough to stop and
+    // build forward pedal travel before testing pause and release.
+    Key(683,EKeys::W,37);
     if(KeyFrame==685)Claim(!Car.tc.enabled && !Car.escEnabled,TEXT("LS cycles from both to off"));
     Key(690,EKeys::Gamepad_LeftThumbstick);
     if(KeyFrame==695)Claim(Car.tc.enabled && !Car.escEnabled,TEXT("LS cycles from off to TC only"));
@@ -160,14 +195,21 @@ void AJDDriver::CheckInputs(){
     Key(707,EKeys::L);
     if(KeyFrame==712)Claim(!Car.absEnabled,TEXT("L toggles ABS independently"));
     Key(713,EKeys::J);
+    if(KeyFrame==715)Claim(Raw.keyboardThrottle && Car.gear>0 && Car.gasKey.pressed && Car.throttle>0.,TEXT("W held before pause"));
     Key(715,EKeys::Escape);
     if(KeyFrame==720){
         BenchTime=Clock;
         Claim(GameMenu && GameMenuRow==0,TEXT("Escape opens pause menu"));
     }
-    if(KeyFrame==725)Claim(GameMenu && Clock==BenchTime,TEXT("pause menu freezes driving clock"));
+    if(KeyFrame==725){
+        Claim(GameMenu && Clock==BenchTime,TEXT("pause menu freezes driving clock"));
+        Claim(GameMenu && Car.gasKey.travel==0. && Raw.throttle==0.,TEXT("pause clears keyboard pedal travel"));
+    }
     Key(727,EKeys::Escape);
-    if(KeyFrame==732)Claim(!GameMenu,TEXT("Escape closes menu and resumes"));
+    if(KeyFrame==732){
+        Claim(!GameMenu,TEXT("Escape closes menu and resumes"));
+        Claim(Raw.throttle==0. && Car.throttle==0.,TEXT("W released in menu stays released after resume"));
+    }
     Key(735,EKeys::F2);
     if(KeyFrame==740)Claim(GameMenu && GameMenuRow==3,TEXT("F2 opens menu at ABS"));
     Key(742,EKeys::Enter);
@@ -183,7 +225,16 @@ void AJDDriver::CheckInputs(){
     Key(767,EKeys::Gamepad_FaceButton_Left);
     if(KeyFrame==772)Claim(!GameMenu,TEXT("menu continue resumes driving"));
     Key(774,EKeys::J);
-    constexpr int FleetStart=780;
+    Key(775,EKeys::W,12);
+    if(KeyFrame==783){
+        Claim(Raw.keyboardThrottle && Car.gasKey.pressed && Car.throttle>0.,TEXT("W held before focus loss"));
+        Pilot->FlushPressedKeys();
+        Claim(!Raw.keyboardThrottle && Raw.throttle==0. && Car.gasKey.travel==0.,
+            TEXT("focus loss cancels keyboard pedal immediately"));
+    }
+    if(KeyFrame==790)Claim(!Raw.keyboardThrottle && Raw.throttle==0. && Car.throttle==0.,
+        TEXT("no stale throttle after focus loss"));
+    constexpr int FleetStart=795;
     if(KeyFrame>=FleetStart){
         // Dedicated turntable pass. Reset only between independent vehicle test cases.
         // Reserve extra frames for brake and reverse checks on the open NA.
@@ -256,6 +307,8 @@ void AJDDriver::LightCheck(){
             down?1.f:0.f,false,FPlatformTime::Cycles64()));
     };
     auto& day=Environment->Day;
+    // Release S at rest to keep the dawn and noon shots parked.
+    if(Stage>=11 && Pilot->BrakeKey() && FMath::Abs(Car.u)<.06)key(EKeys::S,false);
     if(Clock>39.){
         UE_LOG(LogTemp,Error,TEXT("JD time FAIL timeout at stage %d"),Stage);
         FinishedTest=true;UKismetSystemLibrary::QuitGame(this,Pilot,EQuitPreference::Quit,false);

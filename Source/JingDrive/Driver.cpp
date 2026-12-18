@@ -96,13 +96,15 @@ void AJDDriver::BeginPlay(){
     InputTest=FParse::Param(FCommandLine::Get(),TEXT("JDInputs"));
     TitleQA=FParse::Param(FCommandLine::Get(),TEXT("JDTitleTest"));
     PowerSlideQA=FParse::Param(FCommandLine::Get(),TEXT("JDPowerCircleTest"));
-    CircleQA=PowerSlideQA || FParse::Param(FCommandLine::Get(),TEXT("JDGripCircleTest"));
+    KeyCircleQA=FParse::Param(FCommandLine::Get(),TEXT("JDKeyCircleTest"));
+    CircleQA=KeyCircleQA || PowerSlideQA || FParse::Param(FCommandLine::Get(),TEXT("JDGripCircleTest"));
     Clip=FParse::Param(FCommandLine::Get(),TEXT("JDClip"));
     Survey=FParse::Param(FCommandLine::Get(),TEXT("JDSurvey"));
     RouteTest=FParse::Param(FCommandLine::Get(),TEXT("JDRouteTest"));
     PatrolTest=FParse::Param(FCommandLine::Get(),TEXT("JDPatrolTest"));
     BrakeQA=FParse::Param(FCommandLine::Get(),TEXT("JDBrakeTest"));
     HighSpeedQA=FParse::Param(FCommandLine::Get(),TEXT("JDHighSpeedTest"));
+    CornerQA=FParse::Param(FCommandLine::Get(),TEXT("JDCornerTest"));
     SkidQA=FParse::Param(FCommandLine::Get(),TEXT("JDDriftTest"));
     DonutQA=FParse::Param(FCommandLine::Get(),TEXT("JDDonutTest"));
     BurnQA=FParse::Param(FCommandLine::Get(),TEXT("JDBurnTest"));
@@ -129,6 +131,8 @@ void AJDDriver::BeginPlay(){
     if(CrashTest)Car.reset(98.,418.,0.,Look.model);
     else if(WestQA)Car.reset(-847.,-360.,0.,Look.model);
     else if(ServiceQA)Car.reset(0.,68.,-UE_DOUBLE_HALF_PI,Look.model);
+    else if(CornerQA)Car.reset(jd::driftPad.x-50.,jd::driftPad.y-24.,0.,Look.model);
+    else if(KeyCircleQA)Car.reset(KeyCircle.start().x,KeyCircle.start().y,0.,Look.model);
     else if(CircleQA)Car.reset(jd::driftPad.x,jd::driftPad.y-jd::PowerCircleReplay::radius,0.);
     else if(LoopQA>=0){
         Street.westDeck=true;
@@ -149,12 +153,12 @@ void AJDDriver::BeginPlay(){
     else if(LocalTrafficQA || (!DriveTest && !RaceTest && !InputTest))Car.reset(MeetSpawn.x,MeetSpawn.y,MeetHeading,Look.model);
     else Car.reset(0,0,-UE_DOUBLE_HALF_PI,Look.model);
     // Replays choose their own assists independently of the player's car.
-    if((!DriveTest && !RaceTest) || HighSpeedQA || WestQA || ServiceQA || LoopQA>=0)ApplyAssists();
+    if((!DriveTest && !RaceTest) || HighSpeedQA || CornerQA || WestQA || ServiceQA || (CircleQA && !PowerSlideQA) || LoopQA>=0)ApplyAssists();
     else if(BrakeQA || CircleQA)Car.absEnabled=true;
     else if(DonutQA)Car.tc.enabled=FParse::Param(FCommandLine::Get(),TEXT("JDSportTCTest"));
     Tracks.Prepare(this);Effects.Prepare(this);Impacts.Prepare(this);
     Street.classify({Car.x,Car.y});Body(true);
-    if(HighSpeedQA || ServiceQA || WestQA || CircleQA){
+    if(HighSpeedQA || CornerQA || ServiceQA || WestQA || CircleQA){
         for(auto& agent:Street.cars)agent.visible=false;
     }else if(LocalTrafficQA || TrafficContactQA || (!DriveTest && !RaceTest && !InputTest)){
         Street.enableTraffic();
@@ -370,7 +374,8 @@ void AJDDriver::ReturnToMeet(){
     ApplyAssists();
     Street.returnToMeet(Site);
     Raw={};
-    Map=GameMenu=LookBack=KeyboardReverse=Horn=false;
+    DriveKeys={};
+    Map=GameMenu=LookBack=Horn=false;
     GameMenuRow=MapTarget=0;
     ViewOverride=-1;
     Inspect=FVector2D::ZeroVector;
@@ -434,14 +439,10 @@ void AJDDriver::Handle(){
     }
     Raw=Pilot->Sample();LookBack=Pilot->Held(K::Rear);
     const bool menu=Map||Garage;
-    // Brake is latched for the whole physical press. Crossing zero with S
-    // held cannot engage reverse. A fresh brake press from rest can.
-    if(menu||Raw.throttle>.01||!Pilot->BrakeKey(false))KeyboardReverse=false;
-    else if(Pilot->BrakeKey(true) && !Street.countdown && Street.heat!=jd::Heat::Busted)
-        KeyboardReverse=std::hypot(Car.u,Car.v)<.12 || (Car.gear<0 && Car.u<0.);
-    if(KeyboardReverse){
-        Raw.reverse=true;Raw.throttle=1.;Raw.brake=0.;
-    }
+    const bool brakeKey=Pilot->BrakeKey();
+    // W+S commands both pedals in the current gear, even when backing up.
+    if(brakeKey && Raw.keyboardThrottle && Raw.throttle>.5)Raw.reverse=Car.gear<0;
+    DriveKeys.select(Raw,brakeKey);
     Horn=!menu && Pilot->Held(K::Horn);
     Inspect=menu?FVector2D::ZeroVector:FVector2D(
         int(Pilot->Held(K::Down))-int(Pilot->Held(K::Up)),
@@ -465,7 +466,7 @@ void AJDDriver::Handle(){
             ApplyAssists();
             Garage=false;Store();
         }
-        Raw={};return;
+        DriveKeys={};Raw={};return;
     }
     if(Map){
         constexpr int Options=jd::destinationCount+jd::roadsideServiceCount+1;
@@ -532,8 +533,12 @@ void AJDDriver::Step(double Dt){
     if(fixed){
         Tracks.ResetContacts();Effects.Step(Car,Dt,Street.westDeck,false);
         Car.u=Car.v=Car.r=0.;
+        Car.tc.release();
+        Car.gasKey={};
+        DriveKeys={};
         for(auto& W:Car.omega)W=0;
     }else{
+        DriveKeys.apply(Raw,Car,Dt);
         Car.step(Raw,Dt);
         Tracks.Record(Car,Raw,Dt,Street.westDeck);
         Effects.Step(Car,Dt,Street.westDeck);
@@ -575,7 +580,8 @@ void AJDDriver::Step(double Dt){
         }
     }
     Impacts.Step(Car,Dt,Street.westDeck);
-    if(CircleQA)Circle.observe(Car,PowerSlideQA);
+    if(KeyCircleQA)KeyCircle.observe(Car,Raw);
+    else if(CircleQA)Circle.observe(Car,PowerSlideQA);
     Clock+=Dt;
 }
 // Keep gameplay on exact 120 Hz steps and present a coherent point between
@@ -832,8 +838,11 @@ void AJDDriver::Tick(float Dt){
     if(InputTest)CheckInputs();
     // Menu commands consume the closing frame. Resume with live pedal input
     // on the next tick instead of running a physics step with cleared inputs.
-    if(GameMenu || wasInMenu)return;
+    if(GameMenu || wasInMenu){Car.gasKey={};DriveKeys={};return;}
     if(Clip && RaceTest)Dt=1.f/30.f;
+    // After the real-time abort test, each injected input frame represents
+    // two physics steps. Capture stalls must not extend a W or S press.
+    if(InputTest && KeyFrame>=110)Dt=1.f/60.f;
     // Accelerate long automated circuit replays, retaining every 120 Hz step.
     if(LoopQA>=0 || CircleQA)Dt=1.f/12.f;
     if(WestQA)Dt=1.f/24.f;
